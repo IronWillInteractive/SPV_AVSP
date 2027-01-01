@@ -225,17 +225,21 @@ flowchart LR
 
 ## Controls Reference
 
-| Action | Single-Player / P1 | P2 (Split-Screen) | Joy-Con Sideways |
-| :--- | :---: | :---: | :---: |
-| **Steer / Drive** | `WASD` or `Arrows` | `Arrows` | Sideways Stick |
-| **Handbrake / Drift** | `Space` / `F` | `/` / `Right Shift` | `X` / `SL` |
-| **NOS Boost** | `Shift` / `N` / `E` | — | `A` / `SR` |
-| **Deploy Portal Pickup** | `Q` / `G` | `.` / `M` | `X` / `SL` |
-| **Camera Mode** | `C` | `V` | Stick Click |
-| **Pause / Radio Dial** | `Esc` / `P` | — | `+` / `−` |
-| **Reset / Repair Car** | `R` | — | `Y` |
-| **Instant Crunch Tester** | `X` | — | — |
-| **Online Lobby Chat** | `T` | — | — |
+**Unified Overhead Controller Layout** *(identical physical positions looking straight down from above on Left Joy-Con sideways, Right Joy-Con sideways, Xbox 360, Xbox One wired, PowerA Xbox One wired, DualShock 4, and DualSense — the extra Right Stick on standard pads is intentionally unused):*
+
+| Overhead Position / Action | Keyboard (P1 / P2) | Left Joy-Con (Rail UP) | Right Joy-Con (Rail UP) | Xbox / PowerA / DualShock / DualSense |
+| :--- | :---: | :---: | :---: | :---: |
+| **Steer** *(Left Stick)* | `WASD` / `Arrows` | Stick *(auto-rotated)* | Stick *(auto-rotated)* | Left Stick *(Right Stick unused)* |
+| **Gas / Accelerate** *(Right Face)* | `W` / `↑` | `▼` (D-Down) | `X` | `B` / `○` *(or `RT` / `R2`)* |
+| **Brake / Reverse** *(Bottom Face)* | `S` / `↓` | `◀` (D-Left) | `A` | `A` / `✕` *(or `LT` / `L2`)* |
+| **Handbrake / Drift** *(Left Face / Left Shoulder)* | `Space`, `F` / `/` | `▲` (D-Up) / `SL` | `B` / `SL` | `X` / `□` / `LB` / `L1` |
+| **Reset / Repair Car** *(Top Face)* | `R` | `▶` (D-Right) | `Y` | `Y` / `△` |
+| **NOS Boost (+ Gas)** *(Right Shoulder)* | `Shift` / `N` / `E` | `SR` | `SR` | `RB` / `R1` |
+| **Camera Mode** *(Stick Click)* | `C` / `V` | Stick Click | Stick Click | `L3` |
+| **Pause / Radio Dial** *(Center Menu)* | `Esc` / `P` | `−` / Capture | `+` / Home | `Start` / `View` / `Options` |
+| **Deploy Portal Pickup** | `Q` / `G` · P2: `.` / `M` | — | — | — |
+| **Instant Crunch Tester** | `X` | — | — | — |
+| **Online Lobby Chat** | `T` | — | — | — |
 
 ---
 
