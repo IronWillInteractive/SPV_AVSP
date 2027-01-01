@@ -43,6 +43,7 @@
 ## Table of Contents
 
 - [Overview](#overview)
+- [Desktop Launchers (Windows & Debian Linux)](#desktop-launchers-windows--debian-linux)
 - [Screenshots & 1:1 Blender Circuits](#screenshots--11-blender-circuits)
 - [Full Feature Set](#full-feature-set)
 - [Game Modes](#game-modes)
@@ -57,6 +58,23 @@
 ## Overview
 
 **Speedverse Light — Advance SP Edition** is a single-file, zero-dependency retro-modern top-down racing sandbox built for instant browser play. It fuses **26 playable stages** (21 hand-crafted rally stages across 7 countries + **5 exact 1:1 Grand Prix circuits extracted directly from custom Blender 5.2.1 `.blend`/`.fbx` models**), **real multi-lap F1 timing**, **AI police pursuits with Air-1 helicopter air support**, **exclusive vortex portals**, **4-tier real-time pixel car destruction**, **8 condensed GTA-style radio stations with Streamer Mode**, **2-player split-screen with Nintendo Joy-Con sideways support**, and **3-player direct WebRTC online lobbies** with a live spinning car turntable.
+
+---
+
+
+---
+
+## Desktop Launchers (Windows & Debian Linux)
+
+The **entire game runs seamlessly across both Windows and Linux (specifically Debian-based distributions)**, and **both native-feeling desktop launchers are available in [Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**:
+
+| Platform | Package | Install / Run |
+| :--- | :--- | :--- |
+| **Windows 10/11** | **[`SpeedverseLight-AdvanceSP-Windows.exe`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe)** | Double-click to open the branded launcher with built-in GitHub update check & `PLAY NOW` button (opens in a borderless desktop app window with the real in-game icon). |
+| **Debian / Ubuntu / Mint / Pop!_OS / SteamOS** | **[`speedverse-light-advance-sp_1.0.0_all.deb`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.0.0_all.deb)** | `sudo dpkg -i speedverse-light-advance-sp_1.0.0_all.deb` — adds the `512×512` app icon & menu shortcut and launches directly in Chromium/Chrome/Brave app mode. |
+| **Any Browser** | **[`ironwillinteractive.github.io/SPV_AVSP`](https://ironwillinteractive.github.io/SPV_AVSP/)** | Zero install — play directly online with automatic updates. |
+
+> Both desktop launchers stream the live edition directly from GitHub Pages, so every track update, car tweak, radio station, and multiplayer fix arrives **automatically** with no manual re-installs.
 
 ---
 
