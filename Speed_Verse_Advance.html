@@ -202,6 +202,10 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .pn svg{width:44px;height:44px;flex:none}
 .pn small{font-family:var(--pix);font-size:9px;font-weight:400;display:block;color:var(--paper);letter-spacing:.04em}
 .pn.nx{transform:scale(.72);transform-origin:left top;opacity:.75}
+#h-lights{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:15;pointer-events:none;display:flex;align-items:flex-start;justify-content:center}
+#h-lights[hidden]{display:none!important}
+#h-gantry{width:min(88vw,560px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 18px 34px rgba(0,0,0,.85))}
+#h-count{z-index:17!important;color:#ffffff!important;text-shadow:0 6px 24px rgba(0,0,0,.92),0 0 18px rgba(0,0,0,.65)!important}
 #h-count{position:absolute;left:0;right:0;top:26%;text-align:center;font-family:var(--disp);font-weight:900;font-size:clamp(120px,40vw,240px);line-height:1;text-shadow:0 6px 0 rgba(0,0,0,.35)}
 #h-count.go{color:var(--good)}
 #h-count.pop{animation:pop .5s ease-out}
@@ -286,11 +290,21 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #mp-chat .msg{padding:3px 7px;border-radius:5px;background:rgba(10,13,22,.72);color:#e2e8f0;text-shadow:0 1px 2px #000}
 #mp-chat .msg b{color:#38bdf8;margin-right:4px}
 #mp-chat input{width:100%;padding:6px 9px;border-radius:6px;border:1px solid #38bdf8;background:rgba(10,13,22,.92);color:#fff;font-size:12px;pointer-events:auto;outline:none}
-#h-race-pill{position:fixed;left:var(--gl);top:calc(var(--st) + 92px);z-index:12;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:10px;background:linear-gradient(155deg,rgba(14,20,34,.9),rgba(7,10,18,.92));border:1.5px solid rgba(56,189,248,.48);box-shadow:0 8px 20px rgba(0,0,0,.5);backdrop-filter:blur(6px);font-family:var(--mono,monospace);font-weight:800;letter-spacing:.9px;color:#f8fafc;pointer-events:none}
+#h-race-pill{position:fixed;left:var(--gl);top:calc(var(--st) + 92px);z-index:12;min-width:176px;max-width:220px;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,rgba(10,14,24,.92),rgba(5,7,14,.94));border:1.5px solid rgba(56,189,248,.42);box-shadow:0 10px 26px rgba(0,0,0,.58);backdrop-filter:blur(8px);font-family:var(--mono,monospace);color:#f8fafc;pointer-events:none}
 #h-race-pill[hidden]{display:none!important}
-#h-race-pill .rp-pos{color:#facc15;font-size:15px}
-#h-race-pill .rp-sep{width:1px;height:14px;background:rgba(255,255,255,.2)}
-#h-race-pill .rp-lap{color:#38bdf8;font-size:13px}
+#h-race-pill .f1-hdr{display:flex;align-items:center;justify-content:space-between;padding:4px 9px;font-size:9.5px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;background:linear-gradient(90deg,#e11d48 0%,#e11d48 4px,rgba(30,41,59,.9) 4px);color:#f8fafc;border-bottom:1px solid rgba(255,255,255,.12)}
+#h-race-pill .f1-hdr b{color:#facc15}
+#h-race-pill .f1-rows{display:flex;flex-direction:column;gap:1px;padding:3px}
+#h-race-pill .f1-row{display:flex;align-items:center;gap:6px;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.04);font-size:11px}
+#h-race-pill .f1-row.me{background:rgba(255,90,31,.16);border:1px solid rgba(255,90,31,.38)}
+#h-race-pill .f1-row.ghost{opacity:.48}
+#h-race-pill .f1-pos{width:20px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10px;background:#1e293b;color:#f8fafc;flex-shrink:0}
+#h-race-pill .f1-pos.p1{background:#facc15;color:#0f172a}
+#h-race-pill .f1-pos.p2{background:#cbd5e1;color:#0f172a}
+#h-race-pill .f1-pos.p3{background:#d97706;color:#fff}
+#h-race-pill .f1-car{width:34px;height:24px;flex-shrink:0;image-rendering:pixelated}
+#h-race-pill .f1-nm{flex:1;font-weight:800;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.4px}
+#h-race-pill .f1-gap{font-size:9.5px;color:#94a3b8;font-weight:700;flex-shrink:0}
 #h-map{width:clamp(164px,25vmin,228px)!important;height:clamp(164px,25vmin,228px)!important;border-radius:26px!important;border:2px solid rgba(56,189,248,.58)!important;background:linear-gradient(160deg,rgba(14,22,38,.92) 0%,rgba(6,10,20,.95) 100%)!important;box-shadow:0 16px 40px rgba(0,0,0,.68),0 0 22px rgba(56,189,248,.18),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 28px rgba(56,189,248,.14)!important;backdrop-filter:blur(8px);top:calc(var(--st) + 116px)!important}
 #sv-splash{position:fixed;inset:0;z-index:999;overflow:hidden;background:#06080f;display:flex;align-items:center;justify-content:center;transition:opacity .55s ease,visibility .55s ease}
 #sv-splash.gone{opacity:0;visibility:hidden;pointer-events:none}
@@ -384,12 +398,13 @@ html,body{height:100dvh;max-height:100dvh;width:100vw;overflow:hidden}
   <div id="hud" hidden>
     <div id="h-prog"><i></i></div>
     <div id="h-tl" class="hbox"><div class="pix" style="color:var(--mute)" id="h-ss">SS1</div><div id="h-time">0:00.00</div><div id="h-delta" hidden></div></div>
-    <div id="h-race-pill" hidden><span class="rp-pos" id="rp-pos">P1</span><i class="rp-sep"></i><span class="rp-lap" id="rp-lap">LAP 1/3</span></div>
+    <div id="h-race-pill" hidden><div class="f1-hdr"><span id="f1-title">RACE</span><b id="f1-lap">LAP 1/3</b></div><div class="f1-rows" id="f1-rows"></div></div>
     <div id="h-tr" class="hbox"><div id="h-speed">0</div><div class="pix u"><span id="h-gear">1</span><span id="h-unit">km/h</span></div></div>
     <button id="h-pause" aria-label="Pause"><i></i></button>
     <button id="h-reset">Reset</button>
     <canvas id="h-map" width="240" height="240"></canvas>
     <div id="h-notes"></div>
+    <div id="h-lights" hidden><canvas id="h-gantry" width="320" height="156"></canvas></div>
     <div id="h-count" hidden></div>
     <div id="h-wrong" hidden>Wrong way</div>
     <div id="h-surf" class="pix" hidden></div>
@@ -6181,7 +6196,7 @@ const UI = (() => {
       if (G.run && G.run.pursuit && cfg.heat) G.run.pursuit.heat = clamp(+cfg.heat, 1, 5);
       if (G.run) G.run.portalLinkMode = cfg.portalMode || 'warp';
       noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0;
-      $('h-notes').innerHTML = ''; $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true;
+      $('h-notes').innerHTML = ''; $('h-delta').hidden = true; $('h-count').hidden = true; if ($('h-lights')) $('h-lights').hidden = true; $('h-wrong').hidden = true;
       $('h-ss').textContent = (cfg.name || 'FREE') + ' · ' + st.name;
       mapBase = makeCanvas(240, 240); mapBase.info = drawMini(mapBase, st, 24, 5.2);
       applySettings();
@@ -6929,7 +6944,7 @@ const UI = (() => {
     const done = () => {
       $('loading').hidden = true; $('hud').hidden = false;
       noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0;
-      $('h-notes').innerHTML = ''; $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true;
+      $('h-notes').innerHTML = ''; $('h-delta').hidden = true; $('h-count').hidden = true; if ($('h-lights')) $('h-lights').hidden = true; $('h-wrong').hidden = true;
       $('h-ss').textContent = 'SS' + (st.si + 1) + ' ' + st.name;
       // split ticks on the progress bar
       const tr = G.W.track, pr = $('h-prog'); pr.querySelectorAll('b').forEach(b => b.remove());
@@ -6951,7 +6966,7 @@ const UI = (() => {
     loadStage(st.id, car1Id, 0, { twoP: true, car2: car2Id, paint2: 0 }).then(() => {
       $('loading').hidden = true; $('hud').hidden = false;
       noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0;
-      $('h-notes').innerHTML = ''; $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true;
+      $('h-notes').innerHTML = ''; $('h-delta').hidden = true; $('h-count').hidden = true; if ($('h-lights')) $('h-lights').hidden = true; $('h-wrong').hidden = true;
       $('h-ss').textContent = '2P · ' + st.name;
       const hs = $('h-split'); if (hs) hs.hidden = false;
       mapBase = makeCanvas(240, 240); mapBase.info = drawMini(mapBase, st, 24, 5.2);
@@ -6999,7 +7014,7 @@ const UI = (() => {
     $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
     $('h-gear').textContent = car.vf < -2 ? 'R' : car.gear;
     $('h-prog').firstElementChild.style.width = clamp((car.fi - tr.startI) / (tr.finishI - tr.startI) * 100, 0, 100) + '%';
-    if (countT > 0) { countT -= dt; if (countT <= 0) $('h-count').hidden = true; }
+    if (countT > 0) { countT -= dt; if (countT <= 0) { $('h-count').hidden = true; if ($('h-lights')) $('h-lights').hidden = true; } }
     if (deltaT > 0) { deltaT -= dt; if (deltaT <= 0) $('h-delta').hidden = true; }
     const wrong = run.wrongT > 1.2; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
     $('h-wrong').hidden = !wrong;
@@ -7091,21 +7106,88 @@ const UI = (() => {
       const _showRp = _isCyc || G.twoP || _hasRem;
       _rp.hidden = !_showRp;
       if (_showRp) {
-        const _myProg = ((run.lap || 1) - 1) * 100000 + (car.fi || 0);
-        let _pos = 1, _tot = 1;
+        const _lapLen = Math.max(1, run.W.track.finishI - run.W.track.startI);
+        const _drivers = [{
+          id: 'p1', name: 'YOU', me: true, ghost: false,
+          carId: car.id || (car.spec && car.spec.id) || (Save && Save.d && Save.d.car) || 'f1', model: car.model,
+          paint: car.paint || 0,
+          lap: run.lap || 1,
+          prog: ((run.lap || 1) - 1) * _lapLen + Math.max(0, (car.fi || 0) - run.W.track.startI),
+          col: '#ff5a1f'
+        }];
         if (G.twoP && G.run2 && G.run2.car) {
-          _tot++;
-          if ((((G.run2.lap || 1) - 1) * 100000 + (G.run2.car.fi || 0)) > _myProg) _pos++;
+          const c2 = G.run2.car;
+          _drivers.push({
+            id: 'p2', name: 'P2', me: false, ghost: false,
+            carId: c2.id || (c2.spec && c2.spec.id) || 'volpe', model: c2.model,
+            paint: c2.paint || 0,
+            lap: G.run2.lap || 1,
+            prog: ((G.run2.lap || 1) - 1) * _lapLen + Math.max(0, (c2.fi || 0) - run.W.track.startI),
+            col: '#28b5f5'
+          });
         }
         if (_hasRem) {
+          const _mc = ['#34d399', '#f472b6', '#facc15', '#a78bfa', '#38bdf8', '#fb923c'];
+          let _ri = 0;
           for (const _rm of SpeedverseNet.remotes.values()) {
-            _tot++;
-            if ((((_rm.lap || 1) - 1) * 100000 + (_rm.fi || 0)) > _myProg) _pos++;
+            _drivers.push({
+              id: 'rm_' + _ri, name: String(_rm.name || 'RACER').slice(0, 8).toUpperCase(),
+              me: false, ghost: !!(_rm.paused || _rm.afk),
+              carId: (CAR_BY_ID && CAR_BY_ID[_rm.car]) ? _rm.car : 'f1',
+              paint: _rm.paint || 0,
+              lap: _rm.lap || 1,
+              prog: ((_rm.lap || 1) - 1) * _lapLen + Math.max(0, (_rm.fi || 0) - run.W.track.startI),
+              col: _mc[_ri++ % _mc.length]
+            });
           }
         }
-        const _pp = $('rp-pos'), _pl = $('rp-lap');
-        if (_pp) _pp.textContent = 'P' + _pos + (_tot > 1 ? '/' + _tot : '');
-        if (_pl) _pl.textContent = _isCyc ? ('LAP ' + (run.lap || 1) + '/' + (run.totalLaps || 3)) : (Math.round(clamp((car.fi - run.W.track.startI) / Math.max(1, run.W.track.finishI - run.W.track.startI), 0, 1) * 100) + '%');
+        _drivers.sort((a, b) => b.prog - a.prog);
+        const _lead = _drivers[0].prog;
+        const _soloLap = _isCyc && _drivers.length === 1;
+        const _ft = $('f1-title'), _fl = $('f1-lap'), _fr = $('f1-rows');
+        if (_ft) _ft.textContent = _soloLap ? 'TIMING' : (G.twoP ? '2P BATTLE' : (_hasRem ? 'LIVE GP' : 'RACE'));
+        if (_fl) _fl.textContent = _isCyc ? ('LAP ' + (run.lap || 1) + '/' + (run.totalLaps || 3)) : (Math.round(clamp(((car.fi || 0) - run.W.track.startI) / _lapLen, 0, 1) * 100) + '%');
+        if (_fr) {
+          const _sig = _drivers.map((d, i) => d.id + ':' + i + ':' + d.carId + ':' + d.paint + ':' + d.ghost + ':' + Math.round((_lead - d.prog) / _lapLen * 100)).join('|');
+          if (_fr.dataset.sig !== _sig) {
+            _fr.dataset.sig = _sig;
+            _fr.innerHTML = _drivers.map((d, i) => {
+              const badge = _soloLap ? ('L' + d.lap) : (i + 1);
+              const pCls = _soloLap ? 'p1' : (i === 0 ? 'p1' : (i === 1 ? 'p2' : (i === 2 ? 'p3' : '')));
+              const gapTxt = d.ghost ? 'PAUS' : (i === 0 ? (_soloLap ? (Math.round(clamp(((car.fi || 0) - run.W.track.startI) / _lapLen, 0, 1) * 100) + '%') : 'LEAD') : ('-' + Math.max(1, Math.round((_lead - d.prog) / _lapLen * 100)) + '%'));
+              return '<div class="f1-row' + (d.me ? ' me' : '') + (d.ghost ? ' ghost' : '') + '">' +
+                '<span class="f1-pos ' + pCls + '">' + badge + '</span>' +
+                '<canvas class="f1-car" width="34" height="24" data-cid="' + d.carId + '" data-pt="' + d.paint + '"></canvas>' +
+                '<span class="f1-nm" style="color:' + (d.me ? '#ffffff' : d.col) + '">' + d.name + '</span>' +
+                '<span class="f1-gap">' + gapTxt + '</span></div>';
+            }).join('');
+            // Cached front-3/4 screenshot directly from each driver's actual live car model!
+            if (typeof drawStackLive === 'function') {
+              if (!window._svTowerThumbCache) window._svTowerThumbCache = {};
+              const _tc = window._svTowerThumbCache;
+              _fr.querySelectorAll('canvas.f1-car').forEach((cv, idx) => {
+                const d = _drivers[idx];
+                const key = (d ? (d.id + '_' + d.carId + '_' + d.paint) : (cv.dataset.cid + '_' + cv.dataset.pt));
+                const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
+                cx.clearRect(0, 0, cv.width, cv.height);
+                if (!_tc[key]) {
+                  try {
+                    const tmp = document.createElement('canvas'); tmp.width = 44; tmp.height = 30;
+                    const tx = tmp.getContext('2d'); tx.imageSmoothingEnabled = false;
+                    const cm = (d && d.model) ? d.model : (typeof carModel === 'function' ? carModel(cv.dataset.cid || 'f1', +(cv.dataset.pt || 0)) : null);
+                    if (cm) {
+                      tx.save(); tx.translate(22, 21); tx.scale(1.0, 1.0);
+                      drawStackLive(tx, cm, 0, 0, 0.42); // Exact front-3/4 side view
+                      tx.restore();
+                      _tc[key] = tmp;
+                    }
+                  } catch (_) {}
+                }
+                if (_tc[key]) cx.drawImage(_tc[key], 0, 0, cv.width, cv.height);
+              });
+            }
+          }
+        }
       }
       if (_isCyc) { const _ss = $('h-ss'); if (_ss) _ss.textContent = run.W.stage.name.toUpperCase(); }
     }
@@ -7187,7 +7269,72 @@ const UI = (() => {
     if (run.state === 'done' && results && run.doneT > 1.7 && spvScreen === '') { try { RaceRadio.onRaceEnd(); } catch (_) {} show('results', results); if (results.medal) Audio2.medal(results.medal); }
     try { RaceRadio.updateHud(); } catch (_) {}
   };
-  U.count = (n) => { const e = $('h-count'); e.hidden = false; e.textContent = n === 0 ? 'GO' : n; e.className = n === 0 ? 'go pop' : 'pop'; void e.offsetWidth; countT = n === 0 ? 0.9 : 1.2; };
+  const _cdAudio = new Audio('music/countdown_go.mp3'); _cdAudio.preload = 'auto'; _cdAudio.volume = 0.92;
+  // Sprite-stack style 5-pod retro F1 Start Gantry rendered behind the white countdown number
+  function drawF1Gantry(n) {
+    const cv = $('h-gantry'); if (!cv) return;
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.clearRect(0, 0, cv.width, cv.height);
+    // Horizontal steel mounting truss bar flush along the top of the screen
+    const barY = 18;
+    x.fillStyle = '#0c0f14'; x.fillRect(0, barY - 2, 320, 20);
+    x.fillStyle = '#333b4a'; x.fillRect(0, barY + 2, 320, 10);
+    x.fillStyle = '#64748b'; x.fillRect(0, barY + 4, 320, 4);
+    x.fillStyle = '#cbd5e1'; x.fillRect(0, barY + 5, 320, 2);
+    x.fillStyle = '#1e2430'; x.fillRect(0, barY + 11, 320, 3);
+    // Light states across all 5 vertical pods: Top=RED, Middle=YELLOW, Bottom=GREEN
+    const redOn    = (n === 3 || n === 1);
+    const yellowOn = (n === 2 || n === 1);
+    const greenOn  = (n === 0);
+    const drawLens = (cx, cy, lr, on, colOuter, colInner, colGlow, dotA, dotB) => {
+      x.fillStyle = '#090b10'; x.beginPath(); x.arc(cx, cy, lr + 3, 0, TAU); x.fill();
+      if (on) {
+        const rg = x.createRadialGradient(cx, cy, 3, cx, cy, 32);
+        rg.addColorStop(0, colGlow + '0.94)'); rg.addColorStop(0.52, colGlow + '0.42)'); rg.addColorStop(1, colGlow + '0)');
+        x.fillStyle = rg; x.beginPath(); x.arc(cx, cy, 32, 0, TAU); x.fill();
+        x.fillStyle = colOuter; x.beginPath(); x.arc(cx, cy, lr, 0, TAU); x.fill();
+        x.fillStyle = colInner; x.beginPath(); x.arc(cx, cy, lr - 3, 0, TAU); x.fill();
+        for (let gy = -10; gy <= 10; gy += 4) {
+          for (let gx = -10; gx <= 10; gx += 4) {
+            if (gx * gx + gy * gy <= 10 * 10) {
+              x.fillStyle = (gx + gy) % 8 === 0 ? dotA : dotB;
+              x.fillRect(cx + gx - 1, cy + gy - 1, 2, 2);
+            }
+          }
+        }
+      } else {
+        x.fillStyle = '#232833'; x.beginPath(); x.arc(cx, cy, lr, 0, TAU); x.fill();
+        x.fillStyle = '#12161f'; x.beginPath(); x.arc(cx, cy + 2, lr - 2, 0, TAU); x.fill();
+      }
+      // Curved hood visor lip
+      x.fillStyle = '#3f4859'; x.fillRect(cx - lr - 1, cy - lr - 3, (lr + 1) * 2, 4);
+    };
+    for (let i = 0; i < 5; i++) {
+      const px = 20 + i * 60, py = 6, pw = 40, ph = 138;
+      // Stacked 3D shadow bevels
+      for (let d = 5; d >= 1; d--) {
+        x.fillStyle = d > 2 ? '#080a0f' : '#11151d';
+        x.fillRect(px + d, py + d, pw, ph);
+      }
+      // Matte-metal housing + top mounting bracket touching screen top (y = 0)
+      x.fillStyle = '#141820'; x.fillRect(px + 4, 0, pw - 8, 10);
+      x.fillStyle = '#1d222c'; x.fillRect(px, py, pw, ph);
+      x.fillStyle = '#2d3544'; x.fillRect(px + 2, py + 2, pw - 4, ph - 8);
+      x.fillStyle = '#0f1218'; x.fillRect(px + 4, py + 4, pw - 8, ph - 12);
+      const cx = px + pw / 2, lr = 13;
+      drawLens(cx, py + 28,  lr, redOn,    '#dc2626', '#ff6b78', 'rgba(255,36,54,',  '#ffe4e6', '#ff8a95'); // Top: RED
+      drawLens(cx, py + 69,  lr, yellowOn, '#d97706', '#fde047', 'rgba(250,204,21,', '#fef9c3', '#fde047'); // Mid: YELLOW
+      drawLens(cx, py + 110, lr, greenOn,  '#16a34a', '#4ade80', 'rgba(34,197,94,',  '#dcfce7', '#86efac'); // Bot: GREEN
+    }
+  }
+  U.count = (n) => {
+    const e = $('h-count'); e.hidden = false; e.textContent = n === 0 ? 'GO' : n; e.className = n === 0 ? 'go pop' : 'pop'; void e.offsetWidth; countT = n === 0 ? 0.95 : 1.2;
+    const L = $('h-lights');
+    if (L) { L.hidden = false; drawF1Gantry(n); }
+    if (n === 3) {
+      try { _cdAudio.currentTime = 0; _cdAudio.volume = clamp((set().vol != null ? set().vol : 0.85), 0, 1); const p = _cdAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+    }
+  };
   U.split = (run, i) => {
     const best = Save.d.best[run.W.stage.id], e = $('h-delta'), t = run.splitT[i];
     if (best && best.splits && best.splits[i] != null) { const d = t - best.splits[i]; e.textContent = fmtDelta(d); e.className = d <= 0 ? 'good' : 'bad'; }
@@ -8354,7 +8501,7 @@ const FX = {
     for (let k = 0; k < 8; k++) { const a = Math.random() * TAU, s = 30 + Math.random() * 70; spawnP(1, x, y, 4 + Math.random() * 8, Math.cos(a) * s, Math.sin(a) * s, 60 + Math.random() * 60, 0.7, 1, 0, leafy ? (m.name.startsWith('sakura') ? '#f5b5cc' : m.name.startsWith('snow') ? '#ffffff' : '#4f8a45') : (k % 2 ? '#f6c62c' : '#d8d8d8')); }
     Audio2.crash(Math.min(1, imp / 180)); if (hasUI) UI.haptic(40);
   },
-  beep(n) { if (G.attract) return; Audio2.beep(n); if (hasUI) UI.count(n); },
+  beep(n) { if (G.attract) return; if (hasUI) UI.count(n); else Audio2.beep(n); },
   split(run, i) { if (G.attract) return; Audio2.chime(); if (hasUI) UI.split(run, i); },
   finish(run) { if (G.attract) return; Audio2.finish(); if (hasUI) UI.finish(run); },
   msg(t) { if (hasUI && !G.attract) UI.toast(t); },
