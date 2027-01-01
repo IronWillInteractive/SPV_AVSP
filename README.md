@@ -6,12 +6,12 @@
 
 **GTA meets Fast & Furious meets modern retro sprite-stack racing — all in a single zero-build browser engine.**
 
-*Powered by Bismuth • Owner: Iron Will Interactive*
+*Powered by Bismuth Lite • Owner: Iron Will Interactive*
 
 <p>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/PLAY%20LIVE-GitHub%20Pages-38bdf8?style=for-the-badge&logo=githubpages&logoColor=white" alt="Play Live" /></a>
   <a href="https://github.com/IronWillInteractive"><img src="https://img.shields.io/badge/Iron%20Will-Interactive-e11d48?style=for-the-badge&logo=github&logoColor=white" alt="Iron Will Interactive" /></a>
-  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Powered%20By-Bismuth-facc15?style=for-the-badge" alt="Powered by Bismuth" /></a>
+  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Powered%20By-Bismuth%20Lite-facc15?style=for-the-badge" alt="Powered by Bismuth Lite" /></a>
 </p>
 <p>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Engine-HTML5%20Canvas%202D-0ea5e9?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas 2D" /></a>
@@ -203,7 +203,7 @@ flowchart LR
 ## Credits & Ownership
 
 - **Owner & Publisher**: **Iron Will Interactive** (`gamedev44`)
-- **Engine**: **Speedverse Light — Advance SP Edition**, **Powered by Bismuth**
+- **Engine**: **Speedverse Light — Advance SP Edition**, **Powered by Bismuth Lite**
 - **1:1 Grand Prix Source Circuits**: Adapted from custom Blender 5.2.1 circuit models with mock-brand naming.
 - **Repository**: [github.com/IronWillInteractive/SPV_AVSP](https://github.com/IronWillInteractive/SPV_AVSP)
 - **Live Site**: [ironwillinteractive.github.io/SPV_AVSP](https://ironwillinteractive.github.io/SPV_AVSP/)
