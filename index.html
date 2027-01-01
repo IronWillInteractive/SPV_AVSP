@@ -3088,9 +3088,9 @@ function renderChunk(W, cx, cy) {
           if (wet && !deck) { // ford
             col = mixCol(col, th.water[2], 0.62); if (((wx + wy * 2) % 9) === 0 && (hp & 1)) col = 0xeaf4f8;
           }
-          // painted lines
+          // painted lines (solid band with slight overlap to prevent sub-pixel flicker)
           const dfS = q.fi - startI, dfF = q.fi - finishI;
-          if ((dfS > -1.6 && dfS < 0) || (dfF > -1.6 && dfF < 0)) col = ((((u + 200) / 3) | 0) + (((s + 0.5) / 3) | 0)) & 1 ? 0x18181c : 0xf2f0ea;
+          if ((dfS >= -1.7 && dfS <= 0.08) || (dfF >= -1.7 && dfF <= 0.08)) col = ((((u + 200) / 3) | 0) + (((s + 0.5) / 3) | 0)) & 1 ? 0x18181c : 0xf2f0ea;
           for (let j = 0; j < splits.length; j++) { const d = q.fi - splits[j]; if (d > -0.7 && d < 0) col = 0xf6c62c; }
           for (let j = 0; j < jumps.length; j++) { const d = q.fi - jumps[j]; if (d > -4 && d <= 0) col = shadeCol(col, 1.1 + (d + 4) * 0.035); else if (d > 0 && d < 3.5) col = shadeCol(col, 0.72 + d * 0.06); }
         } else if (!wet) {
@@ -3137,9 +3137,23 @@ function trimChunks(W, frame, max) {
 function placeScenery(W) {
   const tr = W.track, th = W.theme, rnd = mulberry32(W.seed * 7 + 13), P = { x: 0, y: 0, a: 0 }, Q = { i: -1, fi: 0, d: 0, ad: 1e9 };
   const occ = new Map();
+  const ANIM_PAIRS = {
+    marshal_a: 'marshal_b',
+    p0a: 'p0b', p1a: 'p1b', p2a: 'p2b', p3a: 'p3b',
+    p4a: 'p4b', p5a: 'p5b', p6a: 'p6b', p7a: 'p7b',
+  };
   const mIdx = (name) => {
     let i = W.modelIdx[name];
-    if (i === undefined) { i = W.models.length; W.models.push(getModel(name, W.night)); W.modelIdx[name] = i; }
+    if (i === undefined) {
+      i = W.models.length;
+      const mdl = getModel(name, W.night);
+      W.models.push(mdl);
+      W.modelIdx[name] = i;
+      if (ANIM_PAIRS[name]) {
+        const pairIdx = mIdx(ANIM_PAIRS[name]);
+        mdl._animNext = W.models[pairIdx];
+      }
+    }
     return i;
   };
   const free = (x, y, r) => {
@@ -3177,10 +3191,11 @@ function placeScenery(W) {
   const hw = (i) => tr.w[clamp(Math.round(i), 0, tr.n - 1)];
   const at = (fi, off) => trackPoint(tr, clamp(fi, 0, tr.n - 1.001), off, P);
   const curvAt = (i) => Math.abs(tr.k[clamp(Math.round(i), 0, tr.n - 1)]);
-  const person = (x, y, rot) => { const k = (rnd() * 8) | 0; mIdx('p' + k + 'a'); mIdx('p' + k + 'b'); return add('p' + k + 'a', x, y, rot, { anim: 1, space: 2.2 }); };
+  const person = (x, y, rot) => { const k = (rnd() * 8) | 0; return add('p' + k + 'a', x, y, rot, { anim: 1, space: 2.2 }); };
   const faceRoad = (side, a) => side > 0 ? a - Math.PI : a;
   const arch = (name, i) => {
-    at(i, 0); add(name, P.x, P.y, P.a, { force: 1, col: 0 });
+    at(i, 0); const idx = add(name, P.x, P.y, P.a, { force: 1, col: 0 });
+    if (idx >= 0) { mIdx(name); W.models[W.modelIdx[name]]._isArch = true; }
     for (const sd of [-1, 1]) { at(i, sd * 34.5); add(null, P.x, P.y, 0, { force: 1, col: 3.2 }); }
   };
   const crowd = (i0, i1, side, deep) => {
@@ -3204,12 +3219,12 @@ function placeScenery(W) {
     at(i, -(h + 52)); add('service', P.x, P.y, P.a, {}); at(i + 9, -(h + 50)); add('van', P.x, P.y, P.a + 0.2, {});
     at(i, h + 50); add('gazebo0', P.x, P.y, P.a, {}); at(i + 8, h + 54); add('van', P.x, P.y, P.a + Math.PI - 0.15, {});
     at(tr.finishI + 62, -(hw(tr.finishI) + 14)); add('gazebo2', P.x, P.y, P.a, {});
-    at(tr.finishI + 62, hw(tr.finishI) + 12); add('marshal_a', P.x, P.y, P.a, { anim: 1 }); mIdx('marshal_b');
+    at(tr.finishI + 62, hw(tr.finishI) + 12); add('marshal_a', P.x, P.y, P.a, { anim: 1 });
     for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { at(tr.startI - 4 - k * 9, sd * (hw(tr.startI) + 3)); add('cone', P.x, P.y, 0, {}); }
   }
   for (const si of tr.splits) {
     for (const sd of [-1, 1]) { at(si, sd * (hw(si) + 5)); add('cp_flag', P.x, P.y, P.a + (sd > 0 ? Math.PI / 2 : -Math.PI / 2), { force: 1 }); }
-    at(si - 3, hw(si) + 11); add('marshal_a', P.x, P.y, faceRoad(1, P.a), { anim: 1 }); mIdx('marshal_b');
+    at(si - 3, hw(si) + 11); add('marshal_a', P.x, P.y, faceRoad(1, P.a), { anim: 1 });
   }
   for (const z of tr.zones) if (z.t === 'crowd') { crowd(z.i0, z.i1, -1, 2); crowd(z.i0, z.i1, 1, 2); }
   // marks
@@ -4569,10 +4584,13 @@ function renderFrame(G, dt, opts) {
       const o = world.gitems[j];
       if (om[o] < 0 || (ofl[o] & OB_GONE)) continue;
       const sx = scrX(ox[o], oy[o]), sy = scrY(ox[o], oy[o]);
-      const b = models[om[o]].bake;
-      if (sx < -b.ax || sx > W + b.ax || sy < -12 || sy > H + b.ay) continue;
+      const mdl = models[om[o]], b = mdl.bake;
+      const padX = mdl._isArch ? (b.cw || b.ax) : b.ax;
+      const padTop = mdl._isArch ? (b.ch || b.ay) : 12;
+      const padBot = mdl._isArch ? (b.ay + 64) : b.ay;
+      if (sx < -padX || sx > W + padX || sy < -padTop || sy > H + padBot) continue;
       if (n >= 4000) break;
-      _item[n] = o; _dx[n] = sx; _dy[n] = sy; _key[n] = sy; _ord[n] = n; n++;
+      _item[n] = o; _dx[n] = sx; _dy[n] = sy; _key[n] = mdl._isArch ? (sy + 26) : sy; _ord[n] = n; n++;
     }
   }
   const nObj = n;
@@ -4720,9 +4738,9 @@ function renderFrame(G, dt, opts) {
     const i = _ord[q], o = _item[i];
     if (o >= 0) {
       let m = models[om[o]];
-      if ((ofl[o] & OB_ANIM) && excite) {
+      if ((ofl[o] & OB_ANIM) && excite && m._animNext) {
         const dxw = ox[o] - car.x, dyw = oy[o] - car.y;
-        if (dxw * dxw + dyw * dyw < 240 * 240 && ((tAnim + world.oph[o] * 0.05) & 1)) m = models[om[o] + 1];
+        if (dxw * dxw + dyw * dyw < 240 * 240 && ((tAnim + world.oph[o] * 0.05) & 1)) m = m._animNext;
       }
       drawBaked(ctx, m, _dx[i], _dy[i], world.orot[o] + cam.phi);
     } else if (o === -1) {
