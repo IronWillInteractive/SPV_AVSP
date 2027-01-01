@@ -1,6 +1,7 @@
 <!doctype html><html><head>
 <meta name="game-relay" content="">
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}body.sv-racing, body.sv-racing * { cursor: none !important; }
+</style></head><body>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="512x512" href="app-icon-512.png">
 <link rel="apple-touch-icon" href="app-icon-512.png">
@@ -6713,12 +6714,22 @@ const UI = (() => {
   }
 
   // ----- screens -----
+  function svSyncCursor(racing) {
+    try {
+      const hide = !!racing && !touchMode;
+      document.body.classList.toggle('sv-racing', hide);
+      if (!hide && document.pointerLockElement && document.exitPointerLock) {
+        document.exitPointerLock();
+      }
+    } catch (_) {}
+  }
   function show(name, arg) {
     if (spvScreen === 'title' && name !== 'title') WelcomeIntro.leaveTitle();
     spvScreen = name;
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause');
     const _rp = $('sv-reel-pill'); if (_rp) _rp.hidden = (name !== 'title');
+    svSyncCursor(name === '');
     if (name === '') { ui.innerHTML = ''; return; }
     if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
@@ -7639,8 +7650,8 @@ const UI = (() => {
       toast('2P Ready! P1: L Joy-Con/WASD · P2: R Joy-Con/Arrows');
     });
   }
-  function pause() { if (G.state !== 'race' || G.run.state === 'done') return; const online = (typeof SpeedverseNet !== 'undefined' && SpeedverseNet.state.role !== 'off'); if (!online) { G.state = 'paused'; Audio2.silence(); } try { RaceRadio.updateHud(); } catch (_) {} show('pause'); }
-  function resume() { if (spvScreen !== 'pause' && G.state !== 'paused') return; show(''); G.state = 'race'; G.last = performance.now(); try { RaceRadio.updateHud(); } catch (_) {} }
+  function pause() { if (G.state !== 'race' || G.run.state === 'done') return; svSyncCursor(false); const online = (typeof SpeedverseNet !== 'undefined' && SpeedverseNet.state.role !== 'off'); if (!online) { G.state = 'paused'; Audio2.silence(); } try { RaceRadio.updateHud(); } catch (_) {} show('pause'); }
+  function resume() { if (spvScreen !== 'pause' && G.state !== 'paused') return; show(''); svSyncCursor(true); G.state = 'race'; G.last = performance.now(); try { RaceRadio.updateHud(); } catch (_) {} }
 
   // ----- HUD -----
   function arrowSVG(n) {
@@ -9463,6 +9474,19 @@ function boot() {
   if (hasUI) UI.boot();
   requestAnimationFrame(frame);
 }
+
+  // Hide & lock mouse cursor to the screen while actively racing (automatically released in menus/pause)
+  try {
+    const _stageEl = document.getElementById('stage') || document.body;
+    _stageEl.addEventListener('pointerdown', () => {
+      try {
+        if (document.body.classList.contains('sv-racing') && G && G.state === 'race' && !document.pointerLockElement && _stageEl.requestPointerLock) {
+          const pr = _stageEl.requestPointerLock();
+          if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+        }
+      } catch (_) {}
+    });
+  } catch (_) {}
 if (!location.hash.startsWith('#gallery')) boot();
 
 // hooks for the test scripts
