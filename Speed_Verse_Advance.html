@@ -7641,7 +7641,7 @@ const UI = (() => {
   };
 
   // ----- Online Multiplayer (BeyondProtocol-Lite PeerJS 1.5.5 Spec) -----
-  const NET_CFG = { proto: 1, prefix: 'sv-adv-v1-', abc: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', codeLen: 5, maxPlayers: 8, pubNominalMs: 66, snapDist: 90, smoothRate: 14, chatGapMs: 400 };
+  const NET_CFG = { proto: 1, prefix: 'sv-adv-v1-', abc: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', codeLen: 5, maxPlayers: 3, liveUrl: 'https://ironwillinteractive.github.io/SPV_AVSP/', pubNominalMs: 66, snapDist: 90, smoothRate: 14, chatGapMs: 400 };
   const SpeedverseNet = (() => {
     const rndCode = (n = 5) => { const b = new Uint8Array(n); crypto.getRandomValues(b); let s = ''; for (const x of b) s += NET_CFG.abc[x % NET_CFG.abc.length]; return s; };
     const getKey = () => { try { let k = sessionStorage.getItem('sv_net_key'); if (!k) { k = 'k' + rndCode(12).toLowerCase(); sessionStorage.setItem('sv_net_key', k); } return k; } catch { return 'k' + rndCode(12).toLowerCase(); } };
@@ -7763,8 +7763,11 @@ const UI = (() => {
       },
       copyInvite() {
         if (!S.code) return;
-        const u = new URL(location.href); u.searchParams.set('room', S.code);
-        try { navigator.clipboard.writeText(u.toString()); toast('Invite link copied!'); } catch { toast('Room code: ' + S.code); }
+        const base = /^https?:/i.test(location.protocol) && /github\.io/i.test(location.hostname)
+          ? (location.origin + location.pathname)
+          : NET_CFG.liveUrl;
+        const u = new URL(base); u.searchParams.set('room', S.code);
+        try { navigator.clipboard.writeText(u.toString()); toast('Invite copied: ?room=' + S.code); } catch { toast('Room code: ' + S.code); }
       },
       tick(run, dt) {
         if (S.role === 'off' || !run || !run.car) return;
