@@ -1510,29 +1510,40 @@ function drawPoliceStrobeOverlay(ctx, sx, sy, ang, t, scale) {
   }
   ctx.restore();
 }
-function drawHeliRotorOverlay(ctx, sx, sy, z, ang, rotorPhase, scale) {
-  const sc = scale || 1;
+function drawHeliRotorOverlay(ctx, sx, sy, z, ang, rotorPhase, scale, opts) {
+  const sc = scale || 1, o = opts || {};
+  const bladeCol = o.bladeCol || 'rgba(24,28,38,0.86)';
+  const tipCol = o.tipCol || 'rgba(226,232,240,0.9)';
+  const strobeCol = o.strobeCol || 'rgba(255,55,48,0.95)';
+  const washCol = o.washCol || 'rgba(226,232,240,0.22)';
   const rx = sx + Math.cos(ang) * 2 * sc;
   const ry = sy - z - 12 * sc;
   const bladeR = 19 * sc;
   ctx.save();
   // subtle rotor wash disc
-  ctx.strokeStyle = 'rgba(226,232,240,0.22)';
+  ctx.strokeStyle = washCol;
   ctx.lineWidth = 1.5 * sc;
   ctx.beginPath(); ctx.ellipse(rx, ry, bladeR, bladeR * SQ, 0, 0, TAU); ctx.stroke();
-  // spinning main blades
-  ctx.strokeStyle = 'rgba(24,28,38,0.82)';
-  ctx.lineWidth = 2.2 * sc;
+  // spinning main blades (exact PD helicopter geometry, recolored per livery)
   for (let b = 0; b < 2; b++) {
     const a = rotorPhase + b * Math.PI * 0.5;
     const dx = Math.cos(a) * bladeR, dy = Math.sin(a) * bladeR * SQ;
+    ctx.strokeStyle = bladeCol;
+    ctx.lineWidth = 2.2 * sc;
     ctx.beginPath(); ctx.moveTo(rx - dx, ry - dy); ctx.lineTo(rx + dx, ry + dy); ctx.stroke();
+    // crisp painted blade tips
+    ctx.strokeStyle = tipCol;
+    ctx.lineWidth = 2.4 * sc;
+    ctx.beginPath();
+    ctx.moveTo(rx - dx, ry - dy); ctx.lineTo(rx - dx * 0.82, ry - dy * 0.82);
+    ctx.moveTo(rx + dx * 0.82, ry + dy * 0.82); ctx.lineTo(rx + dx, ry + dy);
+    ctx.stroke();
   }
   // rotor hub + strobe
   ctx.fillStyle = '#2b303d';
   ctx.beginPath(); ctx.arc(rx, ry, 2.2 * sc, 0, TAU); ctx.fill();
   if ((Math.floor(rotorPhase * 2) % 3) === 0) {
-    ctx.fillStyle = 'rgba(255,55,48,0.95)';
+    ctx.fillStyle = strobeCol;
     ctx.beginPath(); ctx.arc(rx, ry, 1.8 * sc, 0, TAU); ctx.fill();
   }
   ctx.restore();
@@ -5126,7 +5137,7 @@ function renderFrame(G, dt, opts) {
   drawStackLive(ctx, car.model, csx, csy - pz - jig, car.a + cam.phi, { roll: car.roll, pitch: car.pitch + (car.air ? clamp(car.vz / 900, -0.12, 0.12) : 0), spread: 1 - car.squash * 0.25 });
       if (_locGhost) ctx.globalAlpha = 1;
       if (policeFlashOn && car.spec && (car.spec.mode === 'police' || car.spec.spoiler === 'lightbar')) drawPoliceStrobeOverlay(ctx, csx, csy - pz, car.a + cam.phi, G.time, 1);
-      if (isHeliCar) drawHeliRotorOverlay(ctx, csx, csy, pz, car.a + cam.phi, G.time * 28, 1);
+      if (isHeliCar) drawHeliRotorOverlay(ctx, csx, csy, pz, car.a + cam.phi, G.time * 28, 1, car.spec.id === 'chopper7' ? { bladeCol: 'rgba(30,41,59,0.9)', tipCol: '#ef4444', strobeCol: '#facc15', washCol: 'rgba(248,250,252,0.28)' } : null);
     } else if (o === -2) {
       const g = G.ghost;
       ctx.globalAlpha = 0.42;
@@ -5138,7 +5149,7 @@ function renderFrame(G, dt, opts) {
       const oz = isHeliO ? otherCar.z + 18 + Math.sin(G.time * 3.5) * 1.5 : otherCar.z;
       drawStackLive(ctx, otherCar.model, _dx[i], _dy[i] - oz, otherCar.a + cam.phi, { roll: otherCar.roll, pitch: otherCar.pitch });
       if (policeFlashOn && otherCar.spec && (otherCar.spec.mode === 'police' || otherCar.spec.spoiler === 'lightbar')) drawPoliceStrobeOverlay(ctx, _dx[i], _dy[i] - oz, otherCar.a + cam.phi, G.time, 1);
-      if (isHeliO) drawHeliRotorOverlay(ctx, _dx[i], _dy[i], oz, otherCar.a + cam.phi, G.time * 28, 1);
+      if (isHeliO) drawHeliRotorOverlay(ctx, _dx[i], _dy[i], oz, otherCar.a + cam.phi, G.time * 28, 1, otherCar.spec.id === 'chopper7' ? { bladeCol: 'rgba(30,41,59,0.9)', tipCol: '#ef4444', strobeCol: '#facc15', washCol: 'rgba(248,250,252,0.28)' } : null);
     } else if (o <= -1000) {
       const cp = cops[-1000 - o];
       if (!cp || cp.sink > 0.2) continue;
@@ -6528,6 +6539,9 @@ const UI = (() => {
     const m = carModel(id, paint), x = cv.width / 2, y = cv.height * 0.66;
     c.globalAlpha = 0.3; drawStackShadowLive(c, m, x, y, a, 0); c.globalAlpha = 1;
     drawStackLive(c, m, x, y, a);
+    if (CAR_BY_ID[id] && CAR_BY_ID[id].mode === 'heli') {
+      drawHeliRotorOverlay(c, x, y, 0, a, 0.5, 1, id === 'chopper7' ? { bladeCol: 'rgba(30,41,59,0.9)', tipCol: '#ef4444', strobeCol: '#facc15', washCol: 'rgba(248,250,252,0.28)' } : null);
+    }
   }
 
   // ----- screens -----
@@ -8971,9 +8985,13 @@ const UI = (() => {
         if (gpAuto && typeof STAGE_BY_ID !== 'undefined' && STAGE_BY_ID[gpAuto]) {
           splash.classList.add('gone');
           setTimeout(() => {
-            const gpIds = STAGES.filter(s => s.country && s.country.id === 'gp').map(s => s.id);
-            const idx = Math.max(0, gpIds.indexOf(gpAuto));
-            cmLaunch({ name: 'Formula', mode: 'race', pursuit: 0, heat: 1, policeFlash: 0, portalMode: 'warp', car: 'f1', playlist: gpIds.length ? gpIds : [gpAuto] }, idx);
+            if (STAGE_BY_ID[gpAuto].city) {
+              cmLaunch({ name: 'Pursuit City', mode: 'free', pursuit: 2, heat: 3, traffic: 1, raceRules: 'off', policeFlash: 1, portalMode: 'warp', car: Save.d.car, playlist: [gpAuto] }, 0);
+            } else {
+              const gpIds = STAGES.filter(s => s.country && s.country.id === 'gp').map(s => s.id);
+              const idx = Math.max(0, gpIds.indexOf(gpAuto));
+              cmLaunch({ name: 'Formula', mode: 'race', pursuit: 0, heat: 1, policeFlash: 0, portalMode: 'warp', car: 'f1', playlist: gpIds.length ? gpIds : [gpAuto] }, idx);
+            }
           }, 120);
         }
       } catch (_) {}
