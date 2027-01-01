@@ -14,6 +14,7 @@
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Powered%20By-Bismuth%20Lite-facc15?style=for-the-badge" alt="Powered by Bismuth Lite" /></a>
 </p>
 <p>
+  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Foundation-Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js" /></a>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Engine-HTML5%20Canvas%202D-0ea5e9?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas 2D" /></a>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Language-Vanilla%20JS-f7df1e?style=flat-square&logo=javascript&logoColor=111" alt="Vanilla JS" /></a>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Tracks-Blender%205.2.1%201%3A1-ea7600?style=flat-square&logo=blender&logoColor=white" alt="Blender 5.2.1" /></a>
@@ -203,7 +204,7 @@ flowchart LR
 ## Credits & Ownership
 
 - **Owner & Publisher**: **Iron Will Interactive** (`gamedev44`)
-- **Engine**: **Speedverse Light — Advance SP Edition**, **Powered by Bismuth Lite**
+- **Engine**: **Speedverse Light — Advance SP Edition**, **Powered by Bismuth Lite** *(built on a Three.js foundation)*
 - **1:1 Grand Prix Source Circuits**: Adapted from custom Blender 5.2.1 circuit models with mock-brand naming.
 - **Repository**: [github.com/IronWillInteractive/SPV_AVSP](https://github.com/IronWillInteractive/SPV_AVSP)
 - **Live Site**: [ironwillinteractive.github.io/SPV_AVSP](https://ironwillinteractive.github.io/SPV_AVSP/)
