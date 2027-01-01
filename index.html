@@ -2160,7 +2160,8 @@ function vFlag(bands, vertical, dot) {
   }, 3);
   return v;
 }
-const FLAGS = { gp: [[0x111827, 0xfacc15, 0x111827], 1],  fi: [[0xf5f5f5, 0x2456a9, 0xf5f5f5], 0], it: [[0x2f9b4f, 0xf5f5f5, 0xd0362e], 1], ke: [[0x1b1b1b, 0xb82a25, 0x2a7a3a], 0], se: [[0x2c6bb3, 0xf5cf2e, 0x2c6bb3], 0], wa: [[0xf5f5f5, 0x2f9b4f], 0, 0xd0362e], ma: [[0xc4302b], 0, 0x2a7a3a], jp: [[0xf5f5f5], 0, 0xc4302b] };
+const FLAGS = { city: [[0x1d4ed8, 0xf8fafc, 0xf97316], 1],
+  gp: [[0x111827, 0xfacc15, 0x111827], 1],  fi: [[0xf5f5f5, 0x2456a9, 0xf5f5f5], 0], it: [[0x2f9b4f, 0xf5f5f5, 0xd0362e], 1], ke: [[0x1b1b1b, 0xb82a25, 0x2a7a3a], 0], se: [[0x2c6bb3, 0xf5cf2e, 0x2c6bb3], 0], wa: [[0xf5f5f5, 0x2f9b4f], 0, 0xd0362e], ma: [[0xc4302b], 0, 0x2a7a3a], jp: [[0xf5f5f5], 0, 0xc4302b] };
 for (const k in FLAGS) def('flag_' + k, { N: 32, col: 1 }, () => vFlag(FLAGS[k][0], FLAGS[k][1], FLAGS[k][2]));
 def('fence', { N: 48, col: [8, 1], knock: false }, () => { const v = new Vox(16, 1, 6); for (const x of [0, 5, 10, 15]) v.box(x, 0, 0, x + 1, 1, 6, 0x7a5a3c); v.box(0, 0, 2, 16, 1, 3, 0x93704a); v.box(0, 0, 4, 16, 1, 5, 0x93704a); return v; });
 def('fence_white', { N: 48, col: [8, 1] }, () => { const v = new Vox(16, 1, 6); for (const x of [0, 5, 10, 15]) v.box(x, 0, 0, x + 1, 1, 6, 0xe8e4d8); v.box(0, 0, 2, 16, 1, 3, 0xf5f1e6); v.box(0, 0, 4, 16, 1, 5, 0xf5f1e6); return v; });
@@ -2336,7 +2337,7 @@ def('rock_jp', { N: 32, col: 4, grain: 0.05 }, () => vRock({ r: 5, h: 4, c: [0x6
 def('bush_jp', { N: 16, grain: 0.06 }, () => vBush({ r: 4, h: 4, c: [0x2f6a38, 0x3f8443, 0x5a9e4a], seed: 131, flower: 0xf5b5cc }));
 
 // ---- New Liberty City (Pursuit Grid) skyscraper & neighborhood models ----
-def('nyc_tower_glass', { N: 48, col: [26, 26], night: true }, (n) => {
+def('nyc_tower_glass', { N: 16, col: [26, 26], night: true }, (n) => {
   const v = new Vox(52, 52, 52);
   const frame = 0x263244, glassA = 0x3b6ea5, glassB = 0x2c527a, lit = 0xfde68a, roof = 0x1e293b;
   v.box(2, 2, 0, 50, 50, 46, (x, y, z) => {
@@ -2355,7 +2356,7 @@ def('nyc_tower_glass', { N: 48, col: [26, 26], night: true }, (n) => {
   v.box(25, 25, 48, 27, 27, 52, 0xef4444);
   return v;
 });
-def('nyc_tower_art', { N: 48, col: [24, 24], night: true }, (n) => {
+def('nyc_tower_art', { N: 16, col: [24, 24], night: true }, (n) => {
   const v = new Vox(48, 48, 48);
   const stone = 0xcbb89d, trim = 0x9b8669, win = 0x233042, lit = 0xffd27a;
   v.box(2, 2, 0, 46, 46, 30, (x, y, z) => {
@@ -2368,7 +2369,7 @@ def('nyc_tower_art', { N: 48, col: [24, 24], night: true }, (n) => {
   v.box(22, 22, 45, 26, 26, 48, 0xe2e8f0);
   return v;
 });
-def('nyc_apt_brick', { N: 48, col: [21, 18], night: true }, (n) => {
+def('nyc_apt_brick', { N: 16, col: [21, 18], night: true }, (n) => {
   const v = new Vox(42, 36, 28);
   const brick = 0x8f3a2c, trim = 0x5c463c, win = 0x1e293b, lit = 0xfef08a;
   v.box(1, 1, 0, 41, 35, 23, (x, y, z) => {
@@ -2383,7 +2384,7 @@ def('nyc_apt_brick', { N: 48, col: [21, 18], night: true }, (n) => {
   v.box(25, 12, 24, 34, 22, 27, 0x64748b);
   return v;
 });
-def('nyc_brownstone', { N: 48, col: [15, 12], night: true }, (n) => {
+def('nyc_brownstone', { N: 16, col: [15, 12], night: true }, (n) => {
   const v = new Vox(30, 24, 18);
   const wall = 0x6d4c41, trim = 0xd7ccc8, win = 0x1e293b, lit = 0xfde68a;
   v.box(1, 1, 0, 29, 23, 15, (x, y, z) => {
@@ -2396,7 +2397,7 @@ def('nyc_brownstone', { N: 48, col: [15, 12], night: true }, (n) => {
   v.box(0, 0, 15, 30, 24, 17, 0x374151);
   return v;
 });
-def('nyc_corner_shop', { N: 48, col: [16, 14], night: true }, (n) => {
+def('nyc_corner_shop', { N: 16, col: [16, 14], night: true }, (n) => {
   const v = new Vox(32, 28, 16);
   v.box(1, 1, 0, 31, 27, 13, (x, y, z) => {
     if (z <= 4 && (y === 1 || y === 26 || x === 1 || x === 30) && (x % 4 !== 0 && y % 4 !== 0)) return n ? 0xfef08a : 0x60a5fa;
@@ -2892,19 +2893,19 @@ const COUNTRIES = [
     ],
   },
   {
-    id: 'city', name: 'New Liberty', rally: 'Pursuit City', surf: 'tarmac', width: 52, blurb: 'Massive grid-style metro with skyscrapers, neighborhoods & countryside ring.',
+    id: 'city', name: 'Metropolis', rally: 'New Liberty', surf: 'tarmac', width: 52, blurb: 'Massive grid-style metro with skyscrapers, neighborhoods & countryside ring.',
     theme: {
       ground: [0x3d5c32, 0x48693b, 0x567a47], groundScale: 90,
       road: { tarmac: { c: [0x262932, 0x2f333e, 0x383d4a, 0x424857], line: 0xf4f4f6, center: 0xf5c518 } },
       tuft: 0.04, tuftC: [0x2d4a26, 0x5c8044],
       lake: 2, lakeScale: 240, water: [0x1c3a50, 0x2a5674, 0x4a7ea0],
-      forest: { thr: 0.45, density: 0.06, trees: [['oak', 2], ['pine_a', 1.5], ['bush_fi', 0.8]] },
-      rocks: [['rock_fi', 1]],
+      forest: { thr: 0.45, density: 0.06, trees: [['oak', 2], ['pine', 1.5], ['bush_fi', 0.8]] },
+      rocks: [['rock_jp', 1]],
       village: { houses: [['nyc_brownstone', 3], ['nyc_corner_shop', 2]], props: [['lamp', 3], ['bench', 2], ['parked0', 1]], fence: 'wall' },
       kerbs: false, herd: null, herdEvery: 0,
     },
     stages: [
-      { id: 'pursuit_nyc', name: 'New Liberty City', tod: 'dusk', weather: 'clear', blurb: 'Massive GTA-style grid city — skyscraper downtown, Central Park, neighborhoods & countryside beltway.', city: true, spline: 'nyc_loop' },
+      { id: 'pursuit_nyc', name: 'New Liberty', tod: 'dusk', weather: 'clear', blurb: 'Massive GTA-style grid city — skyscraper downtown, Central Park, neighborhoods & countryside beltway.', city: true, spline: 'nyc_loop' },
     ],
   },
 ];
@@ -3037,7 +3038,7 @@ function placeCityScenery(W) {
     return i;
   };
   const addC = (name, x, y, rot, col) => {
-    if (!name) return;
+    if (!name || !MODEL_DEFS[name]) return;
     const m = getModel(name, W.night);
     let fl = 0, r = 0, hx = 0, hy = 0;
     const c = col !== undefined ? col : m.col;
@@ -3054,7 +3055,7 @@ function placeCityScenery(W) {
     const ring = Math.max(Math.abs(bx + 0.5), Math.abs(by + 0.5));
     // Central Park block (open green plaza with trees & benches)
     if (bx === 0 && by === 1) {
-      for (let k = 0; k < 12; k++) addC(k % 2 ? 'oak' : 'pine_a', cx + (rnd() - 0.5) * 165, cy + (rnd() - 0.5) * 165, 0);
+      for (let k = 0; k < 12; k++) addC(k % 2 ? 'oak' : 'pine', cx + (rnd() - 0.5) * 165, cy + (rnd() - 0.5) * 165, 0);
       addC('bench', cx - 32, cy - 32, 0); addC('bench', cx + 32, cy + 32, Math.PI);
       continue;
     }
@@ -3078,7 +3079,7 @@ function placeCityScenery(W) {
       addC('nyc_brownstone', cx + 48, cy - 44, Math.PI);
       addC('nyc_corner_shop', cx - 46, cy + 48, 0);
       addC('oak', cx + 48, cy + 44, 0);
-      addC('pine_a', cx + 68, cy + 28, 0);
+      addC('pine', cx + 68, cy + 28, 0);
     }
     // Corner street lamps & parked cars along block curbs
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
@@ -3090,7 +3091,7 @@ function placeCityScenery(W) {
   for (let i = 0; i < 240; i++) {
     const ang = rnd() * TAU, rad = CITY_RING_R + 110 + rnd() * 780;
     const tx = Math.cos(ang) * rad, ty = Math.sin(ang) * rad;
-    addC(rnd() < 0.6 ? 'pine_a' : (rnd() < 0.8 ? 'oak' : 'cabin_red'), tx, ty, rnd() * TAU);
+    addC(rnd() < 0.6 ? 'pine' : (rnd() < 0.8 ? 'oak' : 'cabin_red'), tx, ty, rnd() * TAU);
   }
   // Build spatial grid index for fast culling & collision
   let gx0 = 1e9, gy0 = 1e9, gx1 = -1e9, gy1 = -1e9;
@@ -6940,7 +6941,7 @@ const UI = (() => {
         '</button>' +
         '<button class="mtile pursuit" style="--mc:#ff2a4b" data-a="pursuitmode">' +
           '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Heat 3★+</span><span class="micon">🚓</span></div>' +
-          '<div><b>Pursuit City</b><p>Massive New Liberty grid city — skyscrapers, neighborhoods, countryside &amp; Air-1 pursuit.</p></div>' +
+          '<div><b>New Liberty</b><p>Metropolis — massive grid city — skyscrapers, neighborhoods, countryside &amp; Air-1 pursuit.</p></div>' +
           '<div class="mfoot"><span>High Heat</span><em>Run →</em></div>' +
         '</button>' +
         '<button class="mtile split" style="--mc:#28b5f5" data-a="race2p">' +
@@ -7305,7 +7306,7 @@ const UI = (() => {
         case 'quickplay': Audio2.click(); show('quickplay'); break;
         case 'qpdrive': { Audio2.click(); const st = STAGE_BY_ID[v]; if (!st) break; const isGP = st.country && st.country.id === 'gp'; const useCar = isGP && (Save.d.car !== 'f1' && Save.d.car !== 'fe3') ? 'f1' : Save.d.car; cmLaunch({ name: isGP ? 'Formula' : 'Quick Play', mode: 'race', pursuit: 0, heat: 1, policeFlash: 0, portalMode: 'warp', car: useCar, playlist: [v] }, 0); break; }
         case 'freeplay': Audio2.click(); cmLaunch({ name: 'Free Play', mode: 'free', pursuit: 0, heat: 1, policeFlash: 1, portalMode: 'warp', car: Save.d.car, playlist: [nextStage().id] }, 0); break;
-      case 'pursuitmode': Audio2.click(); cmLaunch({ name: 'Pursuit City', mode: 'free', pursuit: 2, heat: 3, traffic: 1, raceRules: 'off', policeFlash: 1, portalMode: 'warp', car: Save.d.car, playlist: ['pursuit_nyc'] }, 0); break;
+      case 'pursuitmode': Audio2.click(); cmLaunch({ name: 'New Liberty', mode: 'free', pursuit: 2, heat: 3, traffic: 1, raceRules: 'off', policeFlash: 1, portalMode: 'warp', car: Save.d.car, playlist: ['pursuit_nyc'] }, 0); break;
       case 'custom': Audio2.click(); show('custom'); break;
       case 'cmadd': { const sel = $('cm-add-sel'); if (sel && sel.value) { customModeCfg.playlist.push(sel.value); show('custom'); } } break;
       case 'cmrm': { const idx = +v; if (customModeCfg.playlist.length > 1) { customModeCfg.playlist.splice(idx, 1); show('custom'); } else toast('Keep at least 1 map'); } break;
@@ -8986,7 +8987,7 @@ const UI = (() => {
           splash.classList.add('gone');
           setTimeout(() => {
             if (STAGE_BY_ID[gpAuto].city) {
-              cmLaunch({ name: 'Pursuit City', mode: 'free', pursuit: 2, heat: 3, traffic: 1, raceRules: 'off', policeFlash: 1, portalMode: 'warp', car: Save.d.car, playlist: [gpAuto] }, 0);
+              cmLaunch({ name: 'New Liberty', mode: 'free', pursuit: 2, heat: 3, traffic: 1, raceRules: 'off', policeFlash: 1, portalMode: 'warp', car: Save.d.car, playlist: [gpAuto] }, 0);
             } else {
               const gpIds = STAGES.filter(s => s.country && s.country.id === 'gp').map(s => s.id);
               const idx = Math.max(0, gpIds.indexOf(gpAuto));
