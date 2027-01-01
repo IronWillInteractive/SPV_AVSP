@@ -9,6 +9,17 @@
 *Powered by Bismuth Lite • Owner: Iron Will Interactive*
 
 <p>
+  <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Windows%20(.exe)-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Latest for Windows" /></a>
+  <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.0.0_all.deb"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Linux%20(.deb)-0078d4?style=for-the-badge&logo=linux&logoColor=white" alt="Download Latest for Linux" /></a>
+</p>
+<p>
+  <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe">Download Latest for Windows (.exe — Single File)</a></strong>
+  &nbsp;•&nbsp;
+  <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.0.0_all.deb">Download Latest for Linux (.deb — Ubuntu / Debian / Mint)</a></strong>
+  &nbsp;•&nbsp;
+  <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest">All Releases</a></strong>
+</p>
+<p>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/PLAY%20LIVE-GitHub%20Pages-38bdf8?style=for-the-badge&logo=githubpages&logoColor=white" alt="Play Live" /></a>
   <a href="https://github.com/IronWillInteractive"><img src="https://img.shields.io/badge/Iron%20Will-Interactive-e11d48?style=for-the-badge&logo=github&logoColor=white" alt="Iron Will Interactive" /></a>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Powered%20By-Bismuth%20Lite-facc15?style=for-the-badge" alt="Powered by Bismuth Lite" /></a>
