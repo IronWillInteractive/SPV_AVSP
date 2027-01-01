@@ -2323,6 +2323,78 @@ def('pole_jp', { N: 24, col: 1.3 }, () => { const v = new Vox(12, 4, 32); v.box(
 def('nobori', { N: 32, col: 1, knock: true }, () => { const v = new Vox(2, 5, 20); v.box(0, 0, 0, 1, 1, 20, 0x3a3a42); v.box(0, 1, 6, 1, 5, 19, (x, y, z) => (z % 4 === 0) ? 0xf5f5f5 : 0xd0382c, 3); return v; });
 def('rock_jp', { N: 32, col: 4, grain: 0.05 }, () => vRock({ r: 5, h: 4, c: [0x6a6a66, 0x80807a, 0x96968e], seed: 130, moss: 0.4 }));
 def('bush_jp', { N: 16, grain: 0.06 }, () => vBush({ r: 4, h: 4, c: [0x2f6a38, 0x3f8443, 0x5a9e4a], seed: 131, flower: 0xf5b5cc }));
+
+// ---- New Liberty City (Pursuit Grid) skyscraper & neighborhood models ----
+def('nyc_tower_glass', { N: 48, col: [26, 26], night: true }, (n) => {
+  const v = new Vox(52, 52, 52);
+  const frame = 0x263244, glassA = 0x3b6ea5, glassB = 0x2c527a, lit = 0xfde68a, roof = 0x1e293b;
+  v.box(2, 2, 0, 50, 50, 46, (x, y, z) => {
+    const edge = x <= 3 || x >= 48 || y <= 3 || y >= 48;
+    const band = (z % 5 === 0);
+    if (edge && !band) return frame;
+    if (z === 45 || band) return frame;
+    if (z > 2 && ((x % 4 === 1 || x % 4 === 2) && (y % 4 === 1 || y % 4 === 2))) {
+      const h = hashf(x, y + z * 3, 77);
+      return (n && h > 0.62) ? (h > 0.82 ? 0xffffff : lit) : (h > 0.5 ? glassA : glassB);
+    }
+    return frame;
+  });
+  v.box(5, 5, 46, 47, 47, 48, roof);
+  v.box(12, 12, 48, 26, 24, 51, 0x475569);
+  v.box(25, 25, 48, 27, 27, 52, 0xef4444);
+  return v;
+});
+def('nyc_tower_art', { N: 48, col: [24, 24], night: true }, (n) => {
+  const v = new Vox(48, 48, 48);
+  const stone = 0xcbb89d, trim = 0x9b8669, win = 0x233042, lit = 0xffd27a;
+  v.box(2, 2, 0, 46, 46, 30, (x, y, z) => {
+    const isWin = z > 3 && z % 4 !== 0 && ((x % 5 === 2 || x % 5 === 3) && (y === 2 || y === 45) || (y % 5 === 2 || y % 5 === 3) && (x === 2 || x === 45));
+    if (isWin) return (n && hashf(x + z, y, 41) > 0.55) ? lit : win;
+    return (z % 6 === 0) ? trim : stone;
+  });
+  v.box(8, 8, 30, 40, 40, 40, (x, y, z) => ((x % 4 === 2 || y % 4 === 2) && z > 31 && z % 3 !== 0) ? ((n && hashf(x, y + z, 19) > 0.55) ? lit : win) : stone);
+  v.box(15, 15, 40, 33, 33, 45, trim);
+  v.box(22, 22, 45, 26, 26, 48, 0xe2e8f0);
+  return v;
+});
+def('nyc_apt_brick', { N: 48, col: [21, 18], night: true }, (n) => {
+  const v = new Vox(42, 36, 28);
+  const brick = 0x8f3a2c, trim = 0x5c463c, win = 0x1e293b, lit = 0xfef08a;
+  v.box(1, 1, 0, 41, 35, 23, (x, y, z) => {
+    const isEdge = x === 1 || x === 40 || y === 1 || y === 34;
+    if (isEdge && z > 3 && z < 21 && z % 4 !== 0 && ((x % 5 === 2 || x % 5 === 3) && (y === 1 || y === 34) || (y % 5 === 2 || y % 5 === 3) && (x === 1 || x === 40))) {
+      return (n && hashf(x, y * 2 + z, 11) > 0.52) ? lit : win;
+    }
+    return (z === 22) ? trim : (hashf(x, y, z) > 0.72 ? 0x7c2f23 : brick);
+  });
+  v.box(0, 0, 22, 42, 36, 24, 0x3f3f46);
+  v.box(8, 8, 24, 15, 15, 28, 0x785a46);
+  v.box(25, 12, 24, 34, 22, 27, 0x64748b);
+  return v;
+});
+def('nyc_brownstone', { N: 48, col: [15, 12], night: true }, (n) => {
+  const v = new Vox(30, 24, 18);
+  const wall = 0x6d4c41, trim = 0xd7ccc8, win = 0x1e293b, lit = 0xfde68a;
+  v.box(1, 1, 0, 29, 23, 15, (x, y, z) => {
+    const isFace = y === 1 || y === 22 || x === 1 || x === 28;
+    if (isFace && z > 2 && z < 14 && z % 4 !== 0 && ((x % 5 === 2 || x % 5 === 3) || (y % 5 === 2 || y % 5 === 3))) {
+      return (n && hashf(x + z, y, 63) > 0.5) ? lit : win;
+    }
+    return z === 14 ? trim : wall;
+  });
+  v.box(0, 0, 15, 30, 24, 17, 0x374151);
+  return v;
+});
+def('nyc_corner_shop', { N: 48, col: [16, 14], night: true }, (n) => {
+  const v = new Vox(32, 28, 16);
+  v.box(1, 1, 0, 31, 27, 13, (x, y, z) => {
+    if (z <= 4 && (y === 1 || y === 26 || x === 1 || x === 30) && (x % 4 !== 0 && y % 4 !== 0)) return n ? 0xfef08a : 0x60a5fa;
+    if (z === 5 && (y <= 2 || y >= 25)) return ((x >> 1) & 1) ? 0xef4444 : 0xf8fafc;
+    return z > 5 && z < 12 && z % 3 === 1 && (x % 5 === 2 || y % 5 === 2) ? (n ? 0xfde68a : 0x1e293b) : 0xcbd5e1;
+  });
+  v.box(0, 0, 13, 32, 28, 15, 0x334155);
+  return v;
+});
 def('trophy', { N: 96, shadow: false }, () => { const v = new Vox(14, 14, 22), G = 0xe8c040, D = 0xb8902a; v.box(3, 3, 0, 11, 11, 3, 0x3a2a22); v.cyl(7, 7, 3, 8, 1.5, D); v.cyl(7, 7, 8, 18, t => 2.5 + t * 3.5, (x, y, z) => hashf(x, y, z) < 0.2 ? 0xfff0a0 : G); v.cyl(7, 7, 17, 18, 5, 0x8a6a1a); for (let z = 11; z < 17; z++) { v.set(0 + (z < 13 || z > 15 ? 1 : 0), 7, z, G); v.set(13 - (z < 13 || z > 15 ? 1 : 0), 7, z, G); } return v; });
 
 // ==== 20_tracks.js ====
@@ -2537,6 +2609,7 @@ const GP_SPLINES = {
   gp_mx: [[-752.26, -418.92], [-755.03, -452.38], [-738.14, -485.64], [-712.79, -512.93], [-680.3, -531.11], [-643.85, -538.61], [-606.69, -534.99], [-569.68, -529.6], [-532.67, -524.22], [-495.66, -518.83], [-458.65, -513.45], [-421.64, -508.06], [-384.64, -502.68], [-347.63, -497.29], [-310.62, -491.91], [-273.61, -486.52], [-236.6, -481.14], [-199.59, -475.75], [-162.58, -470.37], [-125.57, -465.06], [-88.51, -459.98], [-51.43, -455.13], [-14.3, -450.68], [22.86, -446.5], [60.06, -442.58], [97.25, -438.68], [134.46, -434.89], [171.66, -431.1], [208.83, -426.92], [245.96, -422.45], [283.06, -417.81], [320.14, -412.88], [357.18, -407.75], [394.19, -402.39], [431.19, -396.93], [468.19, -391.5], [505.2, -386.09], [542.2, -380.66], [579.2, -375.22], [616.18, -369.68], [653.03, -363.31], [689.53, -355.21], [715.95, -335.7], [712.52, -298.47], [709.72, -261.38], [739.82, -241.02], [755.03, -212.79], [748.13, -176.09], [736.59, -140.52], [722.45, -105.91], [705.69, -72.49], [686.62, -40.32], [667.17, -8.38], [647.77, 23.59], [628.39, 55.58], [608.99, 87.55], [589.58, 119.52], [570.15, 151.47], [550.64, 183.38], [531.13, 215.28], [511.59, 247.17], [491.42, 278.66], [470.23, 309.47], [448.25, 339.73], [426.22, 369.95], [404.97, 400.65], [419.94, 430.94], [452.47, 449.4], [451.4, 474.7], [421.09, 496.61], [390.78, 518.52], [359.82, 538.61], [341.16, 512.87], [346.03, 475.79], [350.91, 438.71], [355.78, 401.63], [360.66, 364.55], [365.53, 327.47], [370.4, 290.39], [375.28, 253.31], [380.16, 216.23], [368.66, 182.35], [337.04, 162.48], [305.84, 141.97], [282.22, 113.23], [269.15, 78.27], [247.41, 48.14], [215.25, 29.63], [178.51, 22.96], [141.49, 17.64], [104.47, 12.32], [67.96, 4.71], [44.95, -23.33], [33.16, -58.82], [13.08, -89.82], [-18.69, -109.36], [-51.67, -126.99], [-84.65, -144.61], [-117.64, -162.24], [-151.6, -177.83], [-187.43, -188.43], [-224.28, -194.77], [-261.28, -200.23], [-298.27, -205.69], [-335.27, -211.15], [-372.27, -216.61], [-409.27, -222.08], [-446.26, -227.54], [-483.26, -233.0], [-520.26, -238.46], [-555.32, -248.19], [-559.77, -285.2], [-562.77, -322.47], [-565.79, -359.75], [-568.83, -397.02], [-583.72, -429.0], [-616.39, -419.24], [-643.06, -395.07], [-677.66, -407.91], [-714.58, -413.49]],
   gp_bh: [[-383.89, -5.84], [-381.92, -50.96], [-379.97, -96.08], [-378.01, -141.2], [-376.05, -186.32], [-374.09, -231.44], [-372.13, -276.55], [-370.17, -321.67], [-368.17, -366.79], [-366.66, -411.92], [-365.38, -457.06], [-364.09, -502.21], [-362.76, -547.35], [-357.84, -591.59], [-319.99, -584.55], [-291.56, -549.6], [-248.62, -541.65], [-206.35, -557.18], [-162.76, -567.69], [-117.71, -565.67], [-73.4, -557.0], [-29.21, -547.71], [15.03, -538.69], [58.99, -528.32], [103.05, -518.41], [147.39, -509.88], [191.9, -502.24], [236.5, -495.17], [281.1, -488.04], [325.57, -480.21], [369.81, -471.14], [405.81, -446.69], [394.62, -406.27], [357.17, -381.16], [319.06, -356.95], [284.35, -328.12], [253.8, -294.92], [227.53, -258.19], [208.72, -217.41], [183.13, -181.96], [139.12, -177.54], [95.07, -187.42], [52.84, -175.81], [20.23, -144.71], [-7.7, -109.24], [-33.82, -72.4], [-60.24, -35.77], [-92.43, -4.74], [-123.5, -31.68], [-117.62, -76.17], [-107.77, -120.24], [-97.6, -164.24], [-88.21, -208.41], [-80.33, -252.88], [-74.72, -297.68], [-71.72, -342.72], [-86.56, -384.61], [-117.03, -417.86], [-155.59, -417.96], [-167.6, -374.74], [-174.65, -330.14], [-179.57, -285.26], [-182.33, -240.19], [-184.13, -195.06], [-185.73, -149.93], [-187.44, -104.8], [-189.27, -59.68], [-191.2, -14.56], [-193.22, 30.56], [-195.32, 75.67], [-197.51, 120.78], [-199.79, 165.88], [-202.18, 210.98], [-204.76, 256.06], [-187.44, 295.59], [-144.65, 307.9], [-100.21, 301.42], [-60.74, 279.86], [-28.6, 248.38], [-6.17, 209.32], [7.75, 166.42], [26.28, 125.53], [58.49, 94.42], [100.99, 80.49], [146.13, 80.21], [188.6, 94.51], [229.51, 113.62], [269.68, 134.25], [304.67, 162.18], [317.16, 204.49], [288.57, 237.28], [248.96, 258.95], [208.66, 279.32], [168.5, 299.97], [129.12, 322.07], [90.14, 344.88], [51.31, 367.93], [12.25, 390.59], [-27.17, 412.63], [-66.89, 434.12], [-106.73, 455.39], [-146.38, 477.01], [-185.65, 499.31], [-224.27, 522.71], [-262.33, 547.01], [-300.92, 570.47], [-340.8, 591.59], [-379.99, 581.49], [-398.8, 540.65], [-405.81, 496.41], [-404.69, 451.27], [-403.24, 406.13], [-401.51, 361.0], [-399.56, 315.88], [-397.42, 270.77], [-395.18, 225.67], [-392.89, 180.57], [-390.6, 135.46], [-388.35, 90.36], [-386.2, 45.25]],
   gp_ad: [[257.11, -224.89], [291.39, -234.6], [309.2, -239.57], [321.88, -238.01], [329.9, -222.17], [335.18, -204.58], [337.1, -191.58], [340.36, -175.39], [345.96, -156.32], [351.94, -135.22], [358.2, -112.76], [364.6, -89.63], [371.03, -66.5], [377.36, -44.05], [383.48, -22.98], [389.26, -3.96], [395.64, 10.12], [400.45, 16.29], [422.86, 21.66], [448.74, 26.37], [465.87, 45.1], [470.17, 72.99], [475.82, 96.08], [481.14, 125.49], [473.86, 140.08], [455.29, 155.44], [428.78, 163.49], [397.7, 156.13], [386.04, 149.83], [382.2, 149.91], [373.78, 162.85], [362.95, 178.22], [328.44, 188.82], [306.96, 182.93], [280.21, 180.09], [241.29, 186.58], [204.96, 214.09], [167.54, 237.41], [126.86, 238.9], [89.7, 233.46], [60.18, 214.16], [38.48, 197.09], [17.66, 193.24], [-21.76, 188.11], [-63.17, 178.17], [-84.62, 174.08], [-100.6, 185.07], [-123.74, 195.22], [-147.51, 194.95], [-172.08, 196.09], [-200.4, 217.43], [-228.39, 238.74], [-239.96, 239.57], [-250.82, 235.29], [-261.93, 224.16], [-272.3, 211.21], [-292.46, 182.69], [-314.18, 154.5], [-339.15, 130.9], [-365.99, 108.73], [-388.83, 100.7], [-412.01, 93.33], [-431.33, 84.77], [-450.54, 74.11], [-464.58, 62.19], [-476.47, 47.33], [-481.14, 29.07], [-480.54, 5.58], [-465.53, -14.6], [-442.93, -28.22], [-419.37, -34.0], [-389.03, -41.83], [-353.97, -52.28], [-315.01, -63.91], [-273.46, -76.33], [-230.6, -89.14], [-187.73, -101.97], [-146.15, -114.42], [-107.14, -126.09], [-72.01, -136.61], [-42.04, -145.57], [-18.54, -152.59], [-2.79, -157.28], [3.9, -159.25], [25.9, -160.98], [45.77, -158.25], [57.64, -151.0], [62.03, -136.72], [73.78, -122.34], [95.76, -121.56], [125.05, -152.45], [156.1, -186.75], [164.52, -194.35], [180.97, -201.7], [210.9, -210.95]],
+  nyc_loop: [[-1080,-1080],[0,-1080],[1080,-1080],[1080,0],[1080,1080],[0,1080],[-1080,1080],[-1080,0]],
   gp_br: [[76.83, -184.73], [40.02, -133.07], [2.67, -80.17], [-34.84, -27.48], [-72.1, 24.62], [-99.64, 59.48], [-127.8, 73.74], [-159.46, 76.11], [-190.54, 70.89], [-218.41, 59.06], [-241.85, 37.58], [-254.13, 4.42], [-266.56, -57.58], [-271.09, -101.12], [-255.94, -128.81], [-223.63, -124.58], [-197.88, -106.41], [-168.17, -99.94], [-140.65, -114.34], [-129.34, -144.1], [-139.55, -172.15], [-174.84, -208.32], [-208.54, -247.28], [-221.47, -275.97], [-229.29, -305.91], [-234.33, -337.62], [-218.34, -362.56], [-189.61, -351.85], [-150.07, -306.86], [-118.95, -275.39], [-90.76, -260.09], [-59.19, -255.61], [-27.29, -260.52], [1.29, -275.41], [24.04, -298.38], [51.91, -340.98], [85.53, -396.59], [112.0, -440.85], [115.51, -472.47], [89.83, -491.3], [33.45, -511.29], [0.57, -520.25], [-29.51, -518.67], [-83.8, -507.74], [-143.26, -486.42], [-199.75, -457.53], [-229.88, -435.08], [-251.0, -410.42], [-269.19, -372.0], [-285.38, -310.07], [-299.27, -248.72], [-312.95, -186.94], [-325.63, -127.9], [-332.75, -79.92], [-331.88, -48.16], [-323.15, -0.28], [-309.49, 59.92], [-292.31, 126.14], [-276.04, 186.96], [-261.5, 243.59], [-246.06, 301.03], [-229.78, 362.35], [-212.93, 425.13], [-199.01, 472.05], [-184.21, 501.45], [-159.74, 520.25], [-130.9, 514.4], [-108.17, 491.62], [-83.46, 471.09], [-54.98, 474.16], [-27.86, 490.82], [1.26, 502.1], [32.05, 506.28], [64.29, 503.74], [94.93, 493.63], [120.61, 478.91], [144.52, 457.11], [163.36, 431.08], [177.68, 395.44], [192.49, 342.78], [208.42, 280.25], [224.47, 220.84], [239.46, 164.15], [254.55, 105.56], [270.26, 44.35], [285.24, -13.34], [302.04, -75.71], [318.7, -137.54], [332.75, -195.86], [328.02, -227.07], [303.01, -246.82], [252.32, -256.79], [201.18, -264.25], [169.66, -261.33], [139.88, -249.96], [115.14, -231.27]],
 };
 
@@ -2807,6 +2880,22 @@ const COUNTRIES = [
       { id: 'gp_br', name: 'Interlago Paulista', tod: 'day', weather: 'clear', blurb: '1:1 Blender circuit — iconic Senna S, fast back straight & twisty infield.', spline: 'gp_br', splineScale: 2.8 },
     ],
   },
+  {
+    id: 'city', name: 'New Liberty', rally: 'Pursuit City', surf: 'tarmac', width: 52, blurb: 'Massive grid-style metro with skyscrapers, neighborhoods & countryside ring.',
+    theme: {
+      ground: [0x3d5c32, 0x48693b, 0x567a47], groundScale: 90,
+      road: { tarmac: { c: [0x262932, 0x2f333e, 0x383d4a, 0x424857], line: 0xf4f4f6, center: 0xf5c518 } },
+      tuft: 0.04, tuftC: [0x2d4a26, 0x5c8044],
+      lake: 2, lakeScale: 240, water: [0x1c3a50, 0x2a5674, 0x4a7ea0],
+      forest: { thr: 0.45, density: 0.06, trees: [['oak', 2], ['pine_a', 1.5], ['bush_fi', 0.8]] },
+      rocks: [['rock_fi', 1]],
+      village: { houses: [['nyc_brownstone', 3], ['nyc_corner_shop', 2]], props: [['lamp', 3], ['bench', 2], ['parked0', 1]], fence: 'wall' },
+      kerbs: false, herd: null, herdEvery: 0,
+    },
+    stages: [
+      { id: 'pursuit_nyc', name: 'New Liberty City', tod: 'dusk', weather: 'clear', blurb: 'Massive GTA-style grid city — skyscraper downtown, Central Park, neighborhoods & countryside beltway.', city: true, spline: 'nyc_loop' },
+    ],
+  },
 ];
 const STAGES = [], STAGE_BY_ID = {};
 COUNTRIES.forEach((c, ci) => c.stages.forEach((s, si) => { s.country = c; s.ci = ci; s.si = si; s.no = STAGES.length; s.script = STAGE_SCRIPTS[s.id]; STAGES.push(s); STAGE_BY_ID[s.id] = s; }));
@@ -2835,6 +2924,182 @@ const ALIGNED = { rail: 1, wall: 1, hedge: 1, fence: 1, fence_white: 1, wall_san
 const OB_CIRCLE = 1, OB_BOX = 2, OB_KNOCK = 4, OB_ANIM = 8, OB_GONE = 16, OB_SOFT = 32;
 
 function strSeed(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+
+
+// ---- New Liberty City (Analytical Grid Open-World Pursuit Engine) ----
+const CITY_CELL = 360;       // center-to-center street spacing
+const CITY_ROAD_HALF = 52;   // 104px wide 4-lane avenues
+const CITY_WALK = 18;        // 18px concrete sidewalk around every block
+const CITY_GRID_MAX = 1312;  // 7x7 block city footprint ([-1312..+1312])
+const CITY_RING_R = 1620;    // countryside beltway ring highway radius
+const CITY_RING_HALF = 46;   // 92px wide countryside beltway
+
+function citySample(wx, wy) {
+  const ax = Math.abs(wx), ay = Math.abs(wy);
+  // Beltway countryside ring road (rounded square wrapping the city)
+  const ringD = Math.max(ax, ay);
+  const inRing = Math.abs(ringD - CITY_RING_R) <= CITY_RING_HALF && ringD <= CITY_RING_R + CITY_RING_HALF;
+  if (ax <= CITY_GRID_MAX + CITY_ROAD_HALF && ay <= CITY_GRID_MAX + CITY_ROAD_HALF) {
+    // Distance to nearest grid avenue centerline
+    const mx = ((wx + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
+    const my = ((wy + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
+    const dx = Math.abs(mx), dy = Math.abs(my);
+    const onX = dy <= CITY_ROAD_HALF;
+    const onY = dx <= CITY_ROAD_HALF;
+    if (onX || onY) return { kind: 'road', onX, onY, dx, dy, mx, my, bx: Math.floor((wx + CITY_CELL * 0.5) / CITY_CELL), by: Math.floor((wy + CITY_CELL * 0.5) / CITY_CELL) };
+    if (dx <= CITY_ROAD_HALF + CITY_WALK || dy <= CITY_ROAD_HALF + CITY_WALK) return { kind: 'sidewalk', dx, dy };
+    // Inside a city block — Central Park plaza is (0, 1)
+    const bx = Math.floor(wx / CITY_CELL), by = Math.floor(wy / CITY_CELL);
+    return { kind: (bx === 0 && by === 1) ? 'park' : 'block', bx, by };
+  }
+  if (inRing) return { kind: 'ring', ringD };
+  // Four radial connector highways out to the countryside beltway
+  if ((Math.abs(wx) <= 44 || Math.abs(wy) <= 44) && ringD <= CITY_RING_R + 42) return { kind: 'road', onX: Math.abs(wy) <= 44, onY: Math.abs(wx) <= 44, dx: Math.abs(wx), dy: Math.abs(wy), mx: wx, my: wy };
+  return { kind: 'country' };
+}
+
+function renderCityChunk(W, cx, cy) {
+  const S = CS + 2, x0 = cx * CS - 1, y0 = cy * CS - 1;
+  const cv = makeCanvas(S, S), ctx = cv.getContext('2d');
+  const img = ctx.createImageData(S, S), data = img.data;
+  const seed = W.seed;
+  for (let py = 0; py < S; py++) {
+    const wy = y0 + py;
+    for (let px = 0; px < S; px++) {
+      const wx = x0 + px;
+      const cs = citySample(wx, wy);
+      const hp = hash(wx, wy, seed);
+      let col = 0x416336;
+      if (cs.kind === 'road') {
+        col = (hp & 7) === 0 ? 0x242832 : (hp & 3) === 0 ? 0x2f3440 : 0x2a2e39;
+        const inter = cs.onX && cs.onY;
+        if (!inter) {
+          // Double yellow centerlines + dashed white lane markers
+          if (cs.onX) {
+            if (Math.abs(cs.dy - 2) < 1.1) col = 0xf5c518;
+            else if (Math.abs(cs.dy - 26) < 0.9 && ((Math.floor(wx) % 28 + 28) % 28) < 14) col = 0xdbeafe;
+            else if (cs.dy > CITY_ROAD_HALF - 2.2) col = 0xcbd5e1;
+          } else {
+            if (Math.abs(cs.dx - 2) < 1.1) col = 0xf5c518;
+            else if (Math.abs(cs.dx - 26) < 0.9 && ((Math.floor(wy) % 28 + 28) % 28) < 14) col = 0xdbeafe;
+            else if (cs.dx > CITY_ROAD_HALF - 2.2) col = 0xcbd5e1;
+          }
+        } else {
+          // Crisp zebra crosswalk stripes on all 4 edges of every intersection
+          const ex = cs.dx > CITY_ROAD_HALF - 18 && cs.dx < CITY_ROAD_HALF - 3;
+          const ey = cs.dy > CITY_ROAD_HALF - 18 && cs.dy < CITY_ROAD_HALF - 3;
+          if (ex && ((Math.floor(wy) % 12 + 12) % 12) < 6) col = 0xf1f5f9;
+          if (ey && ((Math.floor(wx) % 12 + 12) % 12) < 6) col = 0xf1f5f9;
+        }
+      } else if (cs.kind === 'ring') {
+        col = (hp & 7) === 0 ? 0x222630 : 0x2d323e;
+        const rd = Math.abs(cs.ringD - CITY_RING_R);
+        if (rd < 1.6) col = 0xf5c518;
+        else if (rd > CITY_RING_HALF - 2.5) col = 0xe2e8f0;
+      } else if (cs.kind === 'sidewalk') {
+        const gridLine = ((Math.floor(wx) % 16 + 16) % 16 === 0) || ((Math.floor(wy) % 16 + 16) % 16 === 0);
+        col = gridLine ? 0x7a828f : ((hp & 3) === 0 ? 0x9aa2b0 : 0x8e96a4);
+      } else if (cs.kind === 'block') {
+        // Concrete plaza / courtyard base inside blocks
+        col = (hp & 3) === 0 ? 0x525a68 : 0x484f5c;
+      } else if (cs.kind === 'park') {
+        // Central Park lush grass with subtle crosswalk path
+        const path = Math.abs(((wx % CITY_CELL) + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5) < 8 || Math.abs(((wy % CITY_CELL) + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5) < 8;
+        col = path ? 0xb5aa92 : ((hp & 3) === 0 ? 0x3b6e35 : 0x478240);
+      } else {
+        // Countryside rolling grass
+        col = (hp & 3) === 0 ? 0x36552d : (hp & 7) === 1 ? 0x4d733e : 0x416336;
+      }
+      const p = (py * S + px) * 4;
+      data[p] = col >> 16; data[p + 1] = (col >> 8) & 255; data[p + 2] = col & 255; data[p + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return { cv, ctx, x0, y0, cx, cy, used: 0 };
+}
+
+function placeCityScenery(W) {
+  const rnd = mulberry32(W.seed * 17 + 29);
+  const mIdx = (name) => {
+    let i = W.modelIdx[name];
+    if (i === undefined) { i = W.models.length; W.models.push(getModel(name, W.night)); W.modelIdx[name] = i; }
+    return i;
+  };
+  const addC = (name, x, y, rot, col) => {
+    if (!name) return;
+    const m = getModel(name, W.night);
+    let fl = 0, r = 0, hx = 0, hy = 0;
+    const c = col !== undefined ? col : m.col;
+    if (Array.isArray(c)) { fl |= OB_BOX; hx = c[0]; hy = c[1]; r = Math.hypot(hx, hy); }
+    else if (c > 0) { fl |= OB_CIRCLE; r = c; }
+    if (m.knock) fl |= OB_KNOCK;
+    W.ox.push(x); W.oy.push(y); W.orot.push(rot || 0); W.om.push(mIdx(name));
+    W.ofl.push(fl); W.or.push(r); W.ohx.push(hx); W.ohy.push(hy);
+  };
+  // Populate 7x7 city blocks (centered between avenue centerlines!)
+  for (let by = -4; by <= 3; by++) for (let bx = -4; bx <= 3; bx++) {
+    const cx = (bx + 0.5) * CITY_CELL, cy = (by + 0.5) * CITY_CELL;
+    if (Math.abs(cx) > CITY_GRID_MAX || Math.abs(cy) > CITY_GRID_MAX) continue;
+    const ring = Math.max(Math.abs(bx + 0.5), Math.abs(by + 0.5));
+    // Central Park block (open green plaza with trees & benches)
+    if (bx === 0 && by === 1) {
+      for (let k = 0; k < 12; k++) addC(k % 2 ? 'oak' : 'pine_a', cx + (rnd() - 0.5) * 165, cy + (rnd() - 0.5) * 165, 0);
+      addC('bench', cx - 32, cy - 32, 0); addC('bench', cx + 32, cy + 32, Math.PI);
+      continue;
+    }
+    if (ring <= 1.6) {
+      // Downtown core — massive skyscraper towers!
+      const b1 = rnd() < 0.55 ? 'nyc_tower_glass' : 'nyc_tower_art';
+      const b2 = rnd() < 0.5 ? 'nyc_tower_art' : 'nyc_tower_glass';
+      addC(b1, cx - 50, cy - 46, 0);
+      addC(b2, cx + 52, cy + 44, Math.PI * 0.5);
+      addC('nyc_corner_shop', cx + 54, cy - 52, 0);
+      addC('nyc_apt_brick', cx - 50, cy + 48, 0);
+    } else if (ring <= 2.6) {
+      // Midtown — brick apartments & corner shops
+      addC('nyc_apt_brick', cx - 48, cy - 40, 0);
+      addC('nyc_corner_shop', cx + 48, cy - 46, Math.PI);
+      addC('nyc_brownstone', cx - 48, cy + 48, 0);
+      addC('nyc_apt_brick', cx + 48, cy + 42, Math.PI * 0.5);
+    } else {
+      // Neighborhoods — brownstones, shops, pocket yards & trees
+      addC('nyc_brownstone', cx - 48, cy - 44, 0);
+      addC('nyc_brownstone', cx + 48, cy - 44, Math.PI);
+      addC('nyc_corner_shop', cx - 46, cy + 48, 0);
+      addC('oak', cx + 48, cy + 44, 0);
+      addC('pine_a', cx + 68, cy + 28, 0);
+    }
+    // Corner street lamps & parked cars along block curbs
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      addC('lamp', cx + sx * 116, cy + sy * 116, 0, 1.2);
+    }
+    if (rnd() < 0.65) addC('parked' + ((rnd() * 5) | 0), cx + (rnd() < 0.5 ? -94 : 94), cy + (rnd() - 0.5) * 60, Math.PI * 0.5);
+  }
+  // Outer countryside ring — trees, cabins, barns beyond the Beltway Highway
+  for (let i = 0; i < 240; i++) {
+    const ang = rnd() * TAU, rad = CITY_RING_R + 110 + rnd() * 780;
+    const tx = Math.cos(ang) * rad, ty = Math.sin(ang) * rad;
+    addC(rnd() < 0.6 ? 'pine_a' : (rnd() < 0.8 ? 'oak' : 'cabin_red'), tx, ty, rnd() * TAU);
+  }
+  // Build spatial grid index for fast culling & collision
+  let gx0 = 1e9, gy0 = 1e9, gx1 = -1e9, gy1 = -1e9;
+  for (let i = 0; i < W.ox.length; i++) { if (W.ox[i] < gx0) gx0 = W.ox[i]; if (W.ox[i] > gx1) gx1 = W.ox[i]; if (W.oy[i] < gy0) gy0 = W.oy[i]; if (W.oy[i] > gy1) gy1 = W.oy[i]; }
+  const GC = 160;
+  gx0 = Math.floor(gx0 / GC) * GC; gy0 = Math.floor(gy0 / GC) * GC;
+  const ggw = Math.max(1, Math.ceil((gx1 - gx0) / GC) + 1), ggh = Math.max(1, Math.ceil((gy1 - gy0) / GC) + 1);
+  const cnt = new Int32Array(ggw * ggh + 1);
+  for (let i = 0; i < W.ox.length; i++) {
+    const c = Math.floor((W.oy[i] - gy0) / GC) * ggw + Math.floor((W.ox[i] - gx0) / GC);
+    if (c >= 0 && c < ggw * ggh) cnt[c + 1]++;
+  }
+  for (let i = 1; i < cnt.length; i++) cnt[i] += cnt[i - 1];
+  const cur = cnt.slice(), gitems = new Int32Array(W.ox.length);
+  for (let i = 0; i < W.ox.length; i++) {
+    const c = Math.floor((W.oy[i] - gy0) / GC) * ggw + Math.floor((W.ox[i] - gx0) / GC);
+    if (c >= 0 && c < ggw * ggh) gitems[cur[c]++] = i;
+  }
+  W.GC = GC; W.gx0 = gx0; W.gy0 = gy0; W.ggw = ggw; W.ggh = ggh; W.gstart = cnt; W.gitems = gitems; W.oph = new Uint8Array(W.ox.length);
+}
 
 function buildWorld(stage) {
   const c = stage.country, th = c.theme;
@@ -2866,7 +3131,7 @@ function buildWorld(stage) {
     rv.index = new PolyIndex(rv.x, rv.y, rv.n, 60, 64);
     m.river = rv; W.rivers.push(rv);
   }
-  placeScenery(W);
+  if (stage.city) { W.isCity = true; placeCityScenery(W); } else placeScenery(W);
   return W;
 }
 
@@ -2889,6 +3154,17 @@ function lakeAt(W, x, y, ad) {
 // surface under a point for the physics
 const _sq = { i: -1, fi: 0, d: 0, ad: 1e9 };
 function surfaceAt(W, x, y, hintFi, out) {
+  if (W.isCity) {
+    const cs = citySample(x, y);
+    const q = hintFi != null ? trackQueryLocal(W.track, x, y, hintFi, 24, _sq) : trackQuery(W.track, x, y, _sq);
+    out.fi = q.fi; out.d = q.d; out.ad = q.ad; out.i = q.i; out.half = CITY_ROAD_HALF; out.water = 0;
+    const isRoad = cs.kind === 'road' || cs.kind === 'ring';
+    out.on = isRoad || cs.kind === 'sidewalk';
+    out.edge = isRoad ? 0 : (cs.kind === 'sidewalk' ? 4 : 40);
+    out.shoulder = cs.kind === 'sidewalk';
+    out.surf = (isRoad || cs.kind === 'sidewalk') ? SURF.tarmac : SURF.rough;
+    return out;
+  }
   const tr = W.track;
   const q = hintFi != null ? trackQueryLocal(tr, x, y, hintFi, 24, _sq) : trackQuery(tr, x, y, _sq);
   out.fi = q.fi; out.d = q.d; out.ad = q.ad; out.i = q.i;
@@ -2922,6 +3198,7 @@ function surfaceAt(W, x, y, hintFi, out) {
 
 // ----- ground chunks -----
 function renderChunk(W, cx, cy) {
+  if (W.isCity) return renderCityChunk(W, cx, cy);
   const S = CS + 2, x0 = cx * CS - 1, y0 = cy * CS - 1;
   const cv = makeCanvas(S, S), ctx = cv.getContext('2d');
   const img = ctx.createImageData(S, S), data = img.data;
@@ -6649,7 +6926,7 @@ const UI = (() => {
         '</button>' +
         '<button class="mtile pursuit" style="--mc:#ff2a4b" data-a="pursuitmode">' +
           '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Heat 3★+</span><span class="micon">🚓</span></div>' +
-          '<div><b>Pursuit</b><p>AI Interceptor PD, roadblock spike strips &amp; Chopper 7 air support.</p></div>' +
+          '<div><b>Pursuit City</b><p>Massive New Liberty grid city — skyscrapers, neighborhoods, countryside &amp; Air-1 pursuit.</p></div>' +
           '<div class="mfoot"><span>High Heat</span><em>Run →</em></div>' +
         '</button>' +
         '<button class="mtile split" style="--mc:#28b5f5" data-a="race2p">' +
@@ -7014,7 +7291,7 @@ const UI = (() => {
         case 'quickplay': Audio2.click(); show('quickplay'); break;
         case 'qpdrive': { Audio2.click(); const st = STAGE_BY_ID[v]; if (!st) break; const isGP = st.country && st.country.id === 'gp'; const useCar = isGP && (Save.d.car !== 'f1' && Save.d.car !== 'fe3') ? 'f1' : Save.d.car; cmLaunch({ name: isGP ? 'Formula' : 'Quick Play', mode: 'race', pursuit: 0, heat: 1, policeFlash: 0, portalMode: 'warp', car: useCar, playlist: [v] }, 0); break; }
         case 'freeplay': Audio2.click(); cmLaunch({ name: 'Free Play', mode: 'free', pursuit: 0, heat: 1, policeFlash: 1, portalMode: 'warp', car: Save.d.car, playlist: [nextStage().id] }, 0); break;
-      case 'pursuitmode': Audio2.click(); cmLaunch({ name: 'Pursuit', mode: 'free', pursuit: 2, heat: 3, policeFlash: 1, portalMode: 'warp', car: Save.d.car, playlist: [nextStage().id] }, 0); break;
+      case 'pursuitmode': Audio2.click(); cmLaunch({ name: 'Pursuit City', mode: 'free', pursuit: 2, heat: 3, traffic: 1, raceRules: 'off', policeFlash: 1, portalMode: 'warp', car: Save.d.car, playlist: ['pursuit_nyc'] }, 0); break;
       case 'custom': Audio2.click(); show('custom'); break;
       case 'cmadd': { const sel = $('cm-add-sel'); if (sel && sel.value) { customModeCfg.playlist.push(sel.value); show('custom'); } } break;
       case 'cmrm': { const idx = +v; if (customModeCfg.playlist.length > 1) { customModeCfg.playlist.splice(idx, 1); show('custom'); } else toast('Keep at least 1 map'); } break;
