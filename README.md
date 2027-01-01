@@ -225,6 +225,19 @@ flowchart LR
 
 ## Controls Reference
 
+> **Plug & Play — No Extra Drivers Needed:** As long as your controller is connected via USB or Bluetooth to Windows or Linux, Chrome/Edge detects it automatically through the built-in browser **Gamepad API** (with optional WebHID for Joy-Cons).
+
+| Controller | Full Support | Remappable In-Game? | Stick Notes |
+| :--- | :---: | :---: | :--- |
+| **Joy-Con (Left)** *(sideways)* | Yes (USB/BT + WebHID) | **No** *(locked)* | Stick steers & clicks for Camera |
+| **Joy-Con (Right)** *(sideways)* | Yes (USB/BT + WebHID) | **No** *(locked)* | Stick steers & clicks for Camera |
+| **ROG Ally X** | Yes (built-in) | **Yes** (`Pause → Controls`) | Left Stick steers · Right Stick unused |
+| **Xbox 360** | Yes (wired/wireless) | **Yes** (`Pause → Controls`) | Left Stick steers · Right Stick unused |
+| **Xbox One Wired / PowerA Wired** | Yes (plug & play) | **Yes** (`Pause → Controls`) | Left Stick steers · Right Stick unused |
+| **DualShock 4 / DualSense 5** | Yes (USB/Bluetooth) | **Yes** (`Pause → Controls`) | Left Stick steers · Right Stick unused |
+| **Keyboard / Touch** | Yes | Default bindings | `WASD` / `Arrows` / on-screen pads |
+
+
 **Unified Overhead Controller Layout** *(identical physical positions looking straight down from above on Left Joy-Con sideways, Right Joy-Con sideways, Xbox 360, Xbox One wired, PowerA Xbox One wired, DualShock 4, and DualSense — the extra Right Stick on standard pads is intentionally unused):*
 
 | Overhead Position / Action | Keyboard (P1 / P2) | Left Joy-Con (Rail UP) | Right Joy-Con (Rail UP) | Xbox / PowerA / DualShock / DualSense |
