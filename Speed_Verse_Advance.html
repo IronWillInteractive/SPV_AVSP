@@ -6414,7 +6414,7 @@ const UI = (() => {
         '<p>Seven countries, twenty-one stages, F1, FE3, Police PD, Chopper 7, AI pursuits, and a built-in Vehicle Builder with dice roll.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="modes">Play Game<small>Rally · Free Play · Pursuit · 2P Split · Custom Portals</small></button>' +
         '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="race2p">2P Split</button><button class="btn sm" data-a="builder" data-v="title">🎲 Builder</button><button class="btn sm" data-a="settings">Settings</button></div>' +
-        '<div class="tstat"><span><b>' + drove + '</b>/26 stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
+        '<div class="tstat"><span><b>' + drove + '</b>/26 stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span><span><a href="https://cash.app/$4sterCash" target="_blank" rel="noopener" style="color:#4ade80;text-decoration:none;font-weight:700">&#9829; Support</a></span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
     },
     rallies() {
       const sb = seasonBoard();

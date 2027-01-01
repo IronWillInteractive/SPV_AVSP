@@ -23,6 +23,7 @@
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/PLAY%20LIVE-GitHub%20Pages-38bdf8?style=for-the-badge&logo=githubpages&logoColor=white" alt="Play Live" /></a>
   <a href="https://github.com/IronWillInteractive"><img src="https://img.shields.io/badge/Iron%20Will-Interactive-e11d48?style=for-the-badge&logo=github&logoColor=white" alt="Iron Will Interactive" /></a>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Powered%20By-Bismuth%20Lite-facc15?style=for-the-badge" alt="Powered by Bismuth Lite" /></a>
+  <a href="https://cash.app/$4sterCash"><img src="https://img.shields.io/badge/Support-%244sterCash-00c244?style=for-the-badge&logo=cashapp&logoColor=white" alt="Support on Cash App" /></a>
 </p>
 <p>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Foundation-Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js" /></a>
@@ -51,6 +52,7 @@
 - [Architecture Overview](#architecture-overview)
 - [How Sprite Stacking Works (Fake 3D Explained)](#how-sprite-stacking-works-fake-3d-explained)
 - [Controls Reference](#controls-reference)
+- [Support the Project](#support-the-project)
 - [Credits & Ownership](#credits--ownership)
 
 ---
@@ -230,6 +232,21 @@ flowchart LR
 
 ---
 
+## Support the Project
+
+If you enjoyed playing **Speedverse Light — Advance SP Edition**, please consider leaving a small donation so we can keep improving this game and continue building great, fun games for everyone. Every bit genuinely helps!
+
+<p align="center">
+  <a href="https://cash.app/$4sterCash">
+    <img src="docs/cashapp-qr.png" alt="Donate via Cash App ($4sterCash)" width="190" />
+  </a>
+</p>
+
+<p align="center">
+  <strong><a href="https://cash.app/$4sterCash">Donate on Cash App — $4sterCash</a></strong>
+</p>
+
+---
 ## Credits & Ownership
 
 - **Owner & Publisher**: **Iron Will Interactive** (`gamedev44`)
