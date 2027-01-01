@@ -1,2 +1,209 @@
-# SPV_AVSP
-SpeedVerse Advanced [SP] Edition for Web
+﻿<div align="center">
+
+<img src="og-cover.png" alt="Speedverse Light — Advance SP Edition" width="100%" />
+
+# SPEEDVERSE LIGHT — ADVANCE SP EDITION
+
+**GTA meets Fast & Furious meets modern retro sprite-stack racing — all in a single zero-build browser engine.**
+
+*Powered by Bismuth • Owner: Iron Will Interactive*
+
+<p>
+  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/PLAY%20LIVE-GitHub%20Pages-38bdf8?style=for-the-badge&logo=githubpages&logoColor=white" alt="Play Live" /></a>
+  <a href="https://github.com/IronWillInteractive"><img src="https://img.shields.io/badge/Iron%20Will-Interactive-e11d48?style=for-the-badge&logo=github&logoColor=white" alt="Iron Will Interactive" /></a>
+  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Powered%20By-Bismuth-facc15?style=for-the-badge" alt="Powered by Bismuth" /></a>
+</p>
+<p>
+  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Engine-HTML5%20Canvas%202D-0ea5e9?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas 2D" /></a>
+  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Language-Vanilla%20JS-f7df1e?style=flat-square&logo=javascript&logoColor=111" alt="Vanilla JS" /></a>
+  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Tracks-Blender%205.2.1%201%3A1-ea7600?style=flat-square&logo=blender&logoColor=white" alt="Blender 5.2.1" /></a>
+  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Multiplayer-WebRTC%20P2P%20%2B%20SDP-22c55e?style=flat-square" alt="WebRTC P2P" /></a>
+  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Controllers-Joy--Con%20WebHID-e60012?style=flat-square&logo=nintendoswitch&logoColor=white" alt="Joy-Con WebHID" /></a>
+  <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Audio-GTA%20Radio%20%2B%20DMCA%20Safe-a855f7?style=flat-square" alt="GTA Radio" /></a>
+</p>
+
+**[Launch Game](https://ironwillinteractive.github.io/SPV_AVSP/)** · **[Interlago Paulista](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_br)** · **[Al-Dira E-Circuit](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_ad)** · **[Shakir Desert Ring](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_bh)** · **[Sol Azteca Circuit](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_mx)** · **[Lone Star Apex](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_tx)**
+
+</div>
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Screenshots & 1:1 Blender Circuits](#screenshots--11-blender-circuits)
+- [Full Feature Set](#full-feature-set)
+- [Game Modes](#game-modes)
+- [1:1 Grand Prix Circuit Roster](#11-grand-prix-circuit-roster)
+- [Architecture Overview](#architecture-overview)
+- [How Sprite Stacking Works (Fake 3D Explained)](#how-sprite-stacking-works-fake-3d-explained)
+- [Controls Reference](#controls-reference)
+- [Credits & Ownership](#credits--ownership)
+
+---
+
+## Overview
+
+**Speedverse Light — Advance SP Edition** is a single-file, zero-dependency retro-modern top-down racing sandbox built for instant browser play. It fuses **26 playable stages** (21 hand-crafted rally stages across 7 countries + **5 exact 1:1 Grand Prix circuits extracted directly from custom Blender 5.2.1 `.blend`/`.fbx` models**), **real multi-lap F1 timing**, **AI police pursuits with Air-1 helicopter air support**, **exclusive vortex portals**, **4-tier real-time pixel car destruction**, **8 condensed GTA-style radio stations with Streamer Mode**, **2-player split-screen with Nintendo Joy-Con sideways support**, and **3-player direct WebRTC online lobbies** with a live spinning car turntable.
+
+---
+
+## Screenshots & 1:1 Blender Circuits
+
+### Live In-Game Capture — Formula Mode
+
+| **Al-Dira E-Circuit** *(Night Street GP · Dynamic Joy-Con Prompt)* | **Interlago Paulista** *(1:1 GP · Radio Dial & HUD)* |
+| :---: | :---: |
+| <img src="docs/aldira_live.png" alt="Al-Dira E-Circuit live in-game" width="100%" /> | <img src="docs/interlago_live.png" alt="Interlago Paulista live in-game" width="100%" /> |
+
+### All 5 Exact 1:1 Circuit Splines Extracted via Blender 5.2.1
+
+<p align="center">
+  <img src="docs/all5_circuits.png" alt="All 5 1:1 Blender Grand Prix circuit splines" width="100%" />
+</p>
+
+| **Brazil (`TrackSpline`)** | **Ad Diriyah (`Road guide`)** | **Mexico City (`SM_Terrain.003`)** |
+| :---: | :---: | :---: |
+| <img src="docs/brazil_blender.png" alt="Brazil Blender top-down render" width="100%" /> | <img src="docs/ad_diriyah_blender.png" alt="Ad Diriyah Blender top-down render" width="100%" /> | <img src="docs/mexico_blender.png" alt="Mexico City Blender top-down render" width="100%" /> |
+
+---
+
+## Full Feature Set
+
+- **5-Pod Retro F1 Start Gantry** — voxel-styled 3-light pods (`RED` → `YELLOW` → `GREEN`) mounted flush at the top edge of the viewport behind bold white `3 / 2 / 1 / GO` synced to real countdown audio (`music/countdown_go.mp3`).
+- **Formula 1 Broadcast Timing Tower** — live top-left HUD widget showing every driver's position (`P1 / P2 / P3` or `L1` solo), cached front-3/4 sprite-stack preview of their exact car & livery, gaps, and pause/AFK dimming.
+- **AAA `240×240` Tactical GPS Radar Minimap** — rounded glassmorphic bezel, conical rotating radar sweep wedge, range rings, `N` compass, 5-layer sector-coded circuit lines, labeled sector markers, color-coded portal blips, rotating directional player chevron, and live `GPS %` + `KM/H` footer.
+- **5 Typed Vortex Portals** — *One-Way* (`45%`, blue), *Two-Way* (`35%`, emerald, bidirectional `entry ↔ exit`), *Stable Wormhole* (`10%`, ice cyan), *Unstable Rift* (`7%`, solar orange, 55% misroute chance), and *Black Hole* (`3%`, nether purple, active gravitational pull). Exclusive pickup (max 1 driver holds it at a time), deployer auto-enters, open entry stays behind for chasers, matching exit portal always spawns on arrival (both same-map and cross-map playlist jumps).
+- **AI Police Pursuits & Air-1 PD Chopper** — Heat 1–5 escalation, fair rubberbanding, distinct *Chase* / *Scout* / *Off-Road* cop roles, delayed chopper call-in with sweeping volumetric spotlight & blade-slap audio, roadblocks, and spike strips (strictly disabled in pure racing modes like `Formula` and `SimCade`).
+- **Thick Pipe-Locked Pixelated NOS Flames** — 6-band multi-color stepped pixel combustion cone (white core → cyan → gold → orange → indigo plasma) locked tightly behind twin exhaust nozzles with zero high-speed stretching. Fast passive, drift, oncoming-lane, and *Need for Speed*-style Near-Miss refill.
+- **Oncoming Traffic AI** — civilian traffic in opposite lanes on street/road stages (and toggleable `Off / Light / Heavy Rush` in Custom Mode) with collision bounce and `+22%` Near-Miss NOS rewards.
+- **4-Tier Real-Time Pixel Car Destruction** — after breaking the 25-hit shield, impacts physically crumple and tear jagged voxel chunks out of a cloned car sprite strip, clear cached rotation atlases for instant redraw, spawn flying debris chunks, trigger progressive hood smoke/fire (`Tier 2–3`), and add crooked/wobbly driving physics. (`[X]` instant crunch tester, `[R]` repair.)
+- **MasterAudio + 8 GTA-Style Radio Stations** — strict single-track mutex guarantees two songs never overlap across loading screens or map switches. Combines your local MP3 library with 41 live internet radio streams (*Country*, *Rock*, *Metal*, *Rap*, *Pop*, *Retro/Synthwave*, *Heartbreak Pop*, *VOID*) plus **`All / Local / Live`** and strict **`Streamer Mode (DMCA-Safe)`** allowlist filters.
+- **Vehicle Builder + Dice Roll** — live spinning turntable editor with procedural sculpture sliders, paint palettes, random dice roll, garage persistence, and JSON import/export.
+- **2P Split-Screen & Nintendo Joy-Con Sideways** — dual half-width viewports, independent camera modes per player, and WebHID/Gamepad auto-detection for sideways Left/Right Joy-Cons with dynamic HUD prompts.
+- **Online Mode (3-Player Spinning Car Lobby + SDP Fallback)** — direct `https://ironwillinteractive.github.io/SPV_AVSP/?room=CODE` invite links with full Discord/Open Graph embeds (`og-cover.png`), live spinning 3-slot car turntable, semi-transparent license plate nametags, ghost-pause/AFK indicators, live chat (`[T]`), and a zero-server **`Local / P2P SDP Fallback`**.
+
+---
+
+## Game Modes
+
+| Mode | Description |
+| :--- | :--- |
+| **Formula** | Premier 1:1 Grand Prix playlist with **Apex F1** & **Formula E Gen 3**, 3-lap races, sector verification, soft track-limits warnings, and zero cops. |
+| **SimCade** | Clean tarmac physics across the 1:1 Grand Prix playlist integrated directly into Custom Mode with cross-map portal links. |
+| **Quick Play** | Instant-action grid showing all **26 maps** (5 GP circuits + 21 rally stages) to drop straight in. |
+| **Rally Championship** | Career progression across 7 countries (21 stages) with medals, rivals, and prize credits. |
+| **Free Play** | Open roam with no timer, no cops, grass/off-road freedom, NOS, and portal pickups. |
+| **Pursuit** | High-heat chase against AI Interceptor PD, off-road units, spike strips, and Air-1 Chopper. |
+| **2P Split-Screen** | Local head-to-head with dual Joy-Cons or shared keyboard and independent cameras. |
+| **Custom & Playlists** | Build custom rule sets, ordered portal-linked map playlists, traffic density, and export/import JSON. |
+| **Online Mode** | Up to 3 players side-by-side in the spinning turntable lobby with `?room=CODE` invites and SDP fallback. |
+| **Vehicle Builder** | Sculpt custom cars, F1s, cops, and choppers or roll the dice for instant builds. |
+
+---
+
+## 1:1 Grand Prix Circuit Roster
+
+Mock-brand naming inspired by iconic real-world layouts, extracted straight from Blender 5.2.1 source geometry:
+
+| Circuit Name | Stage ID | Source Geometry | Extracted Length | Default TOD |
+| :--- | :---: | :--- | :---: | :---: |
+| **Interlago Paulista** | `gp_br` | `Brazil Circuit Curve.blend` (`TrackSpline`, 96 pts) | `4,269 m` | Day |
+| **Al-Dira E-Circuit** | `gp_ad` | `Ad Diriyah Final.blend` (`Road guide`, 95 pts) | `2,480 m` | Night |
+| **Shakir Desert Ring** | `gp_bh` | `Sakhir.fbx` (`SM_RacingLine`, 120 pts) | `5,419 m` | Sunset |
+| **Sol Azteca Circuit** | `gp_mx` | `MexicoGP Road.blend` (`SM_Terrain.003`, 120 pts) | `4,488 m` | Day |
+| **Lone Star Apex** | `gp_tx` | `Texas.blend` (`BézierCurve`, 170 pts) | `5,420 m` | Sunset |
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart TD
+    subgraph Input["Input & Hardware Layer"]
+        KB["Keyboard (WASD / Arrows)"]
+        JC["Joy-Con Sideways (WebHID / Gamepad)"]
+        NET["SpeedverseNet (WebRTC P2P + DirectSDP)"]
+    end
+
+    subgraph World["Track & World Pipeline"]
+        SCR["STAGE_SCRIPTS (21 Rally Stages)"]
+        BLD["GP_SPLINES (5 Blender 1:1 Circuits)"]
+        BT["buildTrack() / buildSplineTrack()"]
+        PW["buildWorld() + placeScenery()"]
+        RC["renderChunk() (Cell-by-Cell Streaming)"]
+    end
+
+    subgraph Render["Sprite-Stack & HUD Engine"]
+        VOX["Vox 3D Grid -> Horizontal Z-Slice Strip"]
+        STK["drawStackLive() / Rotation Atlas"]
+        FX["NOS Cones • Portals • Strobes • Destruction"]
+        HUD["F1 Timing Tower • 5-Pod Gantry • 240px Radar"]
+    end
+
+    subgraph Audio["MasterAudio Subsystem"]
+        MA["Single-Track Mutex"]
+        RR["8 GTA Radio Stations (Local + 41 Live)"]
+        SM["Streamer Mode (Strict DMCA Allowlist)"]
+        SFX["WebAudio Engine / Chopper / Countdown MP3"]
+    end
+
+    KB --> SIM["stepRun() Physics & AI Simulation"]
+    JC --> SIM
+    NET <--> SIM
+
+    SCR --> BT
+    BLD --> BT
+    BT --> PW --> RC --> STK
+
+    SIM --> FX --> HUD
+    VOX --> STK --> HUD
+    MA --> RR
+    SM --> RR
+    SFX --> MA
+```
+
+---
+
+## How Sprite Stacking Works (Fake 3D Explained)
+
+Instead of WebGL triangles or heavy shaders, **Speedverse Light fakes crisp, tactile 3D objects entirely on a 2D `<canvas>`** using a technique called **Sprite Stacking**:
+
+1. **Build a 3D Voxel Grid (`Vox`)** — cars, buildings, humans, trees, and spinning vortex portals are sculpted as tiny `X × Y × Z` blocks of color in memory.
+2. **Slice Horizontally into a Strip** — `toModel()` flattens every vertical height layer (`z = 0` tires/feet → `z = top` roof/head) side-by-side into a single horizontal PNG strip with baked directional shading & ambient occlusion.
+3. **Draw Bottom-to-Top with Vertical Offset** — `drawStackLive()` loops from slice `0` to `n - 1`, rotating each 2D slice to the object's heading angle `car.a + cam.phi`, squashing `Y` slightly (`SQ = 0.72` pseudo-isometric tilt), and shifting each layer upward by `1 px` (`sy - z`).
+4. **Result** — rotating any car, helicopter, portal, or human produces genuine **all-angle 3D parallax, depth, dynamic shadows, and real-time per-pixel destruction** (punching a hole straight through `m.strip` immediately removes a chunk from the 3D car!).
+
+```mermaid
+flowchart LR
+    A["3D Vox Grid (X, Y, Z)"] --> B["Bake Z-Slices (Horizontal Strip)"]
+    B --> C["Rotate Each Slice by Angle"]
+    C --> D["Squash Y (0.72) + Lift by Z"]
+    D --> E["Crisp Retro 3D on 2D Canvas"]
+```
+
+---
+
+## Controls Reference
+
+| Action | Single-Player / P1 | P2 (Split-Screen) | Joy-Con Sideways |
+| :--- | :---: | :---: | :---: |
+| **Steer / Drive** | `WASD` or `Arrows` | `Arrows` | Sideways Stick |
+| **Handbrake / Drift** | `Space` / `F` | `/` / `Right Shift` | `X` / `SL` |
+| **NOS Boost** | `Shift` / `N` / `E` | — | `A` / `SR` |
+| **Deploy Portal Pickup** | `Q` / `G` | `.` / `M` | `X` / `SL` |
+| **Camera Mode** | `C` | `V` | Stick Click |
+| **Pause / Radio Dial** | `Esc` / `P` | — | `+` / `−` |
+| **Reset / Repair Car** | `R` | — | `Y` |
+| **Instant Crunch Tester** | `X` | — | — |
+| **Online Lobby Chat** | `T` | — | — |
+
+---
+
+## Credits & Ownership
+
+- **Owner & Publisher**: **Iron Will Interactive** (`gamedev44`)
+- **Engine**: **Speedverse Light — Advance SP Edition**, **Powered by Bismuth**
+- **1:1 Grand Prix Source Circuits**: Adapted from custom Blender 5.2.1 circuit models with mock-brand naming.
+- **Repository**: [github.com/IronWillInteractive/SPV_AVSP](https://github.com/IronWillInteractive/SPV_AVSP)
+- **Live Site**: [ironwillinteractive.github.io/SPV_AVSP](https://ironwillinteractive.github.io/SPV_AVSP/)
