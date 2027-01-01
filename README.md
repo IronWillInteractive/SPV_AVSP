@@ -241,6 +241,20 @@ flowchart LR
 | **Instant Crunch Tester** | `X` | — | — | — |
 | **Online Lobby Chat** | `T` | — | — | — |
 
+
+### Controller Info Screens
+
+*Full controllers (**ROG Ally X**, **Xbox 360 / Xbox One / PowerA Wired**, **DualShock 4 / DualSense 5**) are **fully remappable** right inside the in-game **Controls** screen (`Pause → Controls` or `Settings → Controls`) with **Right Stick unused**. **Left & Right Joy-Cons** are independent sideways controllers (locked / non-remappable for instant plug-and-play).*
+
+| **Joy-Con (Left & Right Sideways)** | **ROG Ally X** |
+| :---: | :---: |
+| <img src="docs/controls/controls_joycon.png" alt="Joy-Con Left and Right Controls" width="100%" /> | <img src="docs/controls/controls_rog_ally_x.png" alt="ROG Ally X Controls" width="100%" /> |
+
+| **Xbox 360 / Xbox One / PowerA Wired** | **DualShock 4 / DualSense 5** |
+| :---: | :---: |
+| <img src="docs/controls/controls_xbox.png" alt="Xbox 360 / One / PowerA Controls" width="100%" /> | <img src="docs/controls/controls_dualsense.png" alt="DualShock 4 / DualSense 5 Controls" width="100%" /> |
+
+
 ---
 
 ## Feedback & Bug Reports

@@ -6745,6 +6745,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Police Flash Strobe</b><span>Red/white/blue flashing lightbar glow</span></div>' + seg('policeFlash', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Joy-Con Sideways</b><span>Unified overhead 1:1 map (L/R Joy-Con, Xbox 360/One/PowerA, DualShock, DualSense): Right=Gas, Bottom=Brake, Left/SL/LB=Drift, Top=Reset, SR/RB=NOS, L-Stick=Steer (R-Stick unused), Click=Cam, +/−/Start=Pause</span></div>' + seg('joyMode', [['auto', 'Auto'], ['left', 'Left'], ['right', 'Right'], ['pad', 'Std']]) + '</div>' +
         '<div class="panel opt"><div><b>Joy-Con WebHID</b><span id="jc-status">Checking controllers…</span></div><button class="btn sm" data-a="jcconnect">Connect Joy-Con</button></div>' +
+        '<div class="panel opt"><div><b>Controller Info &amp; Remap</b><span>Overhead diagrams for Joy-Con L/R, ROG Ally X, Xbox 360/One/PowerA &amp; DualShock/DualSense (full pads remappable)</span></div><button class="btn sm" data-a="controls" data-v="settings">Controls</button></div>' +
         '<div class="panel opt"><div><b>Shadows</b><span>Turn off if the game runs slowly</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Full screen</b></div><button class="btn sm" data-a="full">Toggle</button></div>' +
         (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Reset all data</b><span>' + (confirmReset ? 'Clears championship progress, settings, ghosts, radio memory, and the welcome intro — next title visit is like a fresh install.' : 'For testing or starting completely over (you will hear the welcome voice again)') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Keep</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Reset everything</button>' : '<button class="btn sm" data-a="askerase">Reset all data</button>') + '</div>') +
@@ -6758,6 +6759,76 @@ const UI = (() => {
           ? '<div class="keys"><kbd>Left Stick</kbd><span>Steer (Right Stick unused on Xbox/PS pads)</span><kbd>Right Face (B / ○)</kbd><span>Gas / Accelerate (or RT / R2)</span><kbd>Bottom Face (A / ✕)</kbd><span>Brake &amp; reverse (or LT / L2)</span><kbd>Left Face / SL / LB</kbd><span>Handbrake / Drift</span><kbd>Top Face (Y / △)</kbd><span>Reset car</span><kbd>SR / RB / R1</kbd><span>NOS Boost (+ Gas)</span><kbd>+ / − / Start</kbd><span>Pause / Radio</span><kbd>Stick Click</kbd><span>Switch camera</span></div>'
           : '<div class="keys"><kbd>Arrows / WASD</kbd><span>Steer, accelerate, brake and reverse</span><kbd>Space</kbd><span>Handbrake, for hairpins</span><kbd>N / E</kbd><span>NOS Boost</span><kbd>Q</kbd><span>Deploy Portal Pickup</span><kbd>R</kbd><span>Reset car</span><kbd>C</kbd><span>Switch camera</span><kbd>Esc</kbd><span>Pause</span></div><p>Pair Left/Right Joy-Cons via Bluetooth or WebHID for automatic sideways prompts.</p>') +
         '<p>The cards at the top are pace notes. The number is how tight the corner is: 1 is a hairpin, 6 is nearly straight.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Go</button></div></section>';
+    },
+    controls(from) {
+      const ctrlBack = from || window._svCtrlFrom || 'settings';
+      window._svCtrlFrom = ctrlBack;
+      const tabs = [
+        { id: 'joycon',    lbl: 'Joy-Con L / R',           img: 'docs/controls/controls_joycon.png',     note: 'Both Left and Right Joy-Cons work as independent sideways controllers — each stick steers and clicks for Camera. Joy-Con bindings are locked (non-remappable).' },
+        { id: 'ally',      lbl: 'ROG Ally X',              img: 'docs/controls/controls_rog_ally_x.png', note: 'Unified overhead layout. Left Stick steers (L3 = Camera). Right Stick is unused. Full controller — freely remappable below.' },
+        { id: 'xbox',      lbl: 'Xbox / PowerA Wired',     img: 'docs/controls/controls_xbox.png',       note: 'Supports Xbox 360, Xbox One wired, and PowerA Xbox One wired. Right Stick is unused. Full controller — freely remappable below.' },
+        { id: 'dualsense', lbl: 'DualShock / DualSense',   img: 'docs/controls/controls_dualsense.png',  note: 'Supports DualShock 4 and DualSense 5 (USB or Bluetooth). Right Stick is unused. Full controller — freely remappable below.' },
+      ];
+      let active = window._svCtrlTab;
+      if (!active) {
+        active = 'xbox';
+        try {
+          const st = (typeof JoyConSV !== 'undefined' && JoyConSV.status) ? JoyConSV.status() : { L: false, R: false };
+          const gps = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+          const ids = gps.map(g => (g.id || '').toLowerCase()).join(' ');
+          if (st.L || st.R || /joy-?\s*con|057e/.test(ids)) active = 'joycon';
+          else if (/dual|054c|playstation|wireless controller/.test(ids)) active = 'dualsense';
+          else if (/rog|ally|asus/.test(ids)) active = 'ally';
+          else active = 'xbox';
+        } catch (_) {}
+        window._svCtrlTab = active;
+      }
+      const cur = tabs.find(t => t.id === active) || tabs[0];
+      const tabBtns = tabs.map(t => '<button class="btn sm' + (t.id === cur.id ? ' go' : '') + '" style="flex:1;min-width:130px;padding:7px 10px" data-a="ctrltab" data-v="' + t.id + '">' + t.lbl + '</button>').join('');
+      let remapHtml = '';
+      if (cur.id !== 'joycon') {
+        const pm = svGetPadMap();
+        const bName = (idx, tab) => {
+          const X = { 0:'A (Bottom)', 1:'B (Right)', 2:'X (Left)', 3:'Y (Top)', 4:'LB', 5:'RB', 6:'LT', 7:'RT', 8:'View', 9:'Menu', 10:'L3', 11:'R3', 12:'D-Up', 13:'D-Down', 14:'D-Left', 15:'D-Right', 16:'Home' };
+          const P = { 0:'✕ (Bottom)', 1:'○ (Right)', 2:'□ (Left)', 3:'△ (Top)', 4:'L1', 5:'R1', 6:'L2', 7:'R2', 8:'Create', 9:'Options', 10:'L3', 11:'R3', 12:'D-Up', 13:'D-Down', 14:'D-Left', 15:'D-Right', 16:'PS' };
+          const tbl = tab === 'dualsense' ? P : X;
+          return tbl[idx] != null ? tbl[idx] : ('Button ' + idx);
+        };
+        const acts = [
+          ['gas', 'Gas / Accelerate'],
+          ['brk', 'Brake / Reverse'],
+          ['hb',  'Handbrake / Drift'],
+          ['nos', 'NOS Boost (+ Gas)'],
+          ['rst', 'Reset / Repair'],
+          ['cam', 'Switch Camera'],
+          ['pau', 'Pause / Radio'],
+        ];
+        const listenKey = window._svRemapKey || '';
+        const rows = acts.map(([k, lbl]) => {
+          const listening = listenKey === k;
+          const bTxt = listening ? 'Press any button…' : bName(pm[k], cur.id);
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(15,23,42,.72);border:1px solid ' + (listening ? '#facc15' : 'rgba(255,255,255,.1)') + '">' +
+            '<span style="font-size:12px;color:#e2e8f0;font-weight:600">' + lbl + '</span>' +
+            '<button class="btn sm' + (listening ? ' go' : '') + '" style="min-width:138px;padding:5px 10px;font-size:11px" data-a="remapbtn" data-v="' + k + '">' + bTxt + '</button></div>';
+        }).join('');
+        remapHtml = '<div class="panel" style="margin-top:10px;padding:12px;background:rgba(10,14,26,.85);border:1px solid rgba(56,189,248,.22)">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">' +
+          '<b style="font-size:13px;color:#38bdf8">Remap Full Controller Buttons</b>' +
+          '<button class="btn sm" style="padding:4px 10px;font-size:10px" data-a="remapreset">Reset Defaults</button></div>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px">' + rows + '</div>' +
+          '<p style="margin:8px 2px 0;font-size:10.5px;color:#94a3b8">Click any action and press a button/trigger on your connected controller. Right Stick stays unused. Saved automatically.</p></div>';
+      } else {
+        remapHtml = '<div class="panel" style="margin-top:10px;padding:10px 12px;text-align:center;background:rgba(10,14,26,.7);border:1px solid rgba(255,255,255,.1);font-size:11.5px;color:#cbd5e1">' +
+          '🔒 <b>Joy-Con sideways controls are locked (non-remappable)</b> so Left &amp; Right Joy-Cons always match the overhead diagram immediately.' +
+          '</div>';
+      }
+      return '<section class="screen">' + bar('Controller Info', ctrlBack) +
+        '<div class="scroll"><div class="wrap" style="max-width:1040px">' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + tabBtns + '</div>' +
+        '<div class="panel" style="padding:10px;text-align:center;background:#161b22;border:1px solid rgba(255,255,255,.14)">' +
+        '<img src="' + cur.img + '" alt="' + cur.lbl + ' Controls" style="width:100%;max-width:1000px;height:auto;border-radius:10px;display:block;margin:0 auto" />' +
+        '<p style="margin:8px 4px 2px;font-size:12px;color:#cbd5e1">' + cur.note + '</p>' +
+        '</div>' + remapHtml + '</div></div></section>';
     },
     pause() {
       const st = G.W.stage;
@@ -6780,7 +6851,7 @@ const UI = (() => {
             '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" style="flex:1" data-a="radioprev">◀ Prev</button><button class="btn sm" style="flex:1" data-a="radionext">Next ▶</button><button class="btn sm" style="flex:1" data-a="radiotrk">⏭ Skip</button><button class="btn sm" style="flex:1.25;' + (StreamerMode.isOn() ? 'border-color:#22c55e;color:#4ade80' : '') + '" data-a="streamertog">' + (StreamerMode.isOn() ? '🎙️ Safe ON' : '🎙️ Streamer') + '</button></div></div>';
         }
       } catch (_) {}
-      return '<section class="screen"><div class="panel dlg" style="max-width:540px"><span class="pix" style="color:var(--hot)">SS' + (st.si + 1) + ' ' + st.name + '</span><h2>Paused</h2>' + dialHtml + '<button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button></div></section>';
+      return '<section class="screen"><div class="panel dlg" style="max-width:540px"><span class="pix" style="color:var(--hot)">SS' + (st.si + 1) + ' ' + st.name + '</span><h2>Paused</h2>' + dialHtml + '<button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="controls" data-v="pause">Controls</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button></div></section>';
     },
     results(o) {
       const st = G.W.stage, c = st.country, mt = medalTimes(st);
@@ -6932,6 +7003,10 @@ const UI = (() => {
       case 'paint': Audio2.click(); Save.d.paint[CARS[garageIdx].id] = +v; Save.store(); show('garage'); break;
       case 'gselect': Audio2.click(); Save.d.car = CARS[garageIdx].id; Save.store(); show('garage'); break;
       case 'gbuy': { const c = CARS[garageIdx]; if (Save.d.credits >= c.price) { Save.d.credits -= c.price; Save.d.owned[c.id] = 1; Save.d.car = c.id; Save.store(); Audio2.buy(); show('garage'); } else Audio2.deny(); } break;
+      case 'controls': Audio2.click(); window._svRemapKey = null; window._svCtrlTab = null; show('controls', v || 'settings'); break;
+      case 'ctrltab': Audio2.click(); window._svRemapKey = null; window._svCtrlTab = v; show('controls', window._svCtrlFrom || 'settings'); break;
+      case 'remapbtn': Audio2.click(); window._svRemapKey = (window._svRemapKey === v ? null : v); show('controls', window._svCtrlFrom || 'settings'); if (window._svRemapKey) svStartRemapListen(window._svRemapKey); break;
+      case 'remapreset': Audio2.click(); window._svRemapKey = null; if (Save.d && Save.d.set) { Save.d.set.padMap = null; Save.store(); } toast('Full controller reset to default overhead layout'); show('controls', window._svCtrlFrom || 'settings'); break;
       case 'settings': Audio2.click(); confirmReset = false; show('settings', v || 'title'); break;
       case 'set': {
         const k = el.dataset.k; set()[k] = isNaN(+v) ? v : +v; Save.store(); applySettings(); Audio2.click(); show('settings'); if (k === 'voice' && +v === 1) Audio2.call(['ready', 'crest', 'lhp']);
@@ -7923,6 +7998,39 @@ const UI = (() => {
 
   // ----- input -----
   let pad = { steer: 0, thr: 0, brk: 0, hb: false, on: false }, padPrev = {};
+  const SV_PAD_DEFAULTS = { gas: 1, brk: 0, hb: 2, nos: 5, rst: 3, cam: 10, pau: 9 };
+  function svGetPadMap() {
+    const saved = (Save.d && Save.d.set && Save.d.set.padMap) || {};
+    return Object.assign({}, SV_PAD_DEFAULTS, saved);
+  }
+  function svStartRemapListen(actionKey) {
+    if (window._svRemapRaf) cancelAnimationFrame(window._svRemapRaf);
+    const seen = new Set();
+    const gps0 = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+    gps0.forEach(gp => gp.buttons.forEach((b, i) => { if (b && (b.pressed || b.value > 0.5)) seen.add(gp.index + ':' + i); }));
+    const tick = () => {
+      if (window._svRemapKey !== actionKey || spvScreen !== 'controls') return;
+      const gps = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+      for (const gp of gps) {
+        for (let i = 0; i < gp.buttons.length; i++) {
+          const b = gp.buttons[i];
+          const down = !!(b && (b.pressed || b.value > 0.6));
+          const id = gp.index + ':' + i;
+          if (!down) { seen.delete(id); continue; }
+          if (seen.has(id)) continue;
+          if (!Save.d.set.padMap) Save.d.set.padMap = Object.assign({}, SV_PAD_DEFAULTS);
+          Save.d.set.padMap[actionKey] = i;
+          Save.store();
+          window._svRemapKey = null;
+          toast('Mapped ' + actionKey.toUpperCase() + ' → Button ' + i);
+          show('controls', window._svCtrlFrom || 'settings');
+          return;
+        }
+      }
+      window._svRemapRaf = requestAnimationFrame(tick);
+    };
+    window._svRemapRaf = requestAnimationFrame(tick);
+  }
   function pollPad() {
     pad.on = false;
     const srcMode = (Save.d && Save.d.set && Save.d.set.joyMode) || 'auto';
@@ -7942,17 +8050,18 @@ const UI = (() => {
     if (!gp) return;
     const dz = (v) => Math.abs(v) < 0.14 ? 0 : (v - sign(v) * 0.14) / 0.86, b = (i) => gp.buttons[i] ? gp.buttons[i].value : 0, pr = (i) => gp.buttons[i] && gp.buttons[i].pressed;
     pad.on = true;
-    // Unified overhead layout for Xbox 360 / Xbox One / PowerA wired (24c6/20d6) / DualShock 4 / DualSense (054c)
-    // Identical physical positions to sideways Joy-Cons; extra Right Stick is intentionally unused.
+    // Unified overhead layout for ROG Ally X / Xbox 360 / Xbox One / PowerA wired / DualShock 4 / DualSense
+    // Fully remappable via Controller Info screen; extra Right Stick is intentionally unused.
+    const pm = svGetPadMap();
     pad.steer = dz(gp.axes[0] || 0) + (pr(15) ? 1 : 0) - (pr(14) ? 1 : 0);
-    pad.thr = Math.max(b(7), pr(1) || pr(5) ? 1 : 0); // Right face (B/○), RT/R2, or RB/R1
-    pad.nos = !!pr(5);                                // Top-Right shoulder (RB/R1)
-    pad.brk = Math.max(b(6), pr(0) ? 1 : 0);          // Bottom face (A/✕) or LT/L2
-    pad.hb = !!(pr(2) || pr(4));                      // Left face (X/□) or Top-Left shoulder (LB/L1)
-    if (edgeK('b9', pr(9) || pr(8))) { if (G.state === 'race') pause(); else if (G.state === 'paused') resume(); }
-    if (edgeK('b3', pr(3)) && G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); }
-    if (edgeK('b10', pr(10)) && G.state === 'race') { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
-    if (edgeK('b0', pr(0) || pr(1)) && spvScreen && spvScreen !== 'pause') { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement : $('ui').querySelector('.btn.go'); if (f) f.click(); }
+    pad.thr = Math.max(b(7), pr(pm.gas) || pr(pm.nos) ? 1 : 0);
+    pad.nos = !!pr(pm.nos);
+    pad.brk = Math.max(b(6), pr(pm.brk) ? 1 : 0);
+    pad.hb = !!(pr(pm.hb) || (pm.hb === 2 && pr(4)));
+    if (edgeK('b9', pr(pm.pau) || (pm.pau === 9 && pr(8)))) { if (G.state === 'race') pause(); else if (G.state === 'paused') resume(); }
+    if (edgeK('b3', pr(pm.rst)) && G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); }
+    if (edgeK('b10', pr(pm.cam)) && G.state === 'race') { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
+    if (edgeK('b0', pr(0) || pr(1)) && spvScreen && spvScreen !== 'pause' && spvScreen !== 'controls') { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement : $('ui').querySelector('.btn.go'); if (f) f.click(); }
   }
   U.readInput = (inp) => {
     const s = set(), auto = s.auto == null ? touchMode : !!s.auto;
