@@ -1469,22 +1469,45 @@ function drawStackLive(ctx, m, sx, sy, ang, o) {
 }
 function drawPoliceStrobeOverlay(ctx, sx, sy, ang, t, scale) {
   const sc = scale || 1;
-  const phase = Math.floor(t * 14) % 4;
+  const phase = Math.floor(t * 16) % 6;
   const x = sx, y = sy - 11 * sc;
   const cs = Math.cos(ang), sn = Math.sin(ang);
-  const lx = -sn * 4.5 * sc, ly = cs * 4.5 * SQ * sc;
+  // Perpendicular axis along the roof lightbar, wide enough so pods never blur together
+  const lx = -sn * 5.2 * sc, ly = cs * 5.2 * SQ * sc;
+  const pods = [
+    { px: x - lx, py: y - ly, on: phase === 0 || phase === 1, core: '#ff3b4a', hot: '#ffd6da', glow: 'rgba(255,32,48,0.72)', dim: 'rgba(90,14,22,0.55)', gr: 6.2 * sc, lr: 1.85 * sc },
+    { px: x,      py: y,      on: phase === 2 || phase === 5, core: '#ffffff', hot: '#ffffff', glow: 'rgba(235,246,255,0.68)', dim: 'rgba(70,82,98,0.5)',   gr: 4.4 * sc, lr: 1.55 * sc },
+    { px: x + lx, py: y + ly, on: phase === 3 || phase === 4, core: '#2498ff', hot: '#d8f0ff', glow: 'rgba(28,148,255,0.72)', dim: 'rgba(14,38,90,0.55)', gr: 6.2 * sc, lr: 1.85 * sc },
+  ];
   ctx.save();
+  // Dark lightbar backing rail for crisp visual separation between each pod
+  ctx.strokeStyle = 'rgba(15,19,28,0.85)';
+  ctx.lineWidth = Math.max(1.5, 2.4 * sc);
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - lx * 1.12, y - ly * 1.12); ctx.lineTo(x + lx * 1.12, y + ly * 1.12); ctx.stroke();
+  // Tight localized halo only on active pod(s)
   ctx.globalCompositeOperation = 'lighter';
-  const pulse = (px, py, col, r) => {
-    const g = ctx.createRadialGradient(px, py, 0, px, py, r);
-    g.addColorStop(0, col);
+  for (let i = 0; i < pods.length; i++) {
+    const p = pods[i];
+    if (!p.on) continue;
+    const g = ctx.createRadialGradient(p.px, p.py, 0, p.px, p.py, p.gr);
+    g.addColorStop(0, p.glow);
+    g.addColorStop(0.55, p.glow.replace(/0\.[0-9]+\)/, '0.24)'));
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
-  };
-  if (phase === 0 || phase === 1) pulse(x - lx, y - ly, 'rgba(255,30,48,0.85)', 16 * sc);
-  if (phase === 2 || phase === 3) pulse(x + lx, y + ly, 'rgba(24,148,255,0.85)', 16 * sc);
-  if (phase === 0 || phase === 2) pulse(x, y, 'rgba(255,255,255,0.55)', 9 * sc);
+    ctx.beginPath(); ctx.arc(p.px, p.py, p.gr, 0, TAU); ctx.fill();
+  }
+  // Crisp individual lens cores (normal blend so adjacent pods stay distinct)
+  ctx.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < pods.length; i++) {
+    const p = pods[i];
+    ctx.fillStyle = p.on ? p.core : p.dim;
+    ctx.beginPath(); ctx.arc(p.px, p.py, p.lr, 0, TAU); ctx.fill();
+    if (p.on) {
+      ctx.fillStyle = p.hot;
+      ctx.beginPath(); ctx.arc(p.px, p.py, p.lr * 0.48, 0, TAU); ctx.fill();
+    }
+  }
   ctx.restore();
 }
 function drawHeliRotorOverlay(ctx, sx, sy, z, ang, rotorPhase, scale) {
@@ -4825,14 +4848,21 @@ function renderFrame(G, dt, opts) {
       lx.globalAlpha = 0.55; lx.drawImage(gs, csx - 40, csy - 36, 80, 64); lx.globalAlpha = 1;
       // police strobe glow on ground lightmap
       if (policeFlashOn) {
-        const strobeLight = (px, py, ph) => {
+        const strobeLight = (px, py, ph, ang) => {
           const sxp = scrX(px, py), syp = scrY(px, py);
-          const fl = Math.floor((G.time + ph) * 14) % 2;
-          lx.globalAlpha = 0.55; lx.fillStyle = fl ? '#ff1e2a' : '#188aff';
-          lx.beginPath(); lx.arc(sxp, syp, 30, 0, TAU); lx.fill();
+          const fl = Math.floor((G.time + ph) * 16) % 6;
+          const a = (ang || 0) + cam.phi;
+          const ox = -Math.sin(a) * 11, oy = Math.cos(a) * 11 * SQ;
+          const drawPod = (gx, gy, col, r, alpha) => {
+            lx.globalAlpha = alpha; lx.fillStyle = col;
+            lx.beginPath(); lx.arc(gx, gy, r, 0, TAU); lx.fill();
+          };
+          if (fl === 0 || fl === 1) drawPod(sxp - ox, syp - oy, '#ff2030', 14, 0.52);
+          else if (fl === 2 || fl === 5) drawPod(sxp, syp, '#e8f4ff', 10, 0.42);
+          else drawPod(sxp + ox, syp + oy, '#1c94ff', 14, 0.52);
         };
-        if (car.spec && (car.spec.mode === 'police' || car.spec.spoiler === 'lightbar')) strobeLight(car.x, car.y, 0);
-        for (let i = 0; i < cops.length; i++) strobeLight(cops[i].x, cops[i].y, cops[i].sirenPhase);
+        if (car.spec && (car.spec.mode === 'police' || car.spec.spoiler === 'lightbar')) strobeLight(car.x, car.y, 0, car.a);
+        for (let i = 0; i < cops.length; i++) strobeLight(cops[i].x, cops[i].y, cops[i].sirenPhase, cops[i].a);
         lx.globalAlpha = 1;
       }
       if (car.brk > 0.1) { lx.globalAlpha = 0.5; lx.fillStyle = '#ff3020'; lx.beginPath(); lx.arc(csx - Math.cos(car.a + cam.phi) * 16, csy - Math.sin(car.a + cam.phi) * 16 * SQ, 14, 0, TAU); lx.fill(); lx.globalAlpha = 1; }

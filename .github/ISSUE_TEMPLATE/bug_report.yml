@@ -1,0 +1,52 @@
+name: Bug Report
+description: Report a bug, glitch, visual issue, or track problem in Speedverse Light — Advance SP Edition.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping polish **Speedverse Light — Advance SP Edition**! Tell us what happened so we can fix it fast.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug or glitch.
+      placeholder: Example: On Al-Dira E-Circuit, the police car lights...
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Select car / track ...
+        3. Press ...
+    validations:
+      required: false
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where were you playing?
+      options:
+        - Live Website (GitHub Pages)
+        - Windows Launcher (.exe)
+        - Linux Launcher (.deb)
+        - Local HTML File
+    validations:
+      required: true
+  - type: input
+    id: track_car
+    attributes:
+      label: Mode / Track / Car (if relevant)
+      placeholder: e.g. Formula / Interlago Paulista / Interceptor PD
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or Extra Details
+      description: Drag and drop screenshots or videos here if you have them.
+    validations:
+      required: false

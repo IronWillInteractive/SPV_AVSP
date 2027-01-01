@@ -1,0 +1,35 @@
+name: Feedback / Suggestion
+description: Share your thoughts, favorite moments, balance ideas, or feature requests.
+title: "[Feedback]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We're actively gathering player feedback on **Speedverse Light — Advance SP Edition**! Let us know what you loved, what felt off, or what you'd like to see next.
+  - type: dropdown
+    id: rating
+    attributes:
+      label: Overall Vibe
+      options:
+        - Loving it!
+        - Really fun, a few tweaks needed
+        - Good potential, needs polish
+        - Found something frustrating
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your Feedback
+      description: Tell us about gameplay feel, tracks, cars, audio/radio, multiplayer, UI, or anything else.
+      placeholder: Share as much or as little as you'd like!
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Browser / OS / Launcher
+      placeholder: e.g. Chrome on Windows 11, Debian Linux .deb
+    validations:
+      required: false

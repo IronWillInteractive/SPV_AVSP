@@ -18,6 +18,12 @@
   <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.0.0_all.deb">Download Latest for Linux (.deb — Ubuntu / Debian / Mint)</a></strong>
   &nbsp;•&nbsp;
   <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest">All Releases</a></strong>
+  &nbsp;•&nbsp;
+  <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/issues">Feedback &amp; Bug Reports (Issues)</a></strong>
+</p>
+<p>
+  <a href="https://github.com/IronWillInteractive/SPV_AVSP/issues/new?template=feedback.yml"><img src="https://img.shields.io/badge/SEND%20FEEDBACK-GitHub%20Issues-0078d4?style=for-the-badge&logo=github&logoColor=white" alt="Send Feedback on GitHub Issues" /></a>
+  <a href="https://github.com/IronWillInteractive/SPV_AVSP/issues/new?template=bug_report.yml"><img src="https://img.shields.io/badge/REPORT%20A%20BUG-GitHub%20Issues-1d4ed8?style=for-the-badge&logo=github&logoColor=white" alt="Report a Bug on GitHub Issues" /></a>
 </p>
 <p>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/PLAY%20LIVE-GitHub%20Pages-38bdf8?style=for-the-badge&logo=githubpages&logoColor=white" alt="Play Live" /></a>
@@ -52,6 +58,7 @@
 - [Architecture Overview](#architecture-overview)
 - [How Sprite Stacking Works (Fake 3D Explained)](#how-sprite-stacking-works-fake-3d-explained)
 - [Controls Reference](#controls-reference)
+- [Feedback & Bug Reports](#feedback--bug-reports)
 - [Consider Donating](#consider-donating)
 - [Credits & Ownership](#credits--ownership)
 
@@ -229,6 +236,22 @@ flowchart LR
 | **Reset / Repair Car** | `R` | — | `Y` |
 | **Instant Crunch Tester** | `X` | — | — |
 | **Online Lobby Chat** | `T` | — | — |
+
+---
+
+## Feedback & Bug Reports
+
+This project is live and ready for players! If you run into any bugs, glitches, or have ideas to make **Speedverse Light — Advance SP Edition** even better, please jump straight to our GitHub Issues section:
+
+<p align="center">
+  <a href="https://github.com/IronWillInteractive/SPV_AVSP/issues/new?template=feedback.yml"><img src="https://img.shields.io/badge/SEND%20FEEDBACK-Share%20Your%20Thoughts-0078d4?style=for-the-badge&logo=github&logoColor=white" alt="Send Feedback" /></a>
+  <a href="https://github.com/IronWillInteractive/SPV_AVSP/issues/new?template=bug_report.yml"><img src="https://img.shields.io/badge/REPORT%20A%20BUG-Open%20Bug%20Report-1d4ed8?style=for-the-badge&logo=github&logoColor=white" alt="Report a Bug" /></a>
+  <a href="https://github.com/IronWillInteractive/SPV_AVSP/issues"><img src="https://img.shields.io/badge/BROWSE%20ALL-GitHub%20Issues-0ea5e9?style=for-the-badge&logo=github&logoColor=white" alt="Browse All GitHub Issues" /></a>
+</p>
+
+- **[→ Send Feedback & Suggestions](https://github.com/IronWillInteractive/SPV_AVSP/issues/new?template=feedback.yml)**
+- **[→ Report a Bug or Track Glitch](https://github.com/IronWillInteractive/SPV_AVSP/issues/new?template=bug_report.yml)**
+- **[→ Open All Issues & Community Feedback](https://github.com/IronWillInteractive/SPV_AVSP/issues)**
 
 ---
 
