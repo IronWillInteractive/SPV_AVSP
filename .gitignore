@@ -1,0 +1,17 @@
+﻿# Large uncompressed / backup / source files
+*.wav
+*.bak
+*.blend
+*.blend1
+*.fbx
+*.rar
+*.zip
+*.7z
+*.tmp
+*.log
+*.pyc
+__pycache__/
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

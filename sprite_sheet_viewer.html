@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Speedverse Sprite Sheet Viewer</title>
+<style>
+  body { margin: 0; padding: 20px; background: #0f1014; color: #eceef4; font-family: ui-monospace, Menlo, monospace; }
+  h1 { margin: 0 0 6px; font-size: 18px; color: #f2a33a; }
+  p { margin: 0 0 14px; font-size: 12px; color: #94a3b8; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  select, button { background: #1c202c; color: #fff; border: 1px solid #33384a; border-radius: 6px; padding: 7px 12px; font-family: inherit; font-size: 12px; cursor: pointer; }
+  button.pri { background: #f2a33a; color: #111; border-color: #f2a33a; font-weight: 700; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #cbd5e1; margin: 18px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  .cell { background: #171920; border: 1px solid #2c3140; border-radius: 6px; padding: 8px; text-align: center; }
+  .cell canvas { image-rendering: pixelated; width: 92px; height: auto; display: block; margin: 0 auto 4px; background: #11131a; border-radius: 4px; }
+  .cell span { font-size: 10px; color: #94a3b8; }
+  iframe { width: 1px; height: 1px; opacity: 0; position: fixed; pointer-events: none; }
+</style>
+</head>
+<body>
+  <h1>Speedverse — Singular Frame Sprite Sheet Viewer</h1>
+  <p>Pulls live sprite-stack models directly from <code>Speed_Verse_Advance.html</code> (every individual Z-slice + 16 rotated angles).</p>
+  <div class="bar">
+    <label>Vehicle: <select id="sel"></select></label>
+    <button class="pri" id="btnDlStrip">Download Strip PNG</button>
+    <button id="btnDlAtlas">Download 16-Angle Atlas PNG</button>
+    <span id="meta" style="font-size:11px;color:#38bdf8">Loading Speed_Verse_Advance.html…</span>
+  </div>
+
+  <h2>1. Singular Z-Slice Frames (Ground z=0 → Top)</h2>
+  <div id="sliceGrid" class="grid"></div>
+
+  <h2>2. 16 Rotated Angle Frames (Baked Stack)</h2>
+  <div id="angleGrid" class="grid"></div>
+
+  <iframe id="game" src="Speed_Verse_Advance.html"></iframe>
+
+<script>
+const iframe = document.getElementById('game');
+const sel = document.getElementById('sel');
+const meta = document.getElementById('meta');
+let curModel = null, curId = 'f1';
+
+function render(id) {
+  const w = iframe.contentWindow;
+  if (!w || !w.__dbg || !w.carModel || !w.bakeModel) return;
+  curId = id;
+  const m = w.carModel(id, 0);
+  curModel = m;
+  const b = w.bakeModel(m, 16);
+  meta.textContent = `${id} — Slice: ${m.sw}×${m.sh}px · ${m.n} Z-slices · Strip: ${m.strip.width}×${m.strip.height}px`;
+
+  // Individual Z-slice frames
+  const sg = document.getElementById('sliceGrid');
+  sg.innerHTML = '';
+  for (let z = 0; z < m.n; z++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const cv = document.createElement('canvas');
+    cv.width = m.sw; cv.height = m.sh;
+    cv.getContext('2d').drawImage(m.strip, z * m.sw, 0, m.sw, m.sh, 0, 0, m.sw, m.sh);
+    const lbl = document.createElement('span');
+    lbl.textContent = `Slice z=${z}`;
+    cell.appendChild(cv); cell.appendChild(lbl); sg.appendChild(cell);
+  }
+
+  // Individual 16 rotated angle frames
+  const ag = document.getElementById('angleGrid');
+  ag.innerHTML = '';
+  for (let i = 0; i < 16; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const cv = document.createElement('canvas');
+    cv.width = b.cw; cv.height = b.ch;
+    const sx = (i % b.cols) * b.cw, sy = Math.floor(i / b.cols) * b.ch;
+    cv.getContext('2d').drawImage(b.atlas, sx, sy, b.cw, b.ch, 0, 0, b.cw, b.ch);
+    const lbl = document.createElement('span');
+    lbl.textContent = `${(i * 22.5).toFixed(1)}°`;
+    cell.appendChild(cv); cell.appendChild(lbl); ag.appendChild(cell);
+  }
+}
+
+iframe.addEventListener('load', () => {
+  const timer = setInterval(() => {
+    const w = iframe.contentWindow;
+    if (w && w.__dbg && w.__dbg.CARS && w.carModel) {
+      clearInterval(timer);
+      sel.innerHTML = w.__dbg.CARS.map(c => `<option value="${c.id}"${c.id === 'f1' ? ' selected' : ''}>${c.name} (${c.id})</option>`).join('');
+      sel.addEventListener('change', () => render(sel.value));
+      render('f1');
+    }
+  }, 150);
+});
+
+function dl(cv, name) {
+  const a = document.createElement('a');
+  a.download = name; a.href = cv.toDataURL('image/png'); a.click();
+}
+document.getElementById('btnDlStrip').addEventListener('click', () => { if (curModel) dl(curModel.strip, `${curId}_strip.png`); });
+document.getElementById('btnDlAtlas').addEventListener('click', () => {
+  const w = iframe.contentWindow;
+  if (curModel && w && w.bakeModel) dl(w.bakeModel(curModel, 16).atlas, `${curId}_atlas_16.png`);
+});
+</script>
+</body>
+</html>
