@@ -2621,6 +2621,30 @@ def('nlc_cactus', { N: 16, col: 2 }, () => {
   v.box(7, 5, 7, 10, 7, 9, 0x2f6f3e); v.box(8, 5, 9, 10, 7, 14, 0x3b8449);
   return v;
 });
+// HB / WL: Real Voxel Sprite-Stack Harbor & Wetland Boats (rendered via drawStackLive!)
+def('nlc_boat_a', { N: 16, col: 0 }, () => {
+  const v = new Vox(34, 16, 14);
+  v.box(2, 3, 0, 28, 13, 4, 0xf8fafc);
+  v.box(26, 4, 0, 32, 12, 4, 0xe2e8f0);
+  v.box(28, 6, 0, 34, 10, 4, 0xef4444);
+  v.box(2, 3, 3, 30, 13, 5, 0xef4444);
+  // Wheelhouse cabin + dark tinted glass + running light mast
+  v.box(10, 5, 5, 22, 11, 10, 0xf1f5f9);
+  v.box(18, 6, 6, 22, 10, 9, 0x1e3a5f);
+  v.box(14, 7, 10, 16, 9, 13, 0x94a3b8);
+  v.set(15, 8, 13, 0xfef08a, 2);
+  return v;
+});
+def('nlc_boat_b', { N: 16, col: 0 }, () => {
+  const v = new Vox(30, 14, 12);
+  v.box(2, 2, 0, 24, 12, 4, 0xe0f2fe);
+  v.box(22, 4, 0, 29, 10, 4, 0x0284c7);
+  v.box(2, 2, 3, 26, 12, 5, 0x0ea5e9);
+  v.box(8, 4, 5, 19, 10, 9, 0xf8fafc);
+  v.box(16, 5, 6, 19, 9, 8, 0x0f172a);
+  v.set(14, 7, 10, 0xfde047, 2);
+  return v;
+});
 def('trophy', { N: 96, shadow: false }, () => { const v = new Vox(14, 14, 22), G = 0xe8c040, D = 0xb8902a; v.box(3, 3, 0, 11, 11, 3, 0x3a2a22); v.cyl(7, 7, 3, 8, 1.5, D); v.cyl(7, 7, 8, 18, t => 2.5 + t * 3.5, (x, y, z) => hashf(x, y, z) < 0.2 ? 0xfff0a0 : G); v.cyl(7, 7, 17, 18, 5, 0x8a6a1a); for (let z = 11; z < 17; z++) { v.set(0 + (z < 13 || z > 15 ? 1 : 0), 7, z, G); v.set(13 - (z < 13 || z > 15 ? 1 : 0), 7, z, G); } return v; });
 
 // ==== 20_tracks.js ====
@@ -5692,12 +5716,32 @@ function renderFrame(G, dt, opts) {
         ctx.save(); ctx.translate(sx, sy); ctx.rotate(bang);
         // White wake trail
         ctx.fillStyle = 'rgba(224,242,254,0.34)'; ctx.fillRect(-34, -5, 22, 10);
-        // Layered sprite-stack boat hull
-        ctx.fillStyle = cssCol(bl.col); ctx.fillRect(-14, -7, 26, 14);
-        ctx.fillStyle = cssCol(bl.stripe); ctx.fillRect(-8, -5, 16, 10);
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(-2, -3, 7, 6);
-        // Running light glow
-        ctx.fillStyle = '#fef08a'; ctx.fillRect(10, -2, 3, 4);
+        // Real voxel sprite-stack boat model with shadow!
+        ctx.restore();
+        const bMdl = getModel(bi % 2 === 0 ? 'nlc_boat_a' : 'nlc_boat_b', world.night);
+        ctx.save(); ctx.globalAlpha = 0.30; drawStackShadowLive(ctx, bMdl, sx, sy, bang, 0); ctx.globalAlpha = 1;
+        drawStackLive(ctx, bMdl, sx, sy, bang);
+        ctx.save();
+        ctx.restore();
+      }
+    }
+    // 1b. Glowing wet-asphalt streetlamp & neon pools in DT / SL / HB at dusk/night or rain!
+    if (world.night || (typeof wx !== 'undefined' && wx.kind === 'rain')) {
+      const _cbL = dlc ? dlc.getBiomeAtWorld(car.x, car.y).id : 'DT';
+      if (_cbL === 'DT' || _cbL === 'SL' || _cbL === 'HB' || _cbL === 'SU') {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const cbx = Math.floor(car.x / CITY_CELL), cby = Math.floor(car.y / CITY_CELL);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const lx = (cbx + dx + 0.5) * CITY_CELL, ly = (cby + dy + 0.5) * CITY_CELL;
+          for (const sx0 of [-116, 116]) for (const sy0 of [-116, 116]) {
+            const px = scrX(lx + sx0, ly + sy0), py = scrY(lx + sx0, ly + sy0);
+            if (px < -80 || px > W + 80 || py < -80 || py > H + 80) continue;
+            const col0 = _cbL === 'SL' ? 'rgba(245,158,11,0.22)' : (_cbL === 'DT' && (dx + dy) & 1 ? 'rgba(56,189,248,0.20)' : 'rgba(255,238,190,0.20)');
+            const lg = ctx.createRadialGradient(px, py, 2, px, py, 64);
+            lg.addColorStop(0, col0); lg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(px, py, 64, 46, 0, 0, TAU); ctx.fill();
+          }
+        }
         ctx.restore();
       }
     }
