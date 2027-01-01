@@ -2353,166 +2353,209 @@ def('rock_jp', { N: 32, col: 4, grain: 0.05 }, () => vRock({ r: 5, h: 4, c: [0x6
 def('bush_jp', { N: 16, grain: 0.06 }, () => vBush({ r: 4, h: 4, c: [0x2f6a38, 0x3f8443, 0x5a9e4a], seed: 131, flower: 0xf5b5cc }));
 
 // ---- New Liberty (Metropolis) MASSIVE concept-art voxel kits across all 6 biomes ----
-// DT: Massive Glass Office Skyscraper (with HVAC units, antenna, glowing neon vertical sign & window sheen)
+// DT: Massive Dark Steel/Concrete Grid Office Tower (matches upper-left & upper-right reference towers!)
 def('nyc_tower_glass', { N: 16, col: [40, 36], night: true }, (n) => {
-  const v = new Vox(82, 74, 76);
-  const frame = 0x202938, steel = 0x334155, glassA = 0x3b6e9e, glassB = 0x284b70, sheen = 0xbae6fd, glnt = 0xffffff, lit = 0xfde68a, litC = 0x93c5fd, roof = 0x2d333f;
-  v.box(2, 2, 0, 78, 70, 68, (x, y, z) => {
-    const face = x <= 3 || x >= 76 || y <= 3 || y >= 68;
-    const band = (z % 6 === 0) || z >= 66;
-    if (band) return z >= 66 ? steel : frame;
-    if (!face) return frame;
-    const wx = ((x % 5) >= 1 && (x % 5) <= 3);
-    const wy = ((y % 5) >= 1 && (y % 5) <= 3);
-    if (z > 3 && (wx || wy) && !(x <= 3 && y <= 3)) {
-      const refl = ((x + y + z * 2) % 15);
-      if (refl === 0) return glnt;
-      if (refl <= 2) return sheen;
-      const h = hashf(x >> 1, (y >> 1) + z * 3, 77);
-      if (n && h > 0.56) return h > 0.86 ? 0xfef9c3 : (h > 0.72 ? lit : litC);
-      return h > 0.48 ? glassA : glassB;
-    }
-    return steel;
+  const v = new Vox(80, 72, 78);
+  const conc = 0x7d7a72, concD = 0x5d5a54, concL = 0x9b968c, winD = 0x202328, litW = 0xf2de9c, litC = 0xcfdce6, tar = 0x4d4d4f;
+  v.box(2, 2, 0, 78, 70, 70, (x, y, z) => {
+    const onX = (y <= 3 || y >= 68);
+    const onY = (x <= 3 || x >= 76);
+    if (!onX && !onY) return concD;
+    // Crisp horizontal concrete floor slabs (continuous bands across every floor!)
+    if (z <= 2 || z >= 68) return concL;
+    if ((z % 7) === 0 || (z % 7) === 1) return conc;
+    // Crisp vertical architectural piers & recessed dark rectangular windows
+    const u = onX ? x : y;
+    const isPier = (u % 8) <= 2;
+    if (isPier) return (u % 8) === 0 ? concL : conc;
+    // Window interior (selective warm cream & cool white lit offices ~30%!)
+    const col = (u / 8) | 0, fl = (z / 7) | 0;
+    const h = hashf(col + (onX ? 11 : 47), fl * 3 + (x > 40 ? 5 : 1), 101);
+    if (h > 0.72) return h > 0.88 ? litC : litW;
+    return winD;
   });
-  // Rooftop ledge + gravel pad + 3 HVAC units + blinking red beacon antenna
-  v.box(2, 2, 68, 78, 70, 70, 0x475569);
-  v.box(6, 6, 68, 74, 66, 69, roof);
-  for (const [hx, hy] of [[14, 14], [48, 16], [18, 42]]) {
-    v.box(hx, hy, 69, hx + 16, hy + 14, 74, 0x64748b);
-    v.box(hx + 3, hy + 3, 74, hx + 13, hy + 11, 75, 0x1e293b);
+  // Recessed flat tar roof + raised stone parapet rim
+  v.box(2, 2, 70, 78, 70, 73, concL);
+  v.box(5, 5, 70, 75, 67, 72, tar);
+  // Realistic HVAC fan boxes (grey casing + dark recessed circular vents!)
+  for (const [hx, hy] of [[12, 12], [44, 14], [14, 42]]) {
+    v.box(hx, hy, 72, hx + 18, hy + 16, 76, 0x868582);
+    v.box(hx + 2, hy + 2, 76, hx + 16, hy + 14, 77, 0x9b9a96);
+    v.cyl(hx + 6, hy + 8, 76, 77, 2.8, 0x26282c);
+    v.cyl(hx + 13, hy + 8, 76, 77, 2.8, 0x26282c);
   }
-  v.box(62, 52, 69, 65, 55, 76, 0x94a3b8);
-  v.set(63, 53, 75, 0xef4444, 2);
-  // Hanging vertical neon magenta/cyan sign blade on street side
-  v.box(0, 12, 16, 2, 16, 46, n ? 0xf43f5e : 0xec4899, 2);
-  v.box(78, 48, 18, 81, 52, 48, n ? 0x22d3ee : 0x0ea5e9, 2);
+  // Vertical hanging neon magenta/cyan sign blade on street edge
+  v.box(0, 14, 18, 2, 18, 44, n ? 0xd946ef : 0xc026d3, 2);
+  v.box(78, 44, 22, 81, 48, 48, n ? 0x22d3ee : 0x0ea5e9, 2);
+  // Rooftop antenna mast
+  v.box(64, 54, 72, 66, 56, 78, 0x6b7280);
+  v.set(65, 55, 77, 0xef4444, 2);
   return v;
 });
 
-// DT: Iconic Stepped Classical BANK Tower (exact homage to user Downtown reference!)
-def('nyc_bank', { N: 16, col: [34, 32], night: true }, (n) => {
-  const v = new Vox(68, 64, 72);
-  const stone = 0xc2b8a3, trim = 0x8f8572, win = 0x1e293b, lit = 0xfef08a, gold = 0xfacc15, dark = 0x272a30;
-  // Base grand pillared lobby
-  v.box(2, 2, 0, 66, 62, 12, (x, y, z) => {
-    if (z >= 10) return trim;
-    if ((y === 2 || y === 61 || x === 2 || x === 65) && z > 1 && z < 9 && (x % 8 >= 2 && x % 8 <= 5 || y % 8 >= 2 && y % 8 <= 5)) {
-      return n ? 0xfde68a : 0x334155;
+// DT: Iconic Stepped Classical Limestone BANK Tower (1:1 homage to user's reference NW corner!)
+def('nyc_bank', { N: 16, col: [36, 32], night: true }, (n) => {
+  const v = new Vox(72, 64, 76);
+  const lime = 0xb5ab98, limeD = 0x8c8372, limeL = 0xc9c0ae, winD = 0x1e2126, litW = 0xf4dfa0, litC = 0xdbe5ee, gold = 0xeab308, tar = 0x4b4c4e;
+  // Grand pillared ground-floor arcade with dark storefront glass + golden BANK fascia band
+  v.box(2, 2, 0, 70, 62, 14, (x, y, z) => {
+    const face = (y <= 3 || y >= 60 || x <= 3 || x >= 68);
+    if (!face) return limeD;
+    if (z >= 10 && z <= 13) return limeL;
+    // Gold "BANK" trim strip centered across front & side fascia
+    if (z >= 11 && z <= 12 && (y <= 3 || y >= 60) && ((x >= 10 && x <= 22) || (x >= 29 && x <= 41) || (x >= 48 && x <= 60)) && (x % 2 === 0)) return gold;
+    if (z >= 1 && z <= 8 && (y <= 3 || y >= 60)) {
+      const col = (x % 18);
+      if (col >= 4 && col <= 13) return (n && z > 4 && col > 5 && col < 12) ? 0x64748b : winD;
     }
-    return stone;
+    return lime;
   });
-  // Main tower shaft
-  v.box(4, 4, 12, 64, 60, 48, (x, y, z) => {
-    const band = z % 6 === 0;
-    const edge = x === 4 || x === 63 || y === 4 || y === 59;
-    if (band) return trim;
-    if (edge && z > 13 && ((x % 6 >= 2 && x % 6 <= 4) || (y % 6 >= 2 && y % 6 <= 4))) {
-      const h = hashf(x, y + z * 2, 31);
-      return (n && h > 0.50) ? lit : (((x + z) % 7 === 0) ? 0x93c5fd : win);
-    }
-    return stone;
+  // Main 6-story limestone tower shaft with thick classical vertical piers
+  v.box(4, 4, 14, 68, 60, 50, (x, y, z) => {
+    const onX = (y <= 5 || y >= 58), onY = (x <= 5 || x >= 66);
+    if (!onX && !onY) return limeD;
+    if (z === 14 || z === 49) return limeL;
+    if ((z % 6) === 0 || (z % 6) === 1) return lime;
+    const u = onX ? x : y;
+    if ((u % 8) <= 3) return (u % 8) === 0 ? limeL : lime;
+    const col = (u / 8) | 0, fl = (z / 6) | 0;
+    const h = hashf(col * 3 + (onX ? 7 : 29), fl * 5, 44);
+    if (h > 0.72) return h > 0.9 ? litC : litW;
+    return winD;
   });
-  // Stepped classical upper setback w/ gold "BANK" sign band
-  v.box(12, 12, 48, 56, 52, 62, (x, y, z) => {
-    if (z >= 57 && z <= 60 && (y === 12 || y === 51) && x >= 22 && x <= 46 && (x % 3 !== 0)) return gold;
-    const edge = x === 12 || x === 55 || y === 12 || y === 51;
-    if (edge && z > 49 && z < 56 && (x % 5 === 2 || y % 5 === 2)) return (n && hashf(x, y + z, 9) > 0.5) ? lit : win;
-    return stone;
+  // Recessed roof ledge + stepped upper setback crown with bold gold "BANK" lettering!
+  v.box(4, 4, 50, 68, 60, 52, limeL);
+  v.box(12, 12, 52, 60, 52, 67, (x, y, z) => {
+    const onX = (y <= 13 || y >= 50), onY = (x <= 13 || x >= 58);
+    if (!onX && !onY) return limeD;
+    // Crisp gold "BANK" roof sign pixels on front & back upper frieze
+    if (z >= 62 && z <= 65 && (y <= 13 || y >= 50) && x >= 24 && x <= 48 && ((x - 24) % 6 !== 5)) return gold;
+    if (z >= 61) return limeL;
+    if ((z % 5) === 0) return lime;
+    const u = onX ? x : y;
+    if ((u % 7) <= 2) return lime;
+    const h = hashf(u >> 2, z, 71);
+    return h > 0.74 ? litW : winD;
   });
-  // Rooftop mechanical deck + spire
-  v.box(20, 20, 62, 48, 44, 67, trim);
-  v.box(24, 24, 67, 44, 40, 69, dark);
-  v.box(33, 31, 69, 35, 33, 72, 0xe2e8f0);
+  // Recessed crown tar roof + raised parapet + twin spire antennas & HVAC!
+  v.box(12, 12, 67, 60, 52, 70, limeL);
+  v.box(16, 16, 67, 56, 48, 69, tar);
+  v.box(22, 22, 69, 36, 36, 73, 0x868582);
+  v.cyl(26, 29, 73, 74, 2.5, 0x26282c); v.cyl(32, 29, 73, 74, 2.5, 0x26282c);
+  v.box(44, 22, 69, 46, 24, 76, 0x9ca3af);
+  v.box(22, 42, 69, 24, 44, 76, 0x9ca3af);
+  v.set(45, 23, 75, 0xef4444, 2);
   return v;
 });
 
-// DT: Huge Warm Sandstone Art-Deco Skyscraper + Rooftop Billboard
-def('nyc_tower_art', { N: 16, col: [38, 36], night: true }, (n) => {
-  const v = new Vox(76, 72, 66);
-  const stone = 0xcbb89d, trim = 0x968265, win = 0x243b55, sheen = 0x93c5fd, lit = 0xffd27a;
-  v.box(2, 2, 0, 74, 70, 44, (x, y, z) => {
-    const face = x <= 3 || x >= 72 || y <= 3 || y >= 68;
-    const isWin = face && z > 3 && z % 5 !== 0 && ((x % 6 >= 2 && x % 6 <= 4) || (y % 6 >= 2 && y % 6 <= 4));
-    if (isWin) {
-      if (((x + y + z) % 8) === 0) return sheen;
-      return (n && hashf(x + z, y, 41) > 0.50) ? lit : win;
-    }
-    return (z % 8 === 0) ? trim : stone;
+// DT: Tall Beige Limestone Office Tower (matches middle-right reference building w/ quad HVAC & green vertical sign!)
+def('nyc_tower_art', { N: 16, col: [36, 34], night: true }, (n) => {
+  const v = new Vox(70, 68, 70);
+  const stone = 0xb8af9f, stoneD = 0x8f8778, stoneL = 0xcfc7b6, winD = 0x202328, litW = 0xf4dfa0, litC = 0xcfdce6, tar = 0x525254;
+  v.box(2, 2, 0, 68, 66, 63, (x, y, z) => {
+    const onX = (y <= 3 || y >= 64), onY = (x <= 3 || x >= 66);
+    if (!onX && !onY) return stoneD;
+    if (z <= 2 || z >= 61) return stoneL;
+    if ((z % 7) === 0 || (z % 7) === 1) return stone;
+    const u = onX ? x : y;
+    if ((u % 9) <= 3) return (u % 9) === 0 ? stoneL : stone;
+    const col = (u / 9) | 0, fl = (z / 7) | 0;
+    const h = hashf(col + (onX ? 19 : 53), fl * 7, 83);
+    if (h > 0.70) return h > 0.86 ? litC : litW;
+    return winD;
   });
-  v.box(10, 10, 44, 66, 62, 58, (x, y, z) => {
-    const face = x === 10 || x === 65 || y === 10 || y === 61;
-    if (face && z > 46 && z % 4 !== 0 && (x % 5 === 2 || y % 5 === 2)) return (n && hashf(x, y + z, 19) > 0.50) ? lit : win;
-    return stone;
-  });
-  v.box(18, 18, 58, 58, 54, 60, 0x374151);
-  // Rooftop HVAC + glowing billboard frame
-  v.box(24, 24, 60, 38, 36, 64, 0x64748b);
-  v.box(44, 16, 60, 46, 52, 66, n ? 0x38bdf8 : 0x1e293b, 2);
-  v.box(14, 14, 58, 18, 18, 66, 0x94a3b8);
+  // Recessed tar roof + raised concrete parapet + quad circular HVAC fan units!
+  v.box(2, 2, 63, 68, 66, 66, stoneL);
+  v.box(6, 6, 63, 64, 62, 65, tar);
+  for (const [hx, hy] of [[12, 12], [40, 12], [12, 38], [38, 38]]) {
+    v.box(hx, hy, 65, hx + 16, hy + 15, 69, 0x8d8b86);
+    v.cyl(hx + 5, hy + 7, 69, 70, 2.5, 0x22252a);
+    v.cyl(hx + 11, hy + 7, 69, 70, 2.5, 0x22252a);
+  }
+  // Vertical green/red neon sign on west street edge
+  v.box(0, 28, 18, 2, 32, 42, n ? 0x22c55e : 0x16a34a, 2);
+  v.box(0, 28, 36, 2, 32, 42, 0xef4444, 2);
   return v;
 });
 
-// DT: Gritty Red-Brown Brick Mid-Rise Apartment (fire escapes, rooftop water tower & awning!)
+// DT: Gritty Red-Brown Brick Mid-Rise Apartment (fire escapes, striped red/white awning, wooden water tower!)
 def('nyc_apt_brick', { N: 16, col: [30, 26], night: true }, (n) => {
-  const v = new Vox(60, 52, 46);
-  const brick = 0x7e362b, brickD = 0x64281f, trim = 0x4b423c, win = 0x1e293b, sheen = 0xbfdbfe, lit = 0xfef08a;
-  v.box(2, 2, 0, 58, 50, 36, (x, y, z) => {
-    const edge = x === 2 || x === 57 || y === 2 || y === 49;
-    // Striped ground-floor awning along front
-    if (y === 0 && z === 7) return ((x >> 1) & 1) ? 0xc0392b : 0xf1f5f9;
-    if (edge && z > 3 && z < 34 && z % 5 !== 0 && ((x % 6 >= 2 && x % 6 <= 4) || (y % 6 >= 2 && y % 6 <= 4))) {
-      if (((x + z) % 7) === 0) return sheen;
-      return (n && hashf(x, y * 2 + z, 11) > 0.48) ? lit : win;
-    }
-    if (z === 35 || z === 18) return trim;
-    return hashf(x, y, z) > 0.68 ? brickD : brick;
+  const v = new Vox(60, 52, 48);
+  const brick = 0x7a382c, brickD = 0x5c2920, trim = 0xa39789, winD = 0x1c1e22, litW = 0xf2dc96, tar = 0x4b4c4e;
+  v.box(2, 2, 0, 58, 50, 38, (x, y, z) => {
+    const onX = (y <= 3 || y >= 48), onY = (x <= 3 || x >= 56);
+    if (!onX && !onY) return brickD;
+    // Striped red & cream shop awning along ground floor front
+    if (y === 0 && z >= 7 && z <= 9 && x >= 6 && x <= 54) return ((x >> 1) & 1) ? 0xb91c1c : 0xf1eee6;
+    if (z === 37 || z === 10) return trim;
+    if ((z % 6) === 0) return brickD;
+    const u = onX ? x : y;
+    if ((u % 8) <= 3) return hashf(x, y, z) > 0.7 ? brickD : brick;
+    const h = hashf((u / 8) | 0, (z / 6) | 0, 23);
+    return h > 0.68 ? litW : winD;
   });
-  // Black iron fire escape ladders across front facade
-  for (const fx of [18, 38]) {
-    for (let fz = 8; fz <= 30; fz += 7) v.box(fx, 0, fz, fx + 10, 2, fz + 1, 0x111827);
-    v.box(fx + 9, 0, 8, fx + 10, 2, 32, 0x111827);
+  // Black iron zig-zag fire escapes across front face
+  for (const fx of [14, 36]) {
+    for (let fz = 11; fz <= 31; fz += 6) v.box(fx, 0, fz, fx + 12, 2, fz + 1, 0x14161a);
+    v.box(fx + 10, 0, 11, fx + 11, 2, 33, 0x14161a);
   }
-  // Roof parapet + classic NYC wooden water tower on stilts + HVAC
-  v.box(1, 1, 36, 59, 51, 38, 0x3f3f46);
-  for (const [lx, ly] of [[10, 10], [16, 10], [10, 16], [16, 16]]) v.box(lx, ly, 38, lx + 1, ly + 1, 41, 0x4b5563);
-  v.cyl(13.5, 13.5, 41, 45, 4.5, 0x8b6743);
-  v.cyl(13.5, 13.5, 45, 46, 3.0, 0x5c4632);
-  v.box(34, 24, 38, 48, 38, 42, 0x64748b);
+  // Raised parapet + recessed tar roof + classic NYC wooden water tower on 4 dark legs + AC box!
+  v.box(2, 2, 38, 58, 50, 41, trim);
+  v.box(5, 5, 38, 55, 47, 40, tar);
+  for (const [lx, ly] of [[10, 12], [18, 12], [10, 20], [18, 20]]) v.box(lx, ly, 40, lx + 2, ly + 2, 43, 0x3b3530);
+  v.cyl(15, 17, 43, 47, 5.2, 0x7c5c3e);
+  v.cyl(15, 17, 47, 48, 3.6, 0x523c28);
+  v.box(34, 24, 40, 48, 38, 44, 0x868582);
+  v.cyl(38, 31, 44, 45, 2.2, 0x22252a); v.cyl(44, 31, 44, 45, 2.2, 0x22252a);
   return v;
 });
 
-// DT / SU: Tight Brownstone Rowhouse / Tenement w/ stoop & awning
-def('nyc_brownstone', { N: 16, col: [26, 22], night: true }, (n) => {
-  const v = new Vox(52, 44, 34);
-  const wall = 0x5e4036, trim = 0xcbb8a6, win = 0x243b55, lit = 0xfde68a;
-  v.box(2, 2, 0, 50, 42, 28, (x, y, z) => {
-    const face = y === 2 || y === 41 || x === 2 || x === 49;
-    if (face && z > 3 && z < 26 && z % 5 !== 0 && ((x % 6 >= 2 && x % 6 <= 4) || (y % 6 >= 2 && y % 6 <= 4))) {
-      if (((x + y + z) % 7) === 0) return 0x93c5fd;
-      return (n && hashf(x + z, y, 63) > 0.45) ? lit : win;
-    }
-    return z === 27 ? trim : wall;
+// DT: Dark Brown Brick Corner Mid-Rise w/ Rooftop Billboard (matches SE corner of reference!)
+def('nyc_brownstone', { N: 16, col: [28, 24], night: true }, (n) => {
+  const v = new Vox(56, 48, 44);
+  const brick = 0x5a4638, brickD = 0x423328, trim = 0x9b9082, winD = 0x1c1e22, litW = 0xf2dc96, tar = 0x4c4d4f;
+  v.box(2, 2, 0, 54, 46, 36, (x, y, z) => {
+    const onX = (y <= 3 || y >= 44), onY = (x <= 3 || x >= 52);
+    if (!onX && !onY) return brickD;
+    if (z === 35 || z === 9) return trim;
+    if ((z % 6) === 0) return brick;
+    const u = onX ? x : y;
+    if ((u % 8) <= 3) return hashf(x, y, z) > 0.72 ? brickD : brick;
+    const h = hashf((u / 8) | 0, (z / 6) | 0, 61);
+    return h > 0.7 ? litW : winD;
   });
-  v.box(1, 1, 28, 51, 43, 30, 0x374151);
-  v.box(16, 14, 30, 28, 26, 34, 0x64748b);
+  v.box(2, 2, 36, 54, 46, 39, trim);
+  v.box(5, 5, 36, 51, 43, 38, tar);
+  // Rooftop steel billboard frame on struts!
+  v.box(12, 8, 38, 14, 10, 44, 0x272a30);
+  v.box(38, 8, 38, 40, 10, 44, 0x272a30);
+  v.box(10, 8, 40, 42, 11, 44, n ? 0x94a3b8 : 0x52525b);
+  // Twin rooftop AC fan units
+  v.box(28, 22, 38, 44, 36, 42, 0x868582);
+  v.cyl(33, 29, 42, 43, 2.5, 0x22252a); v.cyl(39, 29, 42, 43, 2.5, 0x22252a);
   return v;
 });
 
-// DT / SU: Corner Diner / Shop / Bodega w/ glowing storefront & striped awning
-def('nyc_corner_shop', { N: 16, col: [28, 24], night: true }, (n) => {
-  const v = new Vox(56, 48, 36);
-  v.box(2, 2, 0, 54, 46, 30, (x, y, z) => {
-    if (z <= 6 && (y === 2 || y === 45 || x === 2 || x === 53) && (x % 5 !== 0 && y % 5 !== 0)) {
-      return ((x + z) % 5 === 0) ? 0xffffff : (n ? 0xfef08a : 0x38bdf8);
+// DT: Small Warm Brick Tenement w/ Striped Awning & Corner Cornice (matches far-right of reference!)
+def('nyc_corner_shop', { N: 16, col: [26, 24], night: true }, (n) => {
+  const v = new Vox(52, 48, 38);
+  const brick = 0x733a2c, trim = 0xa89f90, winD = 0x1c1e22, litW = 0xf4dfa0, tar = 0x4b4c4e;
+  v.box(2, 2, 0, 50, 46, 32, (x, y, z) => {
+    const onX = (y <= 3 || y >= 44), onY = (x <= 3 || x >= 48);
+    if (!onX && !onY) return 0x4d251b;
+    if (z === 7 && (y <= 2 || y >= 45)) return ((x >> 1) & 1) ? 0xb91c1c : 0xf1eee6;
+    if (z <= 6 && (y <= 3 || y >= 44) && x % 6 !== 0) return n ? 0xf2dc96 : 0x334155;
+    if (z === 31) return trim;
+    const u = onX ? x : y;
+    if (z > 8 && (z % 6) !== 0 && (u % 8) >= 4) {
+      return hashf((u / 8) | 0, (z / 6) | 0, 17) > 0.68 ? litW : winD;
     }
-    if (z === 7 && (y <= 3 || y >= 44)) return ((x >> 1) & 1) ? 0xef4444 : 0xf8fafc;
-    if (z > 8 && z < 28 && z % 4 !== 0 && (x % 6 >= 2 && x % 6 <= 4 || y % 6 >= 2 && y % 6 <= 4)) {
-      return ((x + z) % 7 === 0) ? 0xbfdbfe : (n ? 0xfde68a : 0x1e3a5f);
-    }
-    return 0x9ca3af;
+    return brick;
   });
-  v.box(1, 1, 30, 55, 47, 32, 0x334155);
-  v.box(12, 16, 32, 28, 30, 36, 0x475569);
+  v.box(2, 2, 32, 50, 46, 35, trim);
+  v.box(5, 5, 32, 47, 43, 34, tar);
+  v.box(14, 14, 34, 28, 28, 38, 0x868582);
+  v.cyl(21, 21, 38, 39, 3.0, 0x22252a);
   return v;
 });
 
@@ -3214,7 +3257,7 @@ function citySample(wx, wy) {
     if (dx <= roadH + 16 || dy <= roadH + 16) return { kind: 'sidewalk', dx, dy, biome: bid };
     // Central Park inside Downtown (0, 1)
     const bx = Math.floor(wx / CITY_CELL), by = Math.floor(wy / CITY_CELL);
-    if (bid === 'DT' && bx === 0 && by === 1) return { kind: 'park', bx, by, biome: bid };
+    if (bid === 'DT' && ((bx === 0 && by === 1) || (bx === -1 && by === -1))) return { kind: 'park', bx, by, biome: bid };
     return { kind: bid === 'SL' ? 'slum_block' : (bid === 'SU' ? 'suburb_block' : 'block'), bx, by, biome: bid };
   }
 
@@ -3365,11 +3408,39 @@ function populateCityBlock(W, bx, by, addC) {
       addC('bench', cx - 34, cy + 34, -Math.PI * 0.5, undefined, true);
       return;
     }
-    const isBankBlock = (bx === -1 && by === -1) || ((bx + by * 3) % 11 === 0);
-    addC(isBankBlock ? 'nyc_bank' : (rnd() < 0.5 ? 'nyc_tower_glass' : 'nyc_tower_art'), cx - 54, cy - 52, 0);
-    addC(rnd() < 0.55 ? 'nyc_tower_glass' : 'nyc_tower_art', cx + 52, cy - 52, Math.PI * 0.5);
-    addC(rnd() < 0.6 ? 'nyc_apt_brick' : 'nyc_corner_shop', cx - 54, cy + 52, 0);
-    addC(rnd() < 0.5 ? 'nyc_brownstone' : 'nyc_apt_brick', cx + 54, cy + 52, Math.PI);
+    // Hand-composed hero spawn intersection (0,-360) matching the user's Downtown reference 1:1!
+    if (bx === -1 && by === -2) {
+      // NW quadrant: Iconic stepped BANK tower + brick fire-escape apartment + tall twin towers behind
+      addC('nyc_tower_glass', cx - 44, cy - 48, 0);
+      addC('nyc_tower_glass', cx + 48, cy - 48, 0);
+      addC('nyc_apt_brick', cx - 58, cy + 54, 0);
+      addC('nyc_bank', cx + 56, cy + 54, 0);
+      addC('parked1', cx + 4, cy + 98, 0);
+    } else if (bx === 0 && by === -2) {
+      // NE quadrant: Tall limestone office tower w/ HVAC + vertical neon sign + brick tenement w/ awning
+      addC('nyc_tower_glass', cx - 48, cy - 48, 0);
+      addC('nyc_tower_art', cx + 50, cy - 48, 0);
+      addC('nyc_tower_art', cx - 54, cy + 54, 0);
+      addC('nyc_corner_shop', cx + 56, cy + 58, 0);
+    } else if (bx === -1 && by === -1) {
+      // SW quadrant right across from BANK: lush Central Park plaza w/ crossed tan paths & benches!
+      for (let k = 0; k < 4; k++) addC(k % 2 ? 'oak' : 'pine', cx + (k < 2 ? -80 : 80), cy + (k % 2 ? -80 : 80), 0);
+      addC('bench', cx - 42, cy - 42, 0.25, undefined, true);
+      addC('bench', cx + 42, cy - 42, -0.25, undefined, true);
+      addC('bench', cx - 42, cy + 42, Math.PI * 0.5, undefined, true);
+    } else if (bx === 0 && by === -1) {
+      // SE quadrant: Dark brown brick mid-rise w/ rooftop billboard + water-tower brick building + corner cone
+      addC('nyc_brownstone', cx - 58, cy - 52, 0);
+      addC('nyc_apt_brick', cx + 44, cy - 54, 0);
+      addC('nyc_brownstone', cx - 54, cy + 54, 0);
+      addC('nyc_corner_shop', cx + 52, cy + 54, 0);
+    } else {
+      const isBankBlock = ((bx + by * 3) % 11 === 0);
+      addC(isBankBlock ? 'nyc_bank' : (rnd() < 0.5 ? 'nyc_tower_glass' : 'nyc_tower_art'), cx - 52, cy - 50, 0);
+      addC(rnd() < 0.55 ? 'nyc_tower_glass' : 'nyc_tower_art', cx + 52, cy - 50, Math.PI * 0.5);
+      addC(rnd() < 0.6 ? 'nyc_apt_brick' : 'nyc_corner_shop', cx - 52, cy + 52, 0);
+      addC(rnd() < 0.5 ? 'nyc_brownstone' : 'nyc_apt_brick', cx + 52, cy + 52, Math.PI);
+    }
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) addC('lamp', cx + sx * 116, cy + sy * 116, 0, 1.2);
     if (rnd() < 0.85) addC('parked' + ((rnd() * 5) | 0), cx + (rnd() < 0.5 ? -96 : 96), cy + (rnd() < 0.5 ? -104 : 104), 0);
     addC('barrel', cx + (rnd() < 0.5 ? -118 : 118), cy + (rnd() - 0.5) * 90, 0, 3, true);
@@ -3480,7 +3551,7 @@ function placeCityScenery(W) {
     }
   }
   W._lastCbx = 999999; W._lastCby = 999999;
-  streamCityBlocks(W, -150, -340);
+  streamCityBlocks(W, 0, -360);
 }
 
 // Dynamic short-cycle Seasons + Weather + Day/Night clock for New Liberty (~2 min day, ~6.5 min year)
@@ -4190,7 +4261,7 @@ function deformCarAt(car, worldX, worldY, imp) {
   car.dmgDrag = Math.min(0.32, (car.dmgDrag || 0) + 0.055);
 }
 function placeCar(W, car, fi) {
-  if (W.isCity && fi <= W.track.startI) { car.x = -150; car.y = -340; car.a = 0; car.vx = 0; car.vy = 0; car.av = 0; car.z = 0; car.vz = 0; car.fi = W.track.startI; car.on = true; car.edge = 0; car.surf = SURF.tarmac; return; }
+  if (W.isCity && fi <= W.track.startI) { car.x = -18; car.y = -215; car.a = -Math.PI * 0.5; car.vx = 0; car.vy = 0; car.av = 0; car.z = 0; car.vz = 0; car.fi = W.track.startI; car.on = true; car.edge = 0; car.surf = SURF.tarmac; return; }
   const P = trackPoint(W.track, fi, 0, {});
   car.x = P.x; car.y = P.y; car.a = P.a; car.vx = car.vy = car.w = car.z = car.vz = 0; car.fi = fi; car.air = false; car.sink = 0; car.steer = 0; car.slip = 0;
 }
