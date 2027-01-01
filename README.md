@@ -30,6 +30,7 @@
   <a href="https://github.com/IronWillInteractive"><img src="https://img.shields.io/badge/Iron%20Will-Interactive-e11d48?style=for-the-badge&logo=github&logoColor=white" alt="Iron Will Interactive" /></a>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Powered%20By-Bismuth%20Lite-facc15?style=for-the-badge" alt="Powered by Bismuth Lite" /></a>
   <a href="https://cash.app/$4sterCash"><img src="https://img.shields.io/badge/CONSIDER%20DONATING-%244sterCash-00c244?style=for-the-badge&logo=cashapp&logoColor=white" alt="Consider Donating on Cash App" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-ALL%20RIGHTS%20RESERVED-dc2626?style=for-the-badge" alt="Proprietary License - All Rights Reserved" /></a>
 </p>
 <p>
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Foundation-Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js" /></a>
@@ -60,6 +61,7 @@
 - [Controls Reference](#controls-reference)
 - [Feedback & Bug Reports](#feedback--bug-reports)
 - [Consider Donating](#consider-donating)
+- [License & Legal Notice](#license--legal-notice)
 - [Credits & Ownership](#credits--ownership)
 
 ---
@@ -299,6 +301,17 @@ If you enjoyed playing **Speedverse Light — Advance SP Edition**, please consi
 <p align="center">
   <a href="https://cash.app/$4sterCash"><img src="https://img.shields.io/badge/%24%20CONSIDER%20DONATING-Cash%20App%20(%244sterCash)-00c244?style=for-the-badge&logo=cashapp&logoColor=white" alt="Consider Donating on Cash App" /></a>
 </p>
+
+---
+## License & Legal Notice
+
+**PROPRIETARY — NOT OPEN SOURCE — ALL RIGHTS RESERVED.**
+
+This repository is published strictly as **source-available ("peekable") for personal, non-commercial viewing, study, and research purposes only**. **No copying, redistribution, modification, derivative works, or unauthorized reuse of any portion of the code, assets, tracks, or audio is permitted** without prior written authorization from **Iron Will Interactive**.
+
+Unauthorized use or misappropriation may be pursued under applicable Oklahoma and federal law — including the **Oklahoma Uniform Trade Secrets Act (`78 O.S. §§ 85–94`)**, **Oklahoma Computer Crimes Act (`21 O.S. §§ 1951–1959`, incl. `§ 1953`)**, **Federal Economic Espionage Act (`18 U.S.C. §§ 1831–1839`, incl. `§ 1832`)**, **Defend Trade Secrets Act (`18 U.S.C. § 1836`)**, and the **U.S. Copyright Act (`17 U.S.C. § 101 et seq.`)** — and Iron Will Interactive reserves the full right to pursue injunctive, legal, and financial remedies for any actual or potential losses, damages, fees, and costs.
+
+**Read the full terms in [`LICENSE`](LICENSE).**
 
 ---
 ## Credits & Ownership

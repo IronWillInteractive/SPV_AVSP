@@ -1,0 +1,118 @@
+PROPRIETARY SOURCE-AVAILABLE LICENSE
+("PEEK-ONLY / RESEARCH ONLY — ALL RIGHTS RESERVED")
+
+Copyright (c) 2027 Iron Will Interactive (gamedev44). All rights reserved.
+Project: Speedverse Light — Advance SP Edition (Powered by Bismuth Lite)
+Repository: https://github.com/IronWillInteractive/SPV_AVSP
+
+================================================================================
+1. NOT OPEN SOURCE — SOURCE-AVAILABLE FOR INSPECTION ONLY
+================================================================================
+This repository and all included materials — including but not limited to
+source code, HTML/CSS/JavaScript, custom engine logic, Bismuth Lite code,
+sprite-stack definitions, 3D/Blender-derived circuit spline data, images,
+icons, controller diagrams, launcher binaries, documentation, and original
+audio tracks owned by Iron Will Interactive ("the Software") — are
+PROPRIETARY and NOT OPEN SOURCE.
+
+Public visibility of this repository is granted solely as a "source-peekable"
+reference so visitors may view the Software for personal, non-commercial
+study, evaluation, and research purposes only.
+
+No open-source license (MIT, Apache, GPL, BSD, CC, or otherwise) is granted
+or implied by this repository being publicly viewable.
+
+================================================================================
+2. PERMITTED USE
+================================================================================
+You are granted a limited, revocable, non-exclusive, non-transferable right to:
+  (a) Play the officially distributed game via GitHub Pages or official
+      releases published by Iron Will Interactive; and
+  (b) View the source files in this repository strictly for personal,
+      non-commercial learning, code inspection, or research.
+
+================================================================================
+3. PROHIBITED USE (NO UNAUTHORIZED COPYING OR REUSE)
+================================================================================
+Without prior written authorization signed by Iron Will Interactive, you may
+NOT:
+  (a) Copy, reproduce, redistribute, mirror, fork-for-publication, or
+      re-host any portion of the Software, its assets, tracks, audio, or
+      branding;
+  (b) Modify, adapt, create derivative works from, merge, or incorporate any
+      portion of the Software into any other game, app, website, library,
+      dataset, or commercial/non-commercial product;
+  (c) Sell, license, sublicense, rent, lease, or otherwise monetize the
+      Software or any part of it;
+  (d) Remove, obscure, or alter any copyright, ownership, or proprietary
+      notices belonging to Iron Will Interactive; or
+  (e) Extract, scrape, or use any portion of the Software for unauthorized
+      commercial reproduction or competing products.
+
+================================================================================
+4. STATUTORY PROTECTIONS & LEGAL NOTICE
+================================================================================
+Unauthorized copying, extraction, misappropriation, redistribution, or use
+of any portion of the Software outside the explicit authorization above is
+strictly prohibited and may violate applicable state and federal laws,
+including, without limitation:
+
+  - Oklahoma Uniform Trade Secrets Act (OUTSA), 78 O.S. §§ 85–94
+    (protecting proprietary formulas, patterns, technical processes, and
+    compilations against unauthorized misappropriation);
+
+  - Oklahoma Computer Crimes Act, 21 O.S. §§ 1951–1959, including
+    21 O.S. § 1953 (prohibiting willful, unauthorized access to, copying,
+    modification, use, or tampering with computer systems or digital property);
+
+  - Federal Economic Espionage Act (EEA), 18 U.S.C. §§ 1831–1839, including
+    18 U.S.C. § 1832 (theft of trade secrets in interstate/foreign commerce);
+
+  - Federal Defend Trade Secrets Act (DTSA), 18 U.S.C. § 1836
+    (federal civil remedies for trade secret misappropriation); and
+
+  - United States Copyright Act, 17 U.S.C. § 101 et seq. (including remedies
+    and statutory damages under 17 U.S.C. § 504).
+
+================================================================================
+5. ENFORCEMENT, DAMAGES & REMEDIES
+================================================================================
+If any individual, group, or entity is found using, copying, distributing, or
+otherwise exploiting any portion of the Software without prior written
+authorization from Iron Will Interactive, Iron Will Interactive reserves the
+full right to pursue all available civil, equitable, criminal, and financial
+remedies — including but not limited to:
+
+  - Immediate cease-and-desist demands and DMCA takedown notices;
+  - Temporary, preliminary, and permanent injunctive relief;
+  - Recovery of actual losses, unjust enrichment, reasonable royalties,
+    and/or statutory damages for any losses that may or may not have occurred;
+  - Exemplary / punitive damages for willful or malicious misappropriation
+    or infringement; and
+  - Full recovery of reasonable attorney's fees, investigative expenses, and
+    court costs.
+
+================================================================================
+6. THIRD-PARTY & SEPARATELY LICENSED COMPONENTS
+================================================================================
+Third-party trademarks, external internet radio streams, and separately owned
+musical recordings referenced by the Software remain the property of their
+respective owners and are not claimed under this License.
+
+================================================================================
+7. NO WARRANTY
+================================================================================
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+================================================================================
+8. GOVERNING LAW & JURISDICTION
+================================================================================
+This License and any dispute arising out of unauthorized use of the Software
+shall be governed by and construed in accordance with the laws of the State
+of Oklahoma and applicable federal laws of the United States, without regard
+to conflict-of-law principles.
+
+For licensing or authorization inquiries, open an issue or contact:
+Iron Will Interactive (gamedev44) — https://github.com/IronWillInteractive
