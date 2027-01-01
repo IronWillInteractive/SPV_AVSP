@@ -461,6 +461,7 @@ html,body{height:100dvh;max-height:100dvh;width:100vw;overflow:hidden}
   <div id="loading" hidden><div class="pix ss" id="l-ss"></div><h2 id="l-name"></h2><p id="l-blurb"></p><div class="lbar"><i id="l-bar"></i></div><div class="pix lt" id="l-text"></div></div>
   <div id="toast"></div>
 </div>
+<script src="dlc_new_liberty.js"></script>
 <script>
 // ==== 00_util.js ====
 'use strict';
@@ -1507,6 +1508,20 @@ function drawPoliceStrobeOverlay(ctx, sx, sy, ang, t, scale) {
     if (p.on) {
       ctx.fillStyle = p.hot;
       ctx.beginPath(); ctx.arc(p.px, p.py, p.lr * 0.48, 0, TAU); ctx.fill();
+    }
+  }
+  // Wet-road anamorphic horizontal cross-flare at night or in heavy rain
+  if (typeof G !== 'undefined' && G.W && (G.W.night || (typeof wx !== 'undefined' && wx.kind === 'rain'))) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < pods.length; i++) {
+      const p = pods[i];
+      if (!p.on) continue;
+      const fg = ctx.createLinearGradient(p.px - 22 * sc, p.py, p.px + 22 * sc, p.py);
+      fg.addColorStop(0, 'rgba(0,0,0,0)');
+      fg.addColorStop(0.5, i === 0 ? 'rgba(255,40,56,0.42)' : i === 2 ? 'rgba(30,156,255,0.42)' : 'rgba(255,255,255,0.28)');
+      fg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = fg;
+      ctx.fillRect(p.px - 22 * sc, p.py - 1.2 * sc, 44 * sc, 2.4 * sc);
     }
   }
   ctx.restore();
@@ -2970,49 +2985,68 @@ const CITY_RING_R = 1620;    // countryside beltway ring highway radius
 const CITY_RING_HALF = 46;   // 92px wide countryside beltway
 const CITY_TUNDRA_R = 2350;  // 1700..2350 = frosty tundra frontier
 const CITY_CANYON_R = 3250;  // 2350..3250 = red sandstone canyons & mesas
-const CITY_ISLAND_MAX = 4600;// 3250..4600 = barren white salt flats (OFF THE GRID!)
+const CITY_ISLAND_MAX = (typeof SV_DLC_NLC !== 'undefined' ? SV_DLC_NLC.MAX_BOUND : 48000);// near-infinite OG -> Motocross Madness wall!
 const CITY_OFFGRID_R = 2150; // past this line: OFF THE GRID — high-stakes bust!
 
 function citySample(wx, wy) {
   const ax = Math.abs(wx), ay = Math.abs(wy);
   const ringD = Math.max(ax, ay);
-  // Outer canyon rim boundary way past the barren salt flats
-  if (ringD > CITY_ISLAND_MAX) return { kind: 'canyon_wall', ringD };
-  const inRing = Math.abs(ringD - CITY_RING_R) <= CITY_RING_HALF && ringD <= CITY_RING_R + CITY_RING_HALF;
-  if (ax <= CITY_GRID_MAX + CITY_ROAD_HALF && ay <= CITY_GRID_MAX + CITY_ROAD_HALF) {
+  const dlc = (typeof SV_DLC_NLC !== 'undefined') ? SV_DLC_NLC : null;
+  const maxB = dlc ? dlc.MAX_BOUND : 48000;
+  if (ringD >= maxB) return { kind: 'wirewall', ringD, biome: 'OG' };
+  const bInfo = dlc ? dlc.getBiomeAtWorld(wx, wy) : { id: 'DT', cx: 0, cy: 0, isCore: ringD < 2520 };
+  const bid = bInfo.id;
+
+  // Golden Gate-style red suspension bridge across North Harbor water
+  if (bid === 'HB' && ax <= 48 && wy < -1760 && wy > -2560) return { kind: 'bridge', ringD, biome: 'HB' };
+
+  // Downtown Hub & Slums: dense Manhattan street grid w/ crosswalks & sidewalks
+  if (bid === 'DT' || bid === 'SL' || (bid === 'SU' && bInfo.isCore)) {
     const mx = ((wx + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
     const my = ((wy + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
     const dx = Math.abs(mx), dy = Math.abs(my);
-    const onX = dy <= CITY_ROAD_HALF;
-    const onY = dx <= CITY_ROAD_HALF;
-    if (onX || onY) return { kind: 'road', onX, onY, dx, dy, mx, my, bx: Math.floor((wx + CITY_CELL * 0.5) / CITY_CELL), by: Math.floor((wy + CITY_CELL * 0.5) / CITY_CELL) };
-    if (dx <= CITY_ROAD_HALF + CITY_WALK || dy <= CITY_ROAD_HALF + CITY_WALK) return { kind: 'sidewalk', dx, dy };
+    const roadH = bid === 'SL' ? 38 : (bid === 'SU' ? 40 : CITY_ROAD_HALF);
+    const onX = dy <= roadH, onY = dx <= roadH;
+    if (onX || onY) return { kind: 'road', onX, onY, dx, dy, mx, my, roadH, biome: bid };
+    if (dx <= roadH + 16 || dy <= roadH + 16) return { kind: 'sidewalk', dx, dy, biome: bid };
+    // Central Park inside Downtown (0, 1)
     const bx = Math.floor(wx / CITY_CELL), by = Math.floor(wy / CITY_CELL);
-    return { kind: (bx === 0 && by === 1) ? 'park' : 'block', bx, by };
+    if (bid === 'DT' && bx === 0 && by === 1) return { kind: 'park', bx, by, biome: bid };
+    return { kind: bid === 'SL' ? 'slum_block' : (bid === 'SU' ? 'suburb_block' : 'block'), bx, by, biome: bid };
   }
-  if (inRing) return { kind: 'ring', ringD };
-  // Four main radial connector avenues out to the Beltway
-  if ((ax <= 44 || ay <= 44) && ringD <= CITY_RING_R + 42) return { kind: 'road', onX: ay <= 44, onY: ax <= 44, dx: ax, dy: ay, mx: wx, my: wy };
-  // Outer diagonal dirt country & farm roads branching past the Beltway to the farms!
-  if (ringD > CITY_RING_R + CITY_RING_HALF - 4 && ringD < CITY_ISLAND_MAX - 32) {
-    const dDiag1 = Math.abs(ax - ay);
-    const dRingOuter = Math.abs(ringD - 1860);
-    if (dDiag1 < 28 || dRingOuter < 24 || ax < 30 || ay < 30) return { kind: 'dirt', ringD };
-    // Crop farmland patches in the outer quadrants
-    if ((ax > 320 && ay > 1700) || (ay > 320 && ax > 1700)) {
-      if (ax < 1980 && ay < 1980 && dDiag1 > 46) return { kind: 'farm', ringD };
-    }
+
+  // Harbor: piers & coastal water
+  if (bid === 'HB') {
+    if (wy > -1960) return { kind: 'pier', ringD, biome: 'HB' };
+    return { kind: 'water', ringD, biome: 'HB' };
   }
-  if (ringD >= CITY_CANYON_R) return { kind: 'salt', ringD };
-  if (ringD >= CITY_TUNDRA_R) {
-    if (Math.abs(ax - ay) < 28 || ax < 30 || ay < 30) return { kind: 'dirt', ringD };
-    return { kind: 'canyon', ringD };
+
+  // Florida Wetlands: reflective canals + bridges + sandy highway
+  if (bid === 'WL') {
+    if (ax <= 44 || Math.abs(wy - 1620) <= 36) return { kind: 'road', onX: Math.abs(wy - 1620) <= 36, onY: ax <= 44, dx: ax, dy: Math.abs(wy - 1620), roadH: 38, biome: 'WL' };
+    if ((wy > 1420 && wy < 1540) || (wy > 1720 && wy < 1840)) return { kind: 'water', ringD, biome: 'WL' };
+    return { kind: 'wetland', ringD, biome: 'WL' };
   }
-  if (ringD >= 1880) {
-    if (Math.abs(ax - ay) < 28 || ax < 30 || ay < 30) return { kind: 'dirt', ringD };
-    return { kind: 'tundra', ringD };
+
+  // Nevada Desert & Canyons: winding highway + dirt trails + mesas
+  if (bid === 'CN') {
+    if (ay <= 42 || Math.abs(Math.sin(wy * 0.004) * 300 + wx + 1800) < 28) return { kind: 'dirt', ringD, biome: 'CN' };
+    return { kind: 'canyon', ringD, biome: 'CN' };
   }
-  return { kind: 'country' };
+
+  // Highlands Tundra: snow mountain switchbacks
+  if (bid === 'TN') {
+    if (Math.abs(Math.cos(wx * 0.005) * 260 + wy + 1800) < 28) return { kind: 'dirt', ringD, biome: 'TN' };
+    return { kind: 'tundra', ringD, biome: 'TN' };
+  }
+
+  // Salt Flats
+  if (bid === 'SF') return { kind: 'salt', ringD, biome: 'SF' };
+
+  // Procedural Off-Grid (|cx|>4 or |cy|>4): sparse dirt trails, barren desert, canyons, salt flats
+  const h = dlc ? dlc.hashChunk(bInfo.cx, bInfo.cy, 7) % 100 : 50;
+  if (ax < 34 || ay < 34) return { kind: 'dirt', ringD, biome: 'OG' };
+  return { kind: h < 22 ? 'salt' : (h < 48 ? 'canyon' : 'offgrid'), ringD, biome: 'OG' };
 }
 
 function renderCityChunk(W, cx, cy) {
@@ -3027,7 +3061,22 @@ function renderCityChunk(W, cx, cy) {
       const cs = citySample(wx, wy);
       const hp = hash2(wx, wy, seed);
       let col = 0x416336;
-      if (cs.kind === 'canyon_wall') {
+      if (cs.kind === 'wirewall') {
+        const gLine = ((Math.floor(wx) % 24 + 24) % 24 < 2) || ((Math.floor(wy) % 24 + 24) % 24 < 2);
+        col = gLine ? 0x22c55e : 0x052e16;
+      } else if (cs.kind === 'bridge') {
+        col = (Math.abs(wx) > 40) ? 0xc93b2b : (Math.abs(wx) < 2 ? 0xf5c518 : ((hp & 3) === 0 ? 0x333947 : 0x2a2f3a));
+      } else if (cs.kind === 'pier') {
+        col = ((Math.floor(wy) % 14 + 14) % 14 === 0) ? 0x3e3a34 : ((hp & 3) === 0 ? 0x625d54 : 0x57524a);
+      } else if (cs.kind === 'slum_block') {
+        col = (hp & 3) === 0 ? 0x45392d : 0x3b3127;
+      } else if (cs.kind === 'suburb_block') {
+        col = (hp & 3) === 0 ? 0x3e6232 : 0x48703b;
+      } else if (cs.kind === 'wetland') {
+        col = (hp & 3) === 0 ? 0x285239 : (hp & 7) === 1 ? 0x3a6e46 : 0x315f40;
+      } else if (cs.kind === 'offgrid') {
+        col = (hp & 3) === 0 ? 0x80654a : (hp & 7) === 1 ? 0xa18361 : 0x917455;
+      } else if (cs.kind === 'canyon_wall') {
         col = (hp & 3) === 0 ? 0x6c331e : 0x874329;
       } else if (cs.kind === 'tundra') {
         const drift = ((Math.floor(wx * 0.04 + wy * 0.05) + (hp & 3)) & 7) === 0;
@@ -3297,7 +3346,7 @@ function surfaceAt(W, x, y, hintFi, out) {
     const q = hintFi != null ? trackQueryLocal(W.track, x, y, hintFi, 24, _sq) : trackQuery(W.track, x, y, _sq);
     out.fi = q.fi; out.d = q.d; out.ad = q.ad; out.i = q.i; out.half = CITY_ROAD_HALF;
     out.water = cs.kind === 'water' ? 2 : 0;
-    const isRoad = cs.kind === 'road' || cs.kind === 'ring';
+    const isRoad = cs.kind === 'road' || cs.kind === 'ring' || cs.kind === 'bridge' || cs.kind === 'pier';
     const isDirt = cs.kind === 'dirt';
     out.on = isRoad || isDirt || cs.kind === 'sidewalk';
     out.edge = isRoad ? 0 : (isDirt ? 10 : (cs.kind === 'sidewalk' ? 4 : 40));
@@ -4246,7 +4295,10 @@ function stepPursuit(run, dt, fx) {
   const minHeat = p.level === 2 ? 3.0 : 1.0;
   p.heat = clamp(p.heat + heatRate * dt, minHeat, 5.0);
   const wantedStars = Math.max(1, Math.min(5, Math.floor(p.heat)));
-  const maxCops = p.level === 2 ? Math.min(4, wantedStars <= 2 ? 2 : wantedStars <= 4 ? 3 : 4) : (wantedStars <= 2 ? 1 : wantedStars <= 4 ? 2 : 3);
+  const _pcfg = (typeof SV_DLC_NLC !== 'undefined' && SV_DLC_NLC.PURSUIT_CFG) ? SV_DLC_NLC.PURSUIT_CFG : { maxActiveTotal: 10, directTailCap: 3, byHeat: [2, 2, 4, 6, 8, 10], offGridSpawnMul: 0.22 };
+  const _inOG = !!(run.offGrid);
+  const _rawMax = _pcfg.byHeat[clamp(wantedStars, 0, 5)] || 4;
+  const maxCops = Math.min(_pcfg.maxActiveTotal, _inOG ? Math.max(1, Math.floor(_rawMax * 0.4)) : _rawMax);
   // Spawn cops gradually behind or ahead of player
   p.spawnT -= dt;
   if (p.cops.length < maxCops && p.spawnT <= 0) {
@@ -4298,7 +4350,17 @@ function stepPursuit(run, dt, fx) {
     cop.uturnT = Math.max(0, (cop.uturnT || 0) - dt);
 
     let tx, ty;
-    const flankOff = (i % 2 === 0 ? -1 : 1) * (isHard ? 7 : 13);
+    // Police Pursuit v1.0 Role Assignment: max 3 direct tail units, overflow become flanker / blocker / sweeper!
+    const copRole = i < 3 ? 'tail' : (i % 3 === 0 ? 'flanker' : (i % 3 === 1 ? 'blocker' : 'sweeper'));
+    cop.role = copRole;
+    const flankOff = copRole === 'flanker' ? (i % 2 === 0 ? -42 : 42) : ((i % 2 === 0 ? -1 : 1) * (isHard ? 10 : 16));
+    // Soft anti-dogpile separation force between nearby cops (no bumper conga lines!)
+    let sepX = 0, sepY = 0;
+    for (let j = 0; j < p.cops.length; j++) {
+      if (j === i) continue;
+      const sx = cop.x - p.cops[j].x, sy = cop.y - p.cops[j].y, sd = Math.hypot(sx, sy);
+      if (sd > 0.1 && sd < 42) { sepX += (sx / sd) * (42 - sd) * 1.4; sepY += (sy / sd) * (42 - sd) * 1.4; }
+    }
     if (cop.uturnT > 0 || (cop.isOffRoadCop && playerOffRoad) || (dist < (isHard ? 140 : 105) && cop.spotted)) {
       // Navigate directly toward the player (turns around smoothly & goes off-road!)
       tx = player.x + player.vx * 0.14 + flankOff;
@@ -4315,6 +4377,9 @@ function stepPursuit(run, dt, fx) {
       const roadPt = trackPoint(tr, targetFi, cop.lane * 1.1, {});
       tx = roadPt.x; ty = roadPt.y;
     }
+    if (copRole === 'blocker') { tx = player.x + player.vx * 0.72 + flankOff * 0.5; ty = player.y + player.vy * 0.72; }
+    else if (copRole === 'sweeper' && dist < 170) { tx = player.x - Math.cos(player.a) * 150 + flankOff; ty = player.y - Math.sin(player.a) * 150; }
+    tx += sepX; ty += sepY;
     const err = angDiff(Math.atan2(ty - cop.y, tx - cop.x), cop.a);
     _ci.steer = clamp(err * (isHard ? 3.0 : 2.6), -1, 1);
     const sharpTurn = Math.abs(err) > 1.35;
@@ -4700,9 +4765,19 @@ function stepRun(run, inp, fx) {
   }
   // Keep car inside New Liberty seawall boundary (bounce cleanly off stone edge)
   if (run.W.isCity) {
-    const LIM = CITY_ISLAND_MAX - 32;
-    if (Math.abs(car.x) > LIM) { car.x = Math.sign(car.x) * LIM; car.vx *= -0.45; }
-    if (Math.abs(car.y) > LIM) { car.y = Math.sign(car.y) * LIM; car.vy *= -0.45; }
+    const LIM = CITY_ISLAND_MAX - 40;
+    // ICONIC MOTOCROSS MADNESS GREEN WIREFRAME BOUNDARY LAUNCH BACK TO (0, 0)!
+    if (Math.abs(car.x) > LIM || Math.abs(car.y) > LIM) {
+      car.x = clamp(car.x, -LIM + 20, LIM - 20);
+      car.y = clamp(car.y, -LIM + 20, LIM - 20);
+      const len = Math.hypot(car.x, car.y) || 1;
+      const inX = -car.x / len, inY = -car.y / len;
+      car.vx = inX * 920; car.vy = inY * 920;
+      car.vz = 680; car.air = true; car.mcmSpin = 3.2;
+      if (typeof Audio2 !== 'undefined' && Audio2.boom) Audio2.boom();
+      if (fx) fx.msg('⚡ BOUNDARY LAUNCH! FLYING BACK TO CENTER!');
+    }
+    if (car.mcmSpin > 0) { car.mcmSpin = Math.max(0, car.mcmSpin - dt); car.a += dt * 11.5; }
     const distR = Math.max(Math.abs(car.x), Math.abs(car.y));
     const wasOff = !!run.offGrid;
     run.offGrid = distR > CITY_OFFGRID_R;
@@ -5400,7 +5475,71 @@ function renderFrame(G, dt, opts) {
     if (tod.glow) { const g = ctx.createLinearGradient(0, 0, W, H * 0.6); g.addColorStop(0, 'rgba(' + tod.glow[0] + ',' + tod.glow[1] + ',' + tod.glow[2] + ',' + tod.glow[3] + ')'); g.addColorStop(1, 'rgba(255,120,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
     if (tod.lights && tod.dark >= 1 && world.country.id === 'se') drawAurora(ctx, G.time);
   }
-  if (world.isCity && world.season && world.season.tint) { ctx.fillStyle = world.season.tint; ctx.fillRect(0, 0, W, H); }
+  if (world.isCity) {
+    const dlc = (typeof SV_DLC_NLC !== 'undefined') ? SV_DLC_NLC : null;
+    // 1. Animated Sprite Boats cruising Harbor (HB) & Florida Wetlands (WL)
+    if (dlc && dlc.BOAT_LANES) {
+      for (let bi = 0; bi < dlc.BOAT_LANES.length; bi++) {
+        const bl = dlc.BOAT_LANES[bi];
+        const span = Math.hypot(bl.x1 - bl.x0, bl.y1 - bl.y0) || 1;
+        const frac = ((G.time * bl.speed / span) + bi * 0.23) % 1;
+        const bx = bl.x0 + (bl.x1 - bl.x0) * frac, by = bl.y0 + (bl.y1 - bl.y0) * frac;
+        const sx = scrX(bx, by), sy = scrY(bx, by);
+        if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) continue;
+        const bang = Math.atan2(bl.y1 - bl.y0, bl.x1 - bl.x0) + cam.phi;
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(bang);
+        // White wake trail
+        ctx.fillStyle = 'rgba(224,242,254,0.34)'; ctx.fillRect(-34, -5, 22, 10);
+        // Layered sprite-stack boat hull
+        ctx.fillStyle = cssCol(bl.col); ctx.fillRect(-14, -7, 26, 14);
+        ctx.fillStyle = cssCol(bl.stripe); ctx.fillRect(-8, -5, 16, 10);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(-2, -3, 7, 6);
+        // Running light glow
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(10, -2, 3, 4);
+        ctx.restore();
+      }
+    }
+    // 2. Low-lying drifting canyon clouds (CN / TN)
+    const _cb = dlc ? dlc.getBiomeAtWorld(car.x, car.y).id : 'DT';
+    if (_cb === 'CN' || _cb === 'TN') {
+      ctx.save(); ctx.fillStyle = 'rgba(235,244,255,0.12)';
+      for (let k = 0; k < 5; k++) {
+        const cxp = ((G.time * (14 + k * 4) + k * 210) % (W + 260)) - 130;
+        const cyp = (k * 137 + Math.sin(G.time * 0.4 + k) * 28) % H;
+        ctx.beginPath(); ctx.ellipse(cxp, cyp, 110 + k * 14, 34 + k * 5, 0, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // 3. Glowing water star reflections + occasional shooting stars at night
+    if (world.night && (_cb === 'HB' || _cb === 'WL' || _cb === 'TN' || _cb === 'OG')) {
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      for (let s = 0; s < 14; s++) {
+        const sxp = ((s * 97 + Math.sin(G.time + s) * 18) % W + W) % W;
+        const syp = ((s * 61 + G.time * 2) % H + H) % H;
+        if ((Math.floor(G.time * 3 + s) & 3) === 0) ctx.fillRect(sxp | 0, syp | 0, 2, 2);
+      }
+      const shoot = G.time % 9.5;
+      if (shoot < 0.7) {
+        const f = shoot / 0.7, x0 = W * 0.2 + f * W * 0.55, y0 = H * 0.08 + f * H * 0.16;
+        const sg = ctx.createLinearGradient(x0 - 44, y0 - 12, x0, y0);
+        sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(1, 'rgba(224,242,254,0.95)');
+        ctx.strokeStyle = sg; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x0 - 44, y0 - 12); ctx.lineTo(x0, y0); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 4. Motocross Madness Green Wireframe Boundary Wall (visible when approaching MAX_BOUND!)
+    const warnR = dlc ? dlc.WARN_BOUND : 45200;
+    const distRim = Math.max(Math.abs(car.x), Math.abs(car.y));
+    if (distRim > warnR) {
+      const a = clamp((distRim - warnR) / (CITY_ISLAND_MAX - warnR), 0, 1);
+      ctx.save(); ctx.strokeStyle = 'rgba(34,197,94,' + (0.28 + a * 0.65).toFixed(2) + ')'; ctx.lineWidth = 2;
+      for (let gx = 0; gx < W; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (let gy = 0; gy < H; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      ctx.restore();
+    }
+    if (world.season && world.season.tint) { ctx.fillStyle = world.season.tint; ctx.fillRect(0, 0, W, H); }
+  }
   drawWeather(ctx, dt, G.time, car);
 }
 function renderSplitScreen(G, dt) {
@@ -7870,9 +8009,9 @@ const UI = (() => {
       mapT = 0.1; const c = $('h-map').getContext('2d');
       let inf;
       if (run.W.isCity) {
-        if (!window._svCityMiniCv5) { window._svCityMiniCv5 = true; window._svCityMiniCv = null; } if (!window._svCityMiniCv) {
+        if (!window._svCityMiniCv9) { window._svCityMiniCv9 = true; window._svCityMiniCv = null; } if (!window._svCityMiniCv) {
           const mc = makeCanvas(240, 240), mx = mc.getContext('2d');
-          const S = 240, SPAN = CITY_ISLAND_MAX;
+          const S = 240, SPAN = 2680; // Crisp 9x9 handcrafted core + surrounding Off-Grid!
           const mImg = mx.createImageData(S, S), md = mImg.data;
           for (let py = 0; py < S; py++) {
             const wy = (py / S * 2 - 1) * SPAN;
@@ -7890,6 +8029,13 @@ const UI = (() => {
               else if (cs.kind === 'canyon') col = 0xb85e38;
               else if (cs.kind === 'salt') col = 0xe8edf2;
               else if (cs.kind === 'canyon_wall') col = 0x5b2b18;
+              else if (cs.kind === 'bridge') col = 0xef4444;
+              else if (cs.kind === 'pier') col = 0x94a3b8;
+              else if (cs.kind === 'slum_block') col = 0xb45309;
+              else if (cs.kind === 'suburb_block') col = 0x4d7c0f;
+              else if (cs.kind === 'wetland') col = 0x15803d;
+              else if (cs.kind === 'offgrid') col = 0x78716c;
+              else if (cs.kind === 'wirewall') col = 0x22c55e;
               else if (cs.kind === 'park') col = 0x22c55e;
               else if (cs.kind === 'sidewalk') col = 0x64748b;
               else if (cs.kind === 'block') {
@@ -7903,7 +8049,7 @@ const UI = (() => {
           mx.putImageData(mImg, 0, 0);
           window._svCityMiniCv = mc;
         }
-        const SPAN = CITY_ISLAND_MAX;
+        const SPAN = 2680;
         inf = { ox: 0, oy: 0, sc: 240 / (SPAN * 2), m: { x0: -SPAN, y0: -SPAN } };
         c.clearRect(0, 0, 240, 240); c.drawImage(window._svCityMiniCv, 0, 0);
       } else {
@@ -7977,8 +8123,9 @@ const UI = (() => {
       const _pct = Math.round(clamp((car.fi - run.W.track.startI) / Math.max(1, run.W.track.finishI - run.W.track.startI), 0, 1) * 100);
       c.fillStyle = 'rgba(6,10,20,0.82)'; c.beginPath(); c.roundRect(14, 210, 212, 20, 6); c.fill();
       c.fillStyle = '#38bdf8'; c.font = 'bold 10px monospace'; c.textAlign = 'left';
+      const _dlcB = (run.W.isCity && typeof SV_DLC_NLC !== 'undefined') ? SV_DLC_NLC.getBiomeAtWorld(car.x, car.y).meta.name : '';
       const _sTxt = run.W.isCity
-        ? (run.offGrid ? '⚠ OFF GRID' : (run.W.season ? (run.W.season.name.slice(0, 3) + '·' + run.W.season.weather.toUpperCase() + '·' + (run.W.clockStr || '')) : 'METRO'))
+        ? (run.offGrid ? '⚠ OFF-GRID' : ((_dlcB || 'METRO') + '·' + (run.W.clockStr || '')))
         : ('GPS ' + _pct + '%');
       c.fillText(_sTxt, 22, 223);
       c.fillStyle = '#e2e8f0'; c.textAlign = 'right';
