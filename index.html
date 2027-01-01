@@ -3178,8 +3178,11 @@ function citySample(wx, wy) {
 
   // Downtown Hub & Slums: dense Manhattan street grid w/ crosswalks & sidewalks
   if (bid === 'DT' || bid === 'SL' || (bid === 'SU' && bInfo.isCore)) {
-    const mx = ((wx + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
-    const my = ((wy + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
+    // Gentle organic avenue curves (Broadway / waterfront / favela bends — never rigid!)
+    const warpX = bid === 'SL' ? Math.sin(wy * 0.0028) * 56 : (bid === 'SU' ? Math.sin(wy * 0.0019) * 34 : (Math.abs(wx) > 720 ? Math.sin(wy * 0.0012) * 26 : 0));
+    const warpY = bid === 'SL' ? Math.cos(wx * 0.0026) * 52 : (bid === 'SU' ? Math.cos(wx * 0.0017) * 30 : (Math.abs(wy) > 720 ? Math.cos(wx * 0.0012) * 24 : 0));
+    const mx = (((wx + warpX) + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
+    const my = (((wy + warpY) + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
     const dx = Math.abs(mx), dy = Math.abs(my);
     const roadH = bid === 'SL' ? 38 : (bid === 'SU' ? 40 : CITY_ROAD_HALF);
     const onX = dy <= roadH, onY = dx <= roadH;
@@ -3322,107 +3325,70 @@ function renderCityChunk(W, cx, cy) {
   return { cv, ctx, x0, y0, cx, cy, used: 0 };
 }
 
-function placeCityScenery(W) {
-  const rnd = mulberry32(W.seed * 17 + 29);
+// Deterministic on-demand block streamer for MASSIVE 1.2M px New Liberty open world!
+function populateCityBlock(W, bx, by, addC) {
   const dlc = (typeof SV_DLC_NLC !== 'undefined') ? SV_DLC_NLC : null;
-  const mIdx = (name) => {
-    let i = W.modelIdx[name];
-    if (i === undefined) { i = W.models.length; W.models.push(getModel(name, W.night)); W.modelIdx[name] = i; }
-    return i;
-  };
-  const addC = (name, x, y, rot, col, forceKnock) => {
-    if (!name || !MODEL_DEFS[name]) return;
-    const m = getModel(name, W.night);
-    let fl = 0, r = 0, hx = 0, hy = 0;
-    const c = col !== undefined ? col : m.col;
-    if (Array.isArray(c)) { fl |= OB_BOX; hx = c[0]; hy = c[1]; r = Math.hypot(hx, hy); }
-    else if (c > 0) { fl |= OB_CIRCLE; r = c; }
-    if (m.knock || forceKnock) fl |= OB_KNOCK;
-    W.ox.push(x); W.oy.push(y); W.orot.push(rot || 0); W.om.push(mIdx(name));
-    W.ofl.push(fl); W.or.push(r); W.ohx.push(hx); W.ohy.push(hy);
-  };
+  const cx = (bx + 0.5) * CITY_CELL, cy = (by + 0.5) * CITY_CELL;
+  const rnd = mulberry32(((bx * 73856093) ^ (by * 19349663) ^ (W.seed * 83492791)) >>> 0);
+  const b = dlc ? dlc.getBiomeAtWorld(cx, cy).id : 'DT';
 
-  // Golden Gate-style Red Suspension Bridge twin towers over North Harbor!
-  for (const by of [-1940, -2160, -2380]) {
-    addC('nlc_bridge_tower', 0, by, 0, 0);
-  }
-
-  // Pack the ENTIRE handcrafted 9x9 world (-2500..+2500) tightly per biome!
-  for (let by = -7; by <= 6; by++) for (let bx = -7; bx <= 6; bx++) {
-    const cx = (bx + 0.5) * CITY_CELL, cy = (by + 0.5) * CITY_CELL;
-    const b = dlc ? dlc.getBiomeAtWorld(cx, cy).id : 'DT';
-
-    if (b === 'DT') {
-      // Central Park corner plaza (exact bottom-left match to user's Downtown reference!)
-      if (bx === 0 && by === 1) {
-        for (let k = 0; k < 10; k++) addC(k % 2 ? 'oak' : 'pine', cx + (rnd() - 0.5) * 180, cy + (rnd() - 0.5) * 180, 0);
-        addC('bench', cx - 34, cy - 34, 0, undefined, true);
-        addC('bench', cx + 34, cy + 34, Math.PI, undefined, true);
-        addC('bench', cx + 34, cy - 34, Math.PI * 0.5, undefined, true);
-        addC('bench', cx - 34, cy + 34, -Math.PI * 0.5, undefined, true);
-        continue;
-      }
-      // TIGHTLY PACKED MASSIVE 2x2 TOWERS RIGHT UP TO THE SIDEWALK CURB (zero empty gray gaps!)
-      const isBankBlock = (bx === -1 && by === -1);
-      addC(isBankBlock ? 'nyc_bank' : (rnd() < 0.5 ? 'nyc_tower_glass' : 'nyc_tower_art'), cx - 54, cy - 52, 0);
-      addC(rnd() < 0.55 ? 'nyc_tower_glass' : 'nyc_tower_art', cx + 52, cy - 52, Math.PI * 0.5);
-      addC(rnd() < 0.6 ? 'nyc_apt_brick' : 'nyc_corner_shop', cx - 54, cy + 52, 0);
-      addC(rnd() < 0.5 ? 'nyc_brownstone' : 'nyc_apt_brick', cx + 54, cy + 52, Math.PI);
-      // Corner streetlamps, red barrels, orange cones & curb-parked cars
-      for (const sx of [-1, 1]) for (const sy of [-1, 1]) addC('lamp', cx + sx * 116, cy + sy * 116, 0, 1.2);
-      if (rnd() < 0.85) addC('parked' + ((rnd() * 5) | 0), cx + (rnd() < 0.5 ? -96 : 96), cy + (rnd() < 0.5 ? -104 : 104), 0);
-      addC('barrel', cx + (rnd() < 0.5 ? -118 : 118), cy + (rnd() - 0.5) * 90, 0, 3, true);
-      addC('cone', cx + (rnd() - 0.5) * 90, cy + (rnd() < 0.5 ? -118 : 118), 0, 2, true);
-    } else if (b === 'SL') {
-      // SLUMS & FAVELAS — ultra-dense corrugated metal shacks clustered across the block!
-      for (let sy = -1; sy <= 1; sy++) for (let sx = -1; sx <= 1; sx++) {
-        if (rnd() < 0.86) addC(rnd() < 0.55 ? 'nlc_shack_a' : 'nlc_shack_b', cx + sx * 56 + (rnd() - 0.5) * 14, cy + sy * 54 + (rnd() - 0.5) * 14, ((rnd() * 4) | 0) * Math.PI * 0.5);
-      }
-      if (by === -3) addC('nlc_railcar', cx, cy - 110, 0);
-      addC('lamp', cx - 108, cy - 108, 0, 1.2); addC('lamp', cx + 108, cy + 108, 0, 1.2);
-      addC('barrel', cx + (rnd() - 0.5) * 160, cy + 114, 0, 3, true);
-    } else if (b === 'HB') {
-      // HARBOR — warehouses & stacked shipping containers on concrete piers (stay clear of bridge road & water!)
-      if (Math.abs(cx) > 130 && cy > -1960) {
-        addC('nlc_warehouse', cx, cy - 30, 0);
-        addC('nlc_container_stack', cx - 50, cy + 48, 0);
-        addC('nlc_container_stack', cx + 52, cy + 48, Math.PI * 0.5);
-      }
-    } else if (b === 'WL') {
-      // FLORIDA WETLANDS — gas stations, suburban homes & palm trees along canal edges!
-      if (Math.abs(cx) > 100 && !(cy > 1410 && cy < 1550) && !(cy > 1710 && cy < 1850)) {
-        addC(rnd() < 0.3 ? 'nlc_gas_station' : 'nlc_suburb_house', cx, cy, ((rnd() * 4) | 0) * Math.PI * 0.5);
-        for (let k = 0; k < 5; k++) addC('nlc_palm', cx + (rnd() - 0.5) * 200, cy + (rnd() - 0.5) * 200, 0);
-      }
-    } else if (b === 'SU') {
-      // SUBURBS — tidy houses w/ turquoise backyard pools, gas stations, and palm trees!
-      addC('nlc_suburb_house', cx - 48, cy - 42, 0);
-      addC(rnd() < 0.25 ? 'nlc_gas_station' : 'nlc_suburb_house', cx + 48, cy + 42, Math.PI);
-      addC('nlc_suburb_house', cx + 48, cy - 42, Math.PI * 0.5);
-      for (let k = 0; k < 4; k++) addC(rnd() < 0.6 ? 'nlc_palm' : 'oak', cx + (rnd() - 0.5) * 180, cy + (rnd() - 0.5) * 180, 0);
-      addC('lamp', cx - 108, cy + 108, 0, 1.2);
-    } else if (b === 'CN') {
-      // NEVADA DESERT & CANYONS — mesas, redrock spires, saguaro cactuses!
-      for (let k = 0; k < 4; k++) addC(k === 0 ? 'mesa' : (k === 1 ? 'redrock' : 'sandrock'), cx + (rnd() - 0.5) * 260, cy + (rnd() - 0.5) * 260, rnd() * TAU);
-      for (let k = 0; k < 5; k++) addC('nlc_cactus', cx + (rnd() - 0.5) * 280, cy + (rnd() - 0.5) * 280, 0);
-    } else if (b === 'TN') {
-      // HIGHLANDS TUNDRA — snowpines & snowrocks!
-      for (let k = 0; k < 7; k++) addC(k % 3 === 0 ? 'snowrock' : 'snowpine', cx + (rnd() - 0.5) * 260, cy + (rnd() - 0.5) * 260, rnd() * TAU);
+  if (b === 'DT') {
+    if (bx === 0 && by === 1) {
+      for (let k = 0; k < 10; k++) addC(k % 2 ? 'oak' : 'pine', cx + (rnd() - 0.5) * 180, cy + (rnd() - 0.5) * 180, 0);
+      addC('bench', cx - 34, cy - 34, 0, undefined, true);
+      addC('bench', cx + 34, cy + 34, Math.PI, undefined, true);
+      addC('bench', cx + 34, cy - 34, Math.PI * 0.5, undefined, true);
+      addC('bench', cx - 34, cy + 34, -Math.PI * 0.5, undefined, true);
+      return;
     }
+    const isBankBlock = (bx === -1 && by === -1) || ((bx + by * 3) % 11 === 0);
+    addC(isBankBlock ? 'nyc_bank' : (rnd() < 0.5 ? 'nyc_tower_glass' : 'nyc_tower_art'), cx - 54, cy - 52, 0);
+    addC(rnd() < 0.55 ? 'nyc_tower_glass' : 'nyc_tower_art', cx + 52, cy - 52, Math.PI * 0.5);
+    addC(rnd() < 0.6 ? 'nyc_apt_brick' : 'nyc_corner_shop', cx - 54, cy + 52, 0);
+    addC(rnd() < 0.5 ? 'nyc_brownstone' : 'nyc_apt_brick', cx + 54, cy + 52, Math.PI);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) addC('lamp', cx + sx * 116, cy + sy * 116, 0, 1.2);
+    if (rnd() < 0.85) addC('parked' + ((rnd() * 5) | 0), cx + (rnd() < 0.5 ? -96 : 96), cy + (rnd() < 0.5 ? -104 : 104), 0);
+    addC('barrel', cx + (rnd() < 0.5 ? -118 : 118), cy + (rnd() - 0.5) * 90, 0, 3, true);
+    addC('cone', cx + (rnd() - 0.5) * 90, cy + (rnd() < 0.5 ? -118 : 118), 0, 2, true);
+  } else if (b === 'SL') {
+    for (let sy = -1; sy <= 1; sy++) for (let sx = -1; sx <= 1; sx++) {
+      if (rnd() < 0.86) addC(rnd() < 0.55 ? 'nlc_shack_a' : 'nlc_shack_b', cx + sx * 56 + (rnd() - 0.5) * 14, cy + sy * 54 + (rnd() - 0.5) * 14, ((rnd() * 4) | 0) * Math.PI * 0.5);
+    }
+    if ((by & 7) === 0) addC('nlc_railcar', cx, cy - 110, 0);
+    addC('lamp', cx - 108, cy - 108, 0, 1.2); addC('lamp', cx + 108, cy + 108, 0, 1.2);
+    addC('barrel', cx + (rnd() - 0.5) * 160, cy + 114, 0, 3, true);
+  } else if (b === 'HB') {
+    if (Math.abs(cx) < 52 && rnd() < 0.6) addC('nlc_bridge_tower', 0, cy, 0, 0);
+    else if (Math.abs(cx) > 130 && rnd() < 0.65) {
+      addC('nlc_warehouse', cx, cy - 30, 0);
+      addC('nlc_container_stack', cx - 50, cy + 48, 0);
+      addC('nlc_container_stack', cx + 52, cy + 48, Math.PI * 0.5);
+    }
+  } else if (b === 'WL') {
+    if (Math.abs(cx) > 100 && rnd() < 0.72) {
+      addC(rnd() < 0.3 ? 'nlc_gas_station' : 'nlc_suburb_house', cx, cy, ((rnd() * 4) | 0) * Math.PI * 0.5);
+      for (let k = 0; k < 5; k++) addC('nlc_palm', cx + (rnd() - 0.5) * 200, cy + (rnd() - 0.5) * 200, 0);
+    }
+  } else if (b === 'SU') {
+    addC('nlc_suburb_house', cx - 48, cy - 42, 0);
+    addC(rnd() < 0.25 ? 'nlc_gas_station' : 'nlc_suburb_house', cx + 48, cy + 42, Math.PI);
+    addC('nlc_suburb_house', cx + 48, cy - 42, Math.PI * 0.5);
+    for (let k = 0; k < 4; k++) addC(rnd() < 0.6 ? 'nlc_palm' : 'oak', cx + (rnd() - 0.5) * 180, cy + (rnd() - 0.5) * 180, 0);
+    addC('lamp', cx - 108, cy + 108, 0, 1.2);
+  } else if (b === 'CN') {
+    for (let k = 0; k < 4; k++) addC(k === 0 ? 'mesa' : (k === 1 ? 'redrock' : 'sandrock'), cx + (rnd() - 0.5) * 260, cy + (rnd() - 0.5) * 260, rnd() * TAU);
+    for (let k = 0; k < 5; k++) addC('nlc_cactus', cx + (rnd() - 0.5) * 280, cy + (rnd() - 0.5) * 280, 0);
+  } else if (b === 'TN') {
+    for (let k = 0; k < 7; k++) addC(k % 3 === 0 ? 'snowrock' : 'snowpine', cx + (rnd() - 0.5) * 260, cy + (rnd() - 0.5) * 260, rnd() * TAU);
+  } else if (b === 'OG' && rnd() < 0.55) {
+    addC(rnd() < 0.4 ? 'mesa' : (rnd() < 0.7 ? 'redrock' : 'nlc_cactus'), cx + (rnd() - 0.5) * 220, cy + (rnd() - 0.5) * 220, rnd() * TAU);
   }
+}
 
-  // Sparse Off-Grid scatter beyond the 9x9 handcrafted core (mesas, rocks, cactuses)
-  for (let i = 0; i < 200; i++) {
-    const ang = rnd() * TAU, rad = 2800 + rnd() * 5200;
-    const tx = Math.cos(ang) * rad, ty = Math.sin(ang) * rad;
-    const cs = citySample(tx, ty);
-    if (cs.kind === 'canyon' || cs.kind === 'offgrid') addC(rnd() < 0.35 ? 'mesa' : (rnd() < 0.7 ? 'redrock' : 'nlc_cactus'), tx, ty, rnd() * TAU);
-    else if (cs.kind === 'tundra') addC(rnd() < 0.65 ? 'snowpine' : 'snowrock', tx, ty, rnd() * TAU);
-  }
-
-  // Spatial grid index for fast culling & collision
+function rebuildCitySpatialIndex(W) {
   let gx0 = 1e9, gy0 = 1e9, gx1 = -1e9, gy1 = -1e9;
   for (let i = 0; i < W.ox.length; i++) { if (W.ox[i] < gx0) gx0 = W.ox[i]; if (W.ox[i] > gx1) gx1 = W.ox[i]; if (W.oy[i] < gy0) gy0 = W.oy[i]; if (W.oy[i] > gy1) gy1 = W.oy[i]; }
+  if (gx0 > gx1) { gx0 = -160; gx1 = 160; gy0 = -160; gy1 = 160; }
   const GC = 160;
   gx0 = Math.floor(gx0 / GC) * GC; gy0 = Math.floor(gy0 / GC) * GC;
   const ggw = Math.max(1, Math.ceil((gx1 - gx0) / GC) + 1), ggh = Math.max(1, Math.ceil((gy1 - gy0) / GC) + 1);
@@ -3438,6 +3404,59 @@ function placeCityScenery(W) {
     if (c >= 0 && c < ggw * ggh) gitems[cur[c]++] = i;
   }
   W.GC = GC; W.gx0 = gx0; W.gy0 = gy0; W.ggw = ggw; W.ggh = ggh; W.gstart = cnt; W.gitems = gitems; W.oph = new Uint8Array(W.ox.length);
+}
+
+function streamCityBlocks(W, wx, wy) {
+  const cbx = Math.floor(wx / CITY_CELL), cby = Math.floor(wy / CITY_CELL);
+  if (W._lastCbx === cbx && W._lastCby === cby) return;
+  W._lastCbx = cbx; W._lastCby = cby;
+  const mIdx = (name) => {
+    let i = W.modelIdx[name];
+    if (i === undefined) {
+      i = W.models.length;
+      const mdl = getModel(name, W.night);
+      bakeModel(mdl, mdl.Nang);
+      W.models.push(mdl);
+      W.modelIdx[name] = i;
+    }
+    return i;
+  };
+  const addC = (name, x, y, rot, col, forceKnock) => {
+    if (!name || !MODEL_DEFS[name]) return;
+    const m = getModel(name, W.night);
+    let fl = 0, r = 0, hx = 0, hy = 0;
+    const c = col !== undefined ? col : m.col;
+    if (Array.isArray(c)) { fl |= OB_BOX; hx = c[0]; hy = c[1]; r = Math.hypot(hx, hy); }
+    else if (c > 0) { fl |= OB_CIRCLE; r = c; }
+    if (m.knock || forceKnock) fl |= OB_KNOCK;
+    W.ox.push(x); W.oy.push(y); W.orot.push(rot || 0); W.om.push(mIdx(name));
+    W.ofl.push(fl); W.or.push(r); W.ohx.push(hx); W.ohy.push(hy);
+  };
+  // Keep ONLY a crisp 7x7 active block window around the player — O(1) memory across 1.2M px!
+  W.ox.length = 0; W.oy.length = 0; W.orot.length = 0; W.om.length = 0;
+  W.ofl.length = 0; W.or.length = 0; W.ohx.length = 0; W.ohy.length = 0;
+  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+    populateCityBlock(W, cbx + dx, cby + dy, addC);
+  }
+  rebuildCitySpatialIndex(W);
+}
+
+function placeCityScenery(W) {
+  // Preload all core biome models once for hitch-free streaming
+  const preload = [
+    'nyc_tower_glass','nyc_bank','nyc_tower_art','nyc_apt_brick','nyc_brownstone','nyc_corner_shop',
+    'nlc_shack_a','nlc_shack_b','nlc_railcar','nlc_container_stack','nlc_warehouse','nlc_bridge_tower',
+    'nlc_suburb_house','nlc_gas_station','nlc_palm','nlc_cactus','mesa','redrock','sandrock',
+    'snowpine','snowrock','oak','pine','bench','lamp','barrel','cone','parked0','parked1','parked2','parked3','parked4'
+  ];
+  for (const name of preload) {
+    if (MODEL_DEFS[name] && W.modelIdx[name] === undefined) {
+      W.modelIdx[name] = W.models.length;
+      W.models.push(getModel(name, W.night));
+    }
+  }
+  W._lastCbx = 999999; W._lastCby = 999999;
+  streamCityBlocks(W, -150, -340);
 }
 
 // Dynamic short-cycle Seasons + Weather + Day/Night clock for New Liberty (~2 min day, ~6.5 min year)
@@ -4947,6 +4966,7 @@ function stepRun(run, inp, fx) {
   }
   // Keep car inside New Liberty seawall boundary (bounce cleanly off stone edge)
   if (run.W.isCity) {
+    streamCityBlocks(run.W, car.x, car.y);
     const LIM = CITY_ISLAND_MAX - 40;
     // ICONIC MOTOCROSS MADNESS GREEN WIREFRAME BOUNDARY LAUNCH BACK TO (0, 0)!
     if (Math.abs(car.x) > LIM || Math.abs(car.y) > LIM) {
@@ -8191,9 +8211,9 @@ const UI = (() => {
       mapT = 0.1; const c = $('h-map').getContext('2d');
       let inf;
       if (run.W.isCity) {
-        if (!window._svCityMiniCv10) { window._svCityMiniCv10 = true; window._svCityMiniCv = null; } if (!window._svCityMiniCv) {
+        if (!window._svCityMiniCv11) { window._svCityMiniCv11 = true; window._svCityMiniCv = null; } if (!window._svCityMiniCv) {
           const mc = makeCanvas(240, 240), mx = mc.getContext('2d');
-          const S = 240, SPAN = 2680; // Crisp 9x9 handcrafted core + surrounding Off-Grid!
+          const S = 240, SPAN = (typeof SV_DLC_NLC !== 'undefined' ? SV_DLC_NLC.CHUNK_SIZE * 4.8 : 307200); // Crisp 9x9 handcrafted core + surrounding Off-Grid!
           const mImg = mx.createImageData(S, S), md = mImg.data;
           for (let py = 0; py < S; py++) {
             const wy = (py / S * 2 - 1) * SPAN;
@@ -8231,7 +8251,7 @@ const UI = (() => {
           mx.putImageData(mImg, 0, 0);
           window._svCityMiniCv = mc;
         }
-        const SPAN = 2680;
+        const SPAN = (typeof SV_DLC_NLC !== 'undefined' ? SV_DLC_NLC.CHUNK_SIZE * 4.8 : 307200);
         inf = { ox: 0, oy: 0, sc: 240 / (SPAN * 2), m: { x0: -SPAN, y0: -SPAN } };
         c.clearRect(0, 0, 240, 240); c.drawImage(window._svCityMiniCv, 0, 0);
       } else {

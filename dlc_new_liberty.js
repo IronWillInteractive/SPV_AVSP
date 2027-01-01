@@ -5,9 +5,9 @@
   'use strict';
 
   const WORLD_SEED = 0x4e4c4331; // "NLC1"
-  const CHUNK_SIZE = 560;        // world pixels per macro biome chunk
-  const MAX_BOUND = 48000;       // Motocross Madness green wireframe rim (near-infinite Off-Grid!)
-  const WARN_BOUND = 45200;      // warning haze/grid becomes visible approaching rim
+  const CHUNK_SIZE = 64000;        // world pixels per macro biome chunk
+  const MAX_BOUND = 1200000;       // Motocross Madness green wireframe rim (near-infinite Off-Grid!)
+  const WARN_BOUND = 1160000;      // warning haze/grid becomes visible approaching rim
 
   // Exact 9x9 Handcrafted Core Matrix (rows: cy = -4..+4 North->South, cols: cx = -4..+4 West->East)
   // DT = Downtown Hub (0,0), SL = Slums & Favelas, HB = Harbor & Suspension Bridge,
