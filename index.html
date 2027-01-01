@@ -2336,45 +2336,60 @@ def('nobori', { N: 32, col: 1, knock: true }, () => { const v = new Vox(2, 5, 20
 def('rock_jp', { N: 32, col: 4, grain: 0.05 }, () => vRock({ r: 5, h: 4, c: [0x6a6a66, 0x80807a, 0x96968e], seed: 130, moss: 0.4 }));
 def('bush_jp', { N: 16, grain: 0.06 }, () => vBush({ r: 4, h: 4, c: [0x2f6a38, 0x3f8443, 0x5a9e4a], seed: 131, flower: 0xf5b5cc }));
 
-// ---- New Liberty City (Pursuit Grid) skyscraper & neighborhood models ----
+// ---- New Liberty (Metropolis) skyscraper & neighborhood models w/ sprite window reflections ----
 def('nyc_tower_glass', { N: 16, col: [26, 26], night: true }, (n) => {
   const v = new Vox(52, 52, 52);
-  const frame = 0x263244, glassA = 0x3b6ea5, glassB = 0x2c527a, lit = 0xfde68a, roof = 0x1e293b;
+  const frame = 0x1e293b, glassA = 0x3b82b8, glassB = 0x255380, sheen = 0xbae6fd, glnt = 0xffffff, lit = 0xfde68a, roof = 0x172030;
   v.box(2, 2, 0, 50, 50, 46, (x, y, z) => {
     const edge = x <= 3 || x >= 48 || y <= 3 || y >= 48;
     const band = (z % 5 === 0);
     if (edge && !band) return frame;
     if (z === 45 || band) return frame;
     if (z > 2 && ((x % 4 === 1 || x % 4 === 2) && (y % 4 === 1 || y % 4 === 2))) {
+      // Crisp diagonal sprite-style sky/cloud reflection stripe across curtain wall
+      const refl = ((x + y + z * 2) % 13);
+      if (refl === 0) return glnt;
+      if (refl <= 2) return sheen;
       const h = hashf(x, y + z * 3, 77);
-      return (n && h > 0.62) ? (h > 0.82 ? 0xffffff : lit) : (h > 0.5 ? glassA : glassB);
+      if (n && h > 0.60) return h > 0.84 ? 0xfef9c3 : lit;
+      return h > 0.48 ? glassA : glassB;
     }
     return frame;
   });
   v.box(5, 5, 46, 47, 47, 48, roof);
   v.box(12, 12, 48, 26, 24, 51, 0x475569);
-  v.box(25, 25, 48, 27, 27, 52, 0xef4444);
+  v.box(25, 25, 48, 27, 27, 52, 0xef4444, 2);
   return v;
 });
 def('nyc_tower_art', { N: 16, col: [24, 24], night: true }, (n) => {
   const v = new Vox(48, 48, 48);
-  const stone = 0xcbb89d, trim = 0x9b8669, win = 0x233042, lit = 0xffd27a;
+  const stone = 0xcbb89d, trim = 0x9b8669, win = 0x243b55, sheen = 0x93c5fd, lit = 0xffd27a;
   v.box(2, 2, 0, 46, 46, 30, (x, y, z) => {
     const isWin = z > 3 && z % 4 !== 0 && ((x % 5 === 2 || x % 5 === 3) && (y === 2 || y === 45) || (y % 5 === 2 || y % 5 === 3) && (x === 2 || x === 45));
-    if (isWin) return (n && hashf(x + z, y, 41) > 0.55) ? lit : win;
+    if (isWin) {
+      if (((x + y + z) % 7) === 0) return sheen;
+      return (n && hashf(x + z, y, 41) > 0.55) ? lit : win;
+    }
     return (z % 6 === 0) ? trim : stone;
   });
-  v.box(8, 8, 30, 40, 40, 40, (x, y, z) => ((x % 4 === 2 || y % 4 === 2) && z > 31 && z % 3 !== 0) ? ((n && hashf(x, y + z, 19) > 0.55) ? lit : win) : stone);
+  v.box(8, 8, 30, 40, 40, 40, (x, y, z) => {
+    if ((x % 4 === 2 || y % 4 === 2) && z > 31 && z % 3 !== 0) {
+      if (((x + z) % 6) === 0) return sheen;
+      return (n && hashf(x, y + z, 19) > 0.55) ? lit : win;
+    }
+    return stone;
+  });
   v.box(15, 15, 40, 33, 33, 45, trim);
   v.box(22, 22, 45, 26, 26, 48, 0xe2e8f0);
   return v;
 });
 def('nyc_apt_brick', { N: 16, col: [21, 18], night: true }, (n) => {
   const v = new Vox(42, 36, 28);
-  const brick = 0x8f3a2c, trim = 0x5c463c, win = 0x1e293b, lit = 0xfef08a;
+  const brick = 0x8f3a2c, trim = 0x5c463c, win = 0x1e3a5f, sheen = 0xbfdbfe, lit = 0xfef08a;
   v.box(1, 1, 0, 41, 35, 23, (x, y, z) => {
     const isEdge = x === 1 || x === 40 || y === 1 || y === 34;
     if (isEdge && z > 3 && z < 21 && z % 4 !== 0 && ((x % 5 === 2 || x % 5 === 3) && (y === 1 || y === 34) || (y % 5 === 2 || y % 5 === 3) && (x === 1 || x === 40))) {
+      if (((x + z) % 5) === 0) return sheen;
       return (n && hashf(x, y * 2 + z, 11) > 0.52) ? lit : win;
     }
     return (z === 22) ? trim : (hashf(x, y, z) > 0.72 ? 0x7c2f23 : brick);
@@ -2386,10 +2401,11 @@ def('nyc_apt_brick', { N: 16, col: [21, 18], night: true }, (n) => {
 });
 def('nyc_brownstone', { N: 16, col: [15, 12], night: true }, (n) => {
   const v = new Vox(30, 24, 18);
-  const wall = 0x6d4c41, trim = 0xd7ccc8, win = 0x1e293b, lit = 0xfde68a;
+  const wall = 0x6d4c41, trim = 0xd7ccc8, win = 0x243b55, sheen = 0x93c5fd, lit = 0xfde68a;
   v.box(1, 1, 0, 29, 23, 15, (x, y, z) => {
     const isFace = y === 1 || y === 22 || x === 1 || x === 28;
     if (isFace && z > 2 && z < 14 && z % 4 !== 0 && ((x % 5 === 2 || x % 5 === 3) || (y % 5 === 2 || y % 5 === 3))) {
+      if (((x + y + z) % 6) === 0) return sheen;
       return (n && hashf(x + z, y, 63) > 0.5) ? lit : win;
     }
     return z === 14 ? trim : wall;
@@ -2400,9 +2416,15 @@ def('nyc_brownstone', { N: 16, col: [15, 12], night: true }, (n) => {
 def('nyc_corner_shop', { N: 16, col: [16, 14], night: true }, (n) => {
   const v = new Vox(32, 28, 16);
   v.box(1, 1, 0, 31, 27, 13, (x, y, z) => {
-    if (z <= 4 && (y === 1 || y === 26 || x === 1 || x === 30) && (x % 4 !== 0 && y % 4 !== 0)) return n ? 0xfef08a : 0x60a5fa;
+    if (z <= 4 && (y === 1 || y === 26 || x === 1 || x === 30) && (x % 4 !== 0 && y % 4 !== 0)) {
+      if (((x + z) % 4) === 0) return 0xffffff;
+      return n ? 0xfef08a : 0x38bdf8;
+    }
     if (z === 5 && (y <= 2 || y >= 25)) return ((x >> 1) & 1) ? 0xef4444 : 0xf8fafc;
-    return z > 5 && z < 12 && z % 3 === 1 && (x % 5 === 2 || y % 5 === 2) ? (n ? 0xfde68a : 0x1e293b) : 0xcbd5e1;
+    if (z > 5 && z < 12 && z % 3 === 1 && (x % 5 === 2 || y % 5 === 2)) {
+      return ((x + z) % 5 === 0) ? 0xbfdbfe : (n ? 0xfde68a : 0x1e3a5f);
+    }
+    return 0xcbd5e1;
   });
   v.box(0, 0, 13, 32, 28, 15, 0x334155);
   return v;
@@ -2905,7 +2927,7 @@ const COUNTRIES = [
       kerbs: false, herd: null, herdEvery: 0,
     },
     stages: [
-      { id: 'pursuit_nyc', name: 'New Liberty', tod: 'dusk', weather: 'clear', blurb: 'Metropolis — skyscraper downtown, Central Park, brick neighborhoods & countryside beltway.', city: true, spline: 'nyc_loop', splineScale: 1.0 },
+      { id: 'pursuit_nyc', name: 'New Liberty', tod: 'dusk', weather: 'rain', blurb: 'Metropolis — skyscraper downtown, Central Park, brick neighborhoods & countryside beltway.', city: true, spline: 'nyc_loop', splineScale: 1.0 },
     ],
   },
 ];
@@ -2938,21 +2960,23 @@ const OB_CIRCLE = 1, OB_BOX = 2, OB_KNOCK = 4, OB_ANIM = 8, OB_GONE = 16, OB_SOF
 function strSeed(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
 
 
-// ---- New Liberty City (Analytical Grid Open-World Pursuit Engine) ----
+// ---- New Liberty (Metropolis — Grid City, Farms, Dirt Roads, Destructibles & Bounded Island) ----
 const CITY_CELL = 360;       // center-to-center street spacing
 const CITY_ROAD_HALF = 52;   // 104px wide 4-lane avenues
 const CITY_WALK = 18;        // 18px concrete sidewalk around every block
 const CITY_GRID_MAX = 1312;  // 7x7 block city footprint ([-1312..+1312])
 const CITY_RING_R = 1620;    // countryside beltway ring highway radius
 const CITY_RING_HALF = 46;   // 92px wide countryside beltway
+const CITY_ISLAND_MAX = 2080;// hard river/coastal boundary (no endless empty field!)
 
 function citySample(wx, wy) {
   const ax = Math.abs(wx), ay = Math.abs(wy);
-  // Beltway countryside ring road (rounded square wrapping the city)
   const ringD = Math.max(ax, ay);
+  // River / bay coastal boundary wrapping the whole island
+  if (ringD > CITY_ISLAND_MAX) return { kind: 'water', ringD };
+  if (ringD > CITY_ISLAND_MAX - 24) return { kind: 'seawall', ringD };
   const inRing = Math.abs(ringD - CITY_RING_R) <= CITY_RING_HALF && ringD <= CITY_RING_R + CITY_RING_HALF;
   if (ax <= CITY_GRID_MAX + CITY_ROAD_HALF && ay <= CITY_GRID_MAX + CITY_ROAD_HALF) {
-    // Distance to nearest grid avenue centerline
     const mx = ((wx + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
     const my = ((wy + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
     const dx = Math.abs(mx), dy = Math.abs(my);
@@ -2960,13 +2984,22 @@ function citySample(wx, wy) {
     const onY = dx <= CITY_ROAD_HALF;
     if (onX || onY) return { kind: 'road', onX, onY, dx, dy, mx, my, bx: Math.floor((wx + CITY_CELL * 0.5) / CITY_CELL), by: Math.floor((wy + CITY_CELL * 0.5) / CITY_CELL) };
     if (dx <= CITY_ROAD_HALF + CITY_WALK || dy <= CITY_ROAD_HALF + CITY_WALK) return { kind: 'sidewalk', dx, dy };
-    // Inside a city block — Central Park plaza is (0, 1)
     const bx = Math.floor(wx / CITY_CELL), by = Math.floor(wy / CITY_CELL);
     return { kind: (bx === 0 && by === 1) ? 'park' : 'block', bx, by };
   }
   if (inRing) return { kind: 'ring', ringD };
-  // Four radial connector highways out to the countryside beltway
-  if ((Math.abs(wx) <= 44 || Math.abs(wy) <= 44) && ringD <= CITY_RING_R + 42) return { kind: 'road', onX: Math.abs(wy) <= 44, onY: Math.abs(wx) <= 44, dx: Math.abs(wx), dy: Math.abs(wy), mx: wx, my: wy };
+  // Four main radial connector avenues out to the Beltway
+  if ((ax <= 44 || ay <= 44) && ringD <= CITY_RING_R + 42) return { kind: 'road', onX: ay <= 44, onY: ax <= 44, dx: ax, dy: ay, mx: wx, my: wy };
+  // Outer diagonal dirt country & farm roads branching past the Beltway to the farms!
+  if (ringD > CITY_RING_R + CITY_RING_HALF - 4 && ringD < CITY_ISLAND_MAX - 32) {
+    const dDiag1 = Math.abs(ax - ay);
+    const dRingOuter = Math.abs(ringD - 1860);
+    if (dDiag1 < 28 || dRingOuter < 24 || ax < 30 || ay < 30) return { kind: 'dirt', ringD };
+    // Crop farmland patches in the outer quadrants
+    if ((ax > 320 && ay > 1700) || (ay > 320 && ax > 1700)) {
+      if (ax < 1980 && ay < 1980 && dDiag1 > 46) return { kind: 'farm', ringD };
+    }
+  }
   return { kind: 'country' };
 }
 
@@ -2982,11 +3015,15 @@ function renderCityChunk(W, cx, cy) {
       const cs = citySample(wx, wy);
       const hp = hash2(wx, wy, seed);
       let col = 0x416336;
-      if (cs.kind === 'road') {
+      if (cs.kind === 'water') {
+        const wave = ((Math.floor(wx * 0.14 + wy * 0.08) + (hp & 3)) & 7) === 0;
+        col = wave ? 0x3b82b8 : ((hp & 3) === 0 ? 0x173753 : 0x1e476a);
+      } else if (cs.kind === 'seawall') {
+        col = (hp & 3) === 0 ? 0x64748b : 0x7c8796;
+      } else if (cs.kind === 'road') {
         col = (hp & 7) === 0 ? 0x242832 : (hp & 3) === 0 ? 0x2f3440 : 0x2a2e39;
         const inter = cs.onX && cs.onY;
         if (!inter) {
-          // Double yellow centerlines + dashed white lane markers
           if (cs.onX) {
             if (Math.abs(cs.dy - 2) < 1.1) col = 0xf5c518;
             else if (Math.abs(cs.dy - 26) < 0.9 && ((Math.floor(wx) % 28 + 28) % 28) < 14) col = 0xdbeafe;
@@ -3008,18 +3045,21 @@ function renderCityChunk(W, cx, cy) {
         const rd = Math.abs(cs.ringD - CITY_RING_R);
         if (rd < 1.6) col = 0xf5c518;
         else if (rd > CITY_RING_HALF - 2.5) col = 0xe2e8f0;
+      } else if (cs.kind === 'dirt') {
+        col = (hp & 3) === 0 ? 0x8b6743 : (hp & 7) === 1 ? 0xa37e54 : 0x95704a;
+      } else if (cs.kind === 'farm') {
+        // Golden wheat & plowed furrow crop rows
+        const row = ((Math.floor((Math.abs(wx) > Math.abs(wy) ? wy : wx)) % 14 + 14) % 14);
+        col = row < 7 ? ((hp & 3) === 0 ? 0xc29b38 : 0xd4ad42) : ((hp & 3) === 0 ? 0x5c462c : 0x6b5234);
       } else if (cs.kind === 'sidewalk') {
         const gridLine = ((Math.floor(wx) % 16 + 16) % 16 === 0) || ((Math.floor(wy) % 16 + 16) % 16 === 0);
         col = gridLine ? 0x7a828f : ((hp & 3) === 0 ? 0x9aa2b0 : 0x8e96a4);
       } else if (cs.kind === 'block') {
-        // Concrete plaza / courtyard base inside blocks
         col = (hp & 3) === 0 ? 0x525a68 : 0x484f5c;
       } else if (cs.kind === 'park') {
-        // Central Park lush grass with subtle crosswalk path
         const path = Math.abs(((wx % CITY_CELL) + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5) < 8 || Math.abs(((wy % CITY_CELL) + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5) < 8;
         col = path ? 0xb5aa92 : ((hp & 3) === 0 ? 0x3b6e35 : 0x478240);
       } else {
-        // Countryside rolling grass
         col = (hp & 3) === 0 ? 0x36552d : (hp & 7) === 1 ? 0x4d733e : 0x416336;
       }
       const p = (py * S + px) * 4;
@@ -3037,14 +3077,14 @@ function placeCityScenery(W) {
     if (i === undefined) { i = W.models.length; W.models.push(getModel(name, W.night)); W.modelIdx[name] = i; }
     return i;
   };
-  const addC = (name, x, y, rot, col) => {
+  const addC = (name, x, y, rot, col, forceKnock) => {
     if (!name || !MODEL_DEFS[name]) return;
     const m = getModel(name, W.night);
     let fl = 0, r = 0, hx = 0, hy = 0;
     const c = col !== undefined ? col : m.col;
     if (Array.isArray(c)) { fl |= OB_BOX; hx = c[0]; hy = c[1]; r = Math.hypot(hx, hy); }
     else if (c > 0) { fl |= OB_CIRCLE; r = c; }
-    if (m.knock) fl |= OB_KNOCK;
+    if (m.knock || forceKnock) fl |= OB_KNOCK;
     W.ox.push(x); W.oy.push(y); W.orot.push(rot || 0); W.om.push(mIdx(name));
     W.ofl.push(fl); W.or.push(r); W.ohx.push(hx); W.ohy.push(hy);
   };
@@ -3053,14 +3093,14 @@ function placeCityScenery(W) {
     const cx = (bx + 0.5) * CITY_CELL, cy = (by + 0.5) * CITY_CELL;
     if (Math.abs(cx) > CITY_GRID_MAX || Math.abs(cy) > CITY_GRID_MAX) continue;
     const ring = Math.max(Math.abs(bx + 0.5), Math.abs(by + 0.5));
-    // Central Park block (open green plaza with trees & benches)
+    // Central Park block (open green plaza with trees & smashable benches!)
     if (bx === 0 && by === 1) {
       for (let k = 0; k < 12; k++) addC(k % 2 ? 'oak' : 'pine', cx + (rnd() - 0.5) * 165, cy + (rnd() - 0.5) * 165, 0);
-      addC('bench', cx - 32, cy - 32, 0); addC('bench', cx + 32, cy + 32, Math.PI);
+      addC('bench', cx - 32, cy - 32, 0, undefined, true); addC('bench', cx + 32, cy + 32, Math.PI, undefined, true);
+      addC('bench', cx + 32, cy - 32, Math.PI * 0.5, undefined, true); addC('bench', cx - 32, cy + 32, -Math.PI * 0.5, undefined, true);
       continue;
     }
     if (ring <= 1.6) {
-      // Downtown core — massive skyscraper towers!
       const b1 = rnd() < 0.55 ? 'nyc_tower_glass' : 'nyc_tower_art';
       const b2 = rnd() < 0.5 ? 'nyc_tower_art' : 'nyc_tower_glass';
       addC(b1, cx - 50, cy - 46, 0);
@@ -3068,32 +3108,50 @@ function placeCityScenery(W) {
       addC('nyc_corner_shop', cx + 54, cy - 52, 0);
       addC('nyc_apt_brick', cx - 50, cy + 48, 0);
     } else if (ring <= 2.6) {
-      // Midtown — brick apartments & corner shops
       addC('nyc_apt_brick', cx - 48, cy - 40, 0);
       addC('nyc_corner_shop', cx + 48, cy - 46, Math.PI);
       addC('nyc_brownstone', cx - 48, cy + 48, 0);
       addC('nyc_apt_brick', cx + 48, cy + 42, Math.PI * 0.5);
     } else {
-      // Neighborhoods — brownstones, shops, pocket yards & trees
       addC('nyc_brownstone', cx - 48, cy - 44, 0);
       addC('nyc_brownstone', cx + 48, cy - 44, Math.PI);
       addC('nyc_corner_shop', cx - 46, cy + 48, 0);
       addC('oak', cx + 48, cy + 44, 0);
       addC('pine', cx + 68, cy + 28, 0);
     }
-    // Corner street lamps & parked cars along block curbs
+    // Corner street lamps, parked cars & destructible cones / barrels / benches along curbs!
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
       addC('lamp', cx + sx * 116, cy + sy * 116, 0, 1.2);
     }
     if (rnd() < 0.65) addC('parked' + ((rnd() * 5) | 0), cx + (rnd() < 0.5 ? -94 : 94), cy + (rnd() - 0.5) * 60, Math.PI * 0.5);
+    if (rnd() < 0.72) addC('cone', cx + (rnd() < 0.5 ? -124 : 124), cy + (rnd() - 0.5) * 140, 0, 2, true);
+    if (rnd() < 0.55) addC('barrel', cx + (rnd() - 0.5) * 140, cy + (rnd() < 0.5 ? -124 : 124), 0, 3, true);
   }
-  // Outer countryside ring — trees, cabins, barns beyond the Beltway Highway
-  for (let i = 0; i < 240; i++) {
-    const ang = rnd() * TAU, rad = CITY_RING_R + 110 + rnd() * 780;
-    const tx = Math.cos(ang) * rad, ty = Math.sin(ang) * rad;
-    addC(rnd() < 0.6 ? 'pine' : (rnd() < 0.8 ? 'oak' : 'cabin_red'), tx, ty, rnd() * TAU);
+  // Countryside farms, barns, destructible wooden fences & hay bales right outside the Beltway!
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    // Corner farmsteads
+    const fx = sx * 1790, fy = sy * 1790;
+    addC('barn_red', fx, fy, sx > 0 ? 0 : Math.PI);
+    addC('cabin_red', fx - sx * 120, fy, sy > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+    for (let k = 0; k < 5; k++) addC('bale', fx + (rnd() - 0.5) * 180, fy + (rnd() - 0.5) * 180, rnd() * TAU, 4.5, true);
   }
-  // Build spatial grid index for fast culling & collision
+  // Destructible wooden farm fences along the four sides of the crop fields!
+  for (let side of [-1, 1]) {
+    for (let t = 420; t <= 1620; t += 44) {
+      addC('fence', side * 1715, t, Math.PI * 0.5, [8, 1], true);
+      addC('fence', side * 1715, -t, Math.PI * 0.5, [8, 1], true);
+      addC('fence', t, side * 1715, 0, [8, 1], true);
+      addC('fence', -t, side * 1715, 0, [8, 1], true);
+    }
+  }
+  // Trees & bushes framed inside the island (never floating in the river!)
+  for (let i = 0; i < 160; i++) {
+    const tx = (rnd() * 2 - 1) * (CITY_ISLAND_MAX - 90), ty = (rnd() * 2 - 1) * (CITY_ISLAND_MAX - 90);
+    const cs = citySample(tx, ty);
+    if (cs.kind !== 'country') continue;
+    addC(rnd() < 0.55 ? 'pine' : 'oak', tx, ty, rnd() * TAU);
+  }
+  // Spatial grid index
   let gx0 = 1e9, gy0 = 1e9, gx1 = -1e9, gy1 = -1e9;
   for (let i = 0; i < W.ox.length; i++) { if (W.ox[i] < gx0) gx0 = W.ox[i]; if (W.ox[i] > gx1) gx1 = W.ox[i]; if (W.oy[i] < gy0) gy0 = W.oy[i]; if (W.oy[i] > gy1) gy1 = W.oy[i]; }
   const GC = 160;
@@ -3111,6 +3169,36 @@ function placeCityScenery(W) {
     if (c >= 0 && c < ggw * ggh) gitems[cur[c]++] = i;
   }
   W.GC = GC; W.gx0 = gx0; W.gy0 = gy0; W.ggw = ggw; W.ggh = ggh; W.gstart = cnt; W.gitems = gitems; W.oph = new Uint8Array(W.ox.length);
+}
+
+// Dynamic short-cycle Seasons + Weather + Day/Night clock for New Liberty (~2 min day, ~6.5 min year)
+const CITY_SEASONS = [
+  { name: 'SPRING', weather: 'rain',  tint: 'rgba(120,185,220,0.08)' },
+  { name: 'SUMMER', weather: 'clear', tint: 'rgba(255,220,140,0.06)' },
+  { name: 'AUTUMN', weather: 'fog',   tint: 'rgba(225,130,60,0.10)'  },
+  { name: 'WINTER', weather: 'snow',  tint: 'rgba(210,232,255,0.12)' },
+];
+function updateCityClimate(world, t) {
+  if (!world || !world.isCity) return;
+  const sIdx = Math.floor(t / 100) % 4;           // 100s per season (~6.7 min full year)
+  const season = CITY_SEASONS[sIdx];
+  const dayPhase = (t % 120) / 120;               // 120s (2 min) full day/dusk/night cycle
+  // 0.0=dawn, 0.25=day, 0.55=sunset, 0.72=dusk, 0.85=night
+  if (dayPhase < 0.14) world.tod = { amb: [255, 198, 152], glow: [255, 145, 70, 0.12], lights: false, dark: 0.1 };
+  else if (dayPhase < 0.48) world.tod = { amb: null, lights: false, dark: 0 };
+  else if (dayPhase < 0.65) world.tod = { amb: [255, 186, 130], glow: [255, 120, 50, 0.16], lights: true, dark: 0.2 };
+  else if (dayPhase < 0.80) world.tod = { amb: [148, 152, 206], lights: true, dark: 0.45 };
+  else world.tod = { amb: [84, 96, 156], lights: true, dark: 0.9 };
+  world.night = !!world.tod.lights;
+  world.season = season;
+  const hr = Math.floor(((dayPhase + 0.25) % 1) * 24);
+  const mn = Math.floor((((dayPhase + 0.25) % 1) * 24 - hr) * 60);
+  world.clockStr = String(hr).padStart(2, '0') + ':' + String(mn).padStart(2, '0');
+  // Auto-switch live rain / snow / clear / fog when season shifts!
+  if (world._lastSeason !== sIdx) {
+    world._lastSeason = sIdx;
+    if (typeof initWeather === 'function') initWeather(season.weather);
+  }
 }
 
 function buildWorld(stage) {
@@ -3169,12 +3257,14 @@ function surfaceAt(W, x, y, hintFi, out) {
   if (W.isCity) {
     const cs = citySample(x, y);
     const q = hintFi != null ? trackQueryLocal(W.track, x, y, hintFi, 24, _sq) : trackQuery(W.track, x, y, _sq);
-    out.fi = q.fi; out.d = q.d; out.ad = q.ad; out.i = q.i; out.half = CITY_ROAD_HALF; out.water = 0;
+    out.fi = q.fi; out.d = q.d; out.ad = q.ad; out.i = q.i; out.half = CITY_ROAD_HALF;
+    out.water = cs.kind === 'water' ? 2 : 0;
     const isRoad = cs.kind === 'road' || cs.kind === 'ring';
-    out.on = isRoad || cs.kind === 'sidewalk';
-    out.edge = isRoad ? 0 : (cs.kind === 'sidewalk' ? 4 : 40);
+    const isDirt = cs.kind === 'dirt';
+    out.on = isRoad || isDirt || cs.kind === 'sidewalk';
+    out.edge = isRoad ? 0 : (isDirt ? 10 : (cs.kind === 'sidewalk' ? 4 : 40));
     out.shoulder = cs.kind === 'sidewalk';
-    out.surf = (isRoad || cs.kind === 'sidewalk') ? SURF.tarmac : SURF.rough;
+    out.surf = (isRoad || cs.kind === 'sidewalk' || cs.kind === 'seawall') ? SURF.tarmac : (isDirt ? SURF.dirt : SURF.rough);
     return out;
   }
   const tr = W.track;
@@ -4570,6 +4660,8 @@ function stepRun(run, inp, fx) {
     } else { run.wrongT = 0; run.wrongSndT = 0; }
     if (run.tick % 12 === 0) run.rec.push(Math.round(car.x * 2), Math.round(car.y * 2), Math.round(car.a * 100));
   }
+  // Keep car inside New Liberty seawall boundary (bounce cleanly off stone edge)
+  if (run.W.isCity) { const LIM = CITY_ISLAND_MAX - 22; if (Math.abs(car.x) > LIM) { car.x = Math.sign(car.x) * LIM; car.vx *= -0.45; } if (Math.abs(car.y) > LIM) { car.y = Math.sign(car.y) * LIM; car.vy *= -0.45; } }
   // rescue
   if (car.sink > 0.55) { if (fx) fx.msg('Recovered +3s'); resetCar(run, 3); }
   else if (car.edge > 1400 && run.mode !== 'free') { if (fx) fx.msg('Recovered'); resetCar(run, 0); }
@@ -4891,6 +4983,7 @@ function renderFrame(G, dt, opts) {
   opts = opts || {};
   const ctx = V.ctx, W = V.W, H = V.H, world = G.W, run = opts.run || G.run, otherCar = opts.otherCar || null;
   V.frame++;
+  if (world.isCity) updateCityClimate(world, G.time);
   camMatrix();
   const th = world.theme;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -5234,6 +5327,7 @@ function renderFrame(G, dt, opts) {
     if (tod.glow) { const g = ctx.createLinearGradient(0, 0, W, H * 0.6); g.addColorStop(0, 'rgba(' + tod.glow[0] + ',' + tod.glow[1] + ',' + tod.glow[2] + ',' + tod.glow[3] + ')'); g.addColorStop(1, 'rgba(255,120,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
     if (tod.lights && tod.dark >= 1 && world.country.id === 'se') drawAurora(ctx, G.time);
   }
+  if (world.isCity && world.season && world.season.tint) { ctx.fillStyle = world.season.tint; ctx.fillRect(0, 0, W, H); }
   drawWeather(ctx, dt, G.time, car);
 }
 function renderSplitScreen(G, dt) {
@@ -7689,9 +7783,46 @@ const UI = (() => {
       }
       if (_isCyc) { const _ss = $('h-ss'); if (_ss) _ss.textContent = run.W.stage.name.toUpperCase(); }
     }
-    if (mapT <= 0 && mapBase) {
-      mapT = 0.1; const c = $('h-map').getContext('2d'), inf = mapBase.info;
-      c.clearRect(0, 0, 240, 240); c.drawImage(mapBase, 0, 0);
+    if (mapT <= 0 && (mapBase || run.W.isCity)) {
+      mapT = 0.1; const c = $('h-map').getContext('2d');
+      let inf;
+      if (run.W.isCity) {
+        if (!window._svCityMiniCv) {
+          const mc = makeCanvas(240, 240), mx = mc.getContext('2d');
+          const S = 240, SPAN = CITY_ISLAND_MAX + 120;
+          const mImg = mx.createImageData(S, S), md = mImg.data;
+          for (let py = 0; py < S; py++) {
+            const wy = (py / S * 2 - 1) * SPAN;
+            for (let px = 0; px < S; px++) {
+              const wx = (px / S * 2 - 1) * SPAN;
+              const cs = citySample(wx, wy);
+              let col = 0x2c4a26;
+              if (cs.kind === 'water') col = 0x0e2a45;
+              else if (cs.kind === 'seawall') col = 0x64748b;
+              else if (cs.kind === 'road') col = 0x1e293b;
+              else if (cs.kind === 'ring') col = 0x334155;
+              else if (cs.kind === 'dirt') col = 0x926a40;
+              else if (cs.kind === 'farm') col = 0xb89635;
+              else if (cs.kind === 'park') col = 0x22c55e;
+              else if (cs.kind === 'sidewalk') col = 0x64748b;
+              else if (cs.kind === 'block') {
+                const ring = Math.max(Math.abs(cs.bx + 0.5), Math.abs(cs.by + 0.5));
+                col = ring <= 1.6 ? 0x2563eb : (ring <= 2.6 ? 0xb45309 : 0x7c5a43);
+              }
+              const k = (py * S + px) * 4;
+              md[k] = col >> 16; md[k + 1] = (col >> 8) & 255; md[k + 2] = col & 255; md[k + 3] = 255;
+            }
+          }
+          mx.putImageData(mImg, 0, 0);
+          window._svCityMiniCv = mc;
+        }
+        const SPAN = CITY_ISLAND_MAX + 120;
+        inf = { ox: 0, oy: 0, sc: 240 / (SPAN * 2), m: { x0: -SPAN, y0: -SPAN } };
+        c.clearRect(0, 0, 240, 240); c.drawImage(window._svCityMiniCv, 0, 0);
+      } else {
+        inf = mapBase.info;
+        c.clearRect(0, 0, 240, 240); c.drawImage(mapBase, 0, 0);
+      }
       // Conical rotating radar sweep wedge + pulsing range ring
       const swAng = (G.time * 1.45) % TAU;
       c.save();
@@ -7759,7 +7890,8 @@ const UI = (() => {
       const _pct = Math.round(clamp((car.fi - run.W.track.startI) / Math.max(1, run.W.track.finishI - run.W.track.startI), 0, 1) * 100);
       c.fillStyle = 'rgba(6,10,20,0.82)'; c.beginPath(); c.roundRect(14, 210, 212, 20, 6); c.fill();
       c.fillStyle = '#38bdf8'; c.font = 'bold 10px monospace'; c.textAlign = 'left';
-      c.fillText('GPS ' + _pct + '%', 22, 223);
+      const _sTxt = run.W.isCity && run.W.season ? (run.W.season.name.slice(0, 3) + '·' + run.W.season.weather.toUpperCase() + '·' + (run.W.clockStr || '')) : ('GPS ' + _pct + '%');
+      c.fillText(_sTxt, 22, 223);
       c.fillStyle = '#e2e8f0'; c.textAlign = 'right';
       c.fillText(Math.round(car.speed / 7.5 * 3.6) + ' KM/H', 218, 223);
     }
