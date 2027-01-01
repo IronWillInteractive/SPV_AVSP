@@ -2967,14 +2967,16 @@ const CITY_WALK = 18;        // 18px concrete sidewalk around every block
 const CITY_GRID_MAX = 1312;  // 7x7 block city footprint ([-1312..+1312])
 const CITY_RING_R = 1620;    // countryside beltway ring highway radius
 const CITY_RING_HALF = 46;   // 92px wide countryside beltway
-const CITY_ISLAND_MAX = 2080;// hard river/coastal boundary (no endless empty field!)
+const CITY_TUNDRA_R = 2350;  // 1700..2350 = frosty tundra frontier
+const CITY_CANYON_R = 3250;  // 2350..3250 = red sandstone canyons & mesas
+const CITY_ISLAND_MAX = 4600;// 3250..4600 = barren white salt flats (OFF THE GRID!)
+const CITY_OFFGRID_R = 2150; // past this line: OFF THE GRID — high-stakes bust!
 
 function citySample(wx, wy) {
   const ax = Math.abs(wx), ay = Math.abs(wy);
   const ringD = Math.max(ax, ay);
-  // River / bay coastal boundary wrapping the whole island
-  if (ringD > CITY_ISLAND_MAX) return { kind: 'water', ringD };
-  if (ringD > CITY_ISLAND_MAX - 24) return { kind: 'seawall', ringD };
+  // Outer canyon rim boundary way past the barren salt flats
+  if (ringD > CITY_ISLAND_MAX) return { kind: 'canyon_wall', ringD };
   const inRing = Math.abs(ringD - CITY_RING_R) <= CITY_RING_HALF && ringD <= CITY_RING_R + CITY_RING_HALF;
   if (ax <= CITY_GRID_MAX + CITY_ROAD_HALF && ay <= CITY_GRID_MAX + CITY_ROAD_HALF) {
     const mx = ((wx + CITY_CELL * 0.5) % CITY_CELL + CITY_CELL) % CITY_CELL - CITY_CELL * 0.5;
@@ -3000,6 +3002,15 @@ function citySample(wx, wy) {
       if (ax < 1980 && ay < 1980 && dDiag1 > 46) return { kind: 'farm', ringD };
     }
   }
+  if (ringD >= CITY_CANYON_R) return { kind: 'salt', ringD };
+  if (ringD >= CITY_TUNDRA_R) {
+    if (Math.abs(ax - ay) < 28 || ax < 30 || ay < 30) return { kind: 'dirt', ringD };
+    return { kind: 'canyon', ringD };
+  }
+  if (ringD >= 1880) {
+    if (Math.abs(ax - ay) < 28 || ax < 30 || ay < 30) return { kind: 'dirt', ringD };
+    return { kind: 'tundra', ringD };
+  }
   return { kind: 'country' };
 }
 
@@ -3015,7 +3026,19 @@ function renderCityChunk(W, cx, cy) {
       const cs = citySample(wx, wy);
       const hp = hash2(wx, wy, seed);
       let col = 0x416336;
-      if (cs.kind === 'water') {
+      if (cs.kind === 'canyon_wall') {
+        col = (hp & 3) === 0 ? 0x6c331e : 0x874329;
+      } else if (cs.kind === 'tundra') {
+        const drift = ((Math.floor(wx * 0.04 + wy * 0.05) + (hp & 3)) & 7) === 0;
+        col = drift ? 0xd8e6f2 : ((hp & 3) === 0 ? 0x9fb3c4 : 0xb9cad8);
+      } else if (cs.kind === 'canyon') {
+        const strata = ((Math.floor((wx * 0.03 + wy * 0.04) * 2) + (hp & 1)) & 3);
+        col = strata === 0 ? 0xa34d2d : strata === 1 ? 0xbc623a : (hp & 3) === 0 ? 0x873c22 : 0xc87447;
+      } else if (cs.kind === 'salt') {
+        // Blinding cracked alkaline white salt flats (hex-like crust cracks)
+        const crack = (((Math.floor(wx) + Math.floor(wy * 0.5)) % 26 + 26) % 26 === 0) || (((Math.floor(wx * 0.5) - Math.floor(wy)) % 26 + 26) % 26 === 0);
+        col = crack ? 0xbec8d4 : ((hp & 3) === 0 ? 0xe4eaf0 : 0xf1f5f9);
+      } else if (cs.kind === 'water') {
         const wave = ((Math.floor(wx * 0.14 + wy * 0.08) + (hp & 3)) & 7) === 0;
         col = wave ? 0x3b82b8 : ((hp & 3) === 0 ? 0x173753 : 0x1e476a);
       } else if (cs.kind === 'seawall') {
@@ -3151,6 +3174,20 @@ function placeCityScenery(W) {
     if (cs.kind !== 'country') continue;
     addC(rnd() < 0.55 ? 'pine' : 'oak', tx, ty, rnd() * TAU);
   }
+  // Outer Tundra snowpines & rocks (1880..2350)
+  for (let i = 0; i < 120; i++) {
+    const ang = rnd() * TAU, rad = 1920 + rnd() * 410;
+    const tx = Math.cos(ang) * rad, ty = Math.sin(ang) * rad;
+    const cs = citySample(tx, ty);
+    if (cs.kind === 'tundra') addC(rnd() < 0.72 ? 'snowpine' : 'snowrock', tx, ty, rnd() * TAU);
+  }
+  // Outer Red Canyon mesas & redrock spires (2350..3250)
+  for (let i = 0; i < 110; i++) {
+    const ang = rnd() * TAU, rad = 2400 + rnd() * 820;
+    const tx = Math.cos(ang) * rad, ty = Math.sin(ang) * rad;
+    const cs = citySample(tx, ty);
+    if (cs.kind === 'canyon') addC(rnd() < 0.35 ? 'mesa' : (rnd() < 0.75 ? 'redrock' : 'sandrock'), tx, ty, rnd() * TAU);
+  }
   // Spatial grid index
   let gx0 = 1e9, gy0 = 1e9, gx1 = -1e9, gy1 = -1e9;
   for (let i = 0; i < W.ox.length; i++) { if (W.ox[i] < gx0) gx0 = W.ox[i]; if (W.ox[i] > gx1) gx1 = W.ox[i]; if (W.oy[i] < gy0) gy0 = W.oy[i]; if (W.oy[i] > gy1) gy1 = W.oy[i]; }
@@ -3264,7 +3301,7 @@ function surfaceAt(W, x, y, hintFi, out) {
     out.on = isRoad || isDirt || cs.kind === 'sidewalk';
     out.edge = isRoad ? 0 : (isDirt ? 10 : (cs.kind === 'sidewalk' ? 4 : 40));
     out.shoulder = cs.kind === 'sidewalk';
-    out.surf = (isRoad || cs.kind === 'sidewalk' || cs.kind === 'seawall') ? SURF.tarmac : (isDirt ? SURF.dirt : SURF.rough);
+    out.surf = (isRoad || cs.kind === 'sidewalk' || cs.kind === 'salt') ? SURF.tarmac : (cs.kind === 'tundra' ? SURF.snow : (isDirt || cs.kind === 'canyon' ? SURF.dirt : SURF.rough));
     return out;
   }
   const tr = W.track;
@@ -4661,7 +4698,42 @@ function stepRun(run, inp, fx) {
     if (run.tick % 12 === 0) run.rec.push(Math.round(car.x * 2), Math.round(car.y * 2), Math.round(car.a * 100));
   }
   // Keep car inside New Liberty seawall boundary (bounce cleanly off stone edge)
-  if (run.W.isCity) { const LIM = CITY_ISLAND_MAX - 22; if (Math.abs(car.x) > LIM) { car.x = Math.sign(car.x) * LIM; car.vx *= -0.45; } if (Math.abs(car.y) > LIM) { car.y = Math.sign(car.y) * LIM; car.vy *= -0.45; } }
+  if (run.W.isCity) {
+    const LIM = CITY_ISLAND_MAX - 32;
+    if (Math.abs(car.x) > LIM) { car.x = Math.sign(car.x) * LIM; car.vx *= -0.45; }
+    if (Math.abs(car.y) > LIM) { car.y = Math.sign(car.y) * LIM; car.vy *= -0.45; }
+    const distR = Math.max(Math.abs(car.x), Math.abs(car.y));
+    const wasOff = !!run.offGrid;
+    run.offGrid = distR > CITY_OFFGRID_R;
+    if (run.offGrid && !wasOff && fx) {
+      fx.msg('⚠ OFF THE GRID — YOU\'RE ON YOUR OWN!');
+      if (typeof Audio2 !== 'undefined' && Audio2.wrongWay) Audio2.wrongWay();
+    } else if (!run.offGrid && wasOff && fx) {
+      fx.msg('BACK IN METRO RANGE');
+    }
+    // High-stakes Off-The-Grid police bust: lose car (pink slip!), cash, left in a broken beater!
+    if (run.offGrid && run.pursuit && run.pursuit.on && run.pursuit.cops && run.pursuit.cops.length) {
+      let nearestCop = 9999;
+      for (const cp of run.pursuit.cops) nearestCop = Math.min(nearestCop, Math.hypot(car.x - cp.x, car.y - cp.y));
+      if (nearestCop < 64 && car.speed < 48) {
+        run.offBustT = (run.offBustT || 0) + dt;
+        if (run.offBustT > 2.2) {
+          run.offBustT = 0;
+          // Seize pink slip of current car (if not starter pikku), wipe all cash, spawn broken smoking beater!
+          const lostId = car.spec ? car.spec.id : '';
+          if (lostId && lostId !== 'pikku' && Save.d && Save.d.owned) { delete Save.d.owned[lostId]; }
+          if (Save.d) { Save.d.cash = 0; Save.d.car = 'pikku'; Save.store(); }
+          run.car = makeCar('pikku', 0);
+          run.car.x = 0; run.car.y = -1580; run.car.a = 0;
+          run.car.shield = 0; run.car.dmgHits = 12; run.car.dmgPull = 0.25; run.car.dmgWobble = 0.28; run.car.dmgDrag = 0.22;
+          if (typeof deformCarAt === 'function') { deformCarAt(run.car, run.car.x + 12, run.car.y, 130); deformCarAt(run.car, run.car.x - 10, run.car.y + 4, 120); }
+          run.offGrid = false;
+          if (fx) fx.msg('BUSTED OFF GRID! CAR & CASH SEIZED — LEFT WITH BROKEN BEATER');
+          if (typeof Audio2 !== 'undefined' && Audio2.wrongWay) Audio2.wrongWay();
+        }
+      } else { run.offBustT = Math.max(0, (run.offBustT || 0) - dt * 0.5); }
+    }
+  }
   // rescue
   if (car.sink > 0.55) { if (fx) fx.msg('Recovered +3s'); resetCar(run, 3); }
   else if (car.edge > 1400 && run.mode !== 'free') { if (fx) fx.msg('Recovered'); resetCar(run, 0); }
@@ -7787,9 +7859,9 @@ const UI = (() => {
       mapT = 0.1; const c = $('h-map').getContext('2d');
       let inf;
       if (run.W.isCity) {
-        if (!window._svCityMiniCv) {
+        if (!window._svCityMiniCv5) { window._svCityMiniCv5 = true; window._svCityMiniCv = null; } if (!window._svCityMiniCv) {
           const mc = makeCanvas(240, 240), mx = mc.getContext('2d');
-          const S = 240, SPAN = CITY_ISLAND_MAX + 120;
+          const S = 240, SPAN = CITY_ISLAND_MAX;
           const mImg = mx.createImageData(S, S), md = mImg.data;
           for (let py = 0; py < S; py++) {
             const wy = (py / S * 2 - 1) * SPAN;
@@ -7803,6 +7875,10 @@ const UI = (() => {
               else if (cs.kind === 'ring') col = 0x334155;
               else if (cs.kind === 'dirt') col = 0x926a40;
               else if (cs.kind === 'farm') col = 0xb89635;
+              else if (cs.kind === 'tundra') col = 0xb6c8d8;
+              else if (cs.kind === 'canyon') col = 0xb85e38;
+              else if (cs.kind === 'salt') col = 0xe8edf2;
+              else if (cs.kind === 'canyon_wall') col = 0x5b2b18;
               else if (cs.kind === 'park') col = 0x22c55e;
               else if (cs.kind === 'sidewalk') col = 0x64748b;
               else if (cs.kind === 'block') {
@@ -7816,7 +7892,7 @@ const UI = (() => {
           mx.putImageData(mImg, 0, 0);
           window._svCityMiniCv = mc;
         }
-        const SPAN = CITY_ISLAND_MAX + 120;
+        const SPAN = CITY_ISLAND_MAX;
         inf = { ox: 0, oy: 0, sc: 240 / (SPAN * 2), m: { x0: -SPAN, y0: -SPAN } };
         c.clearRect(0, 0, 240, 240); c.drawImage(window._svCityMiniCv, 0, 0);
       } else {
@@ -7890,7 +7966,9 @@ const UI = (() => {
       const _pct = Math.round(clamp((car.fi - run.W.track.startI) / Math.max(1, run.W.track.finishI - run.W.track.startI), 0, 1) * 100);
       c.fillStyle = 'rgba(6,10,20,0.82)'; c.beginPath(); c.roundRect(14, 210, 212, 20, 6); c.fill();
       c.fillStyle = '#38bdf8'; c.font = 'bold 10px monospace'; c.textAlign = 'left';
-      const _sTxt = run.W.isCity && run.W.season ? (run.W.season.name.slice(0, 3) + '·' + run.W.season.weather.toUpperCase() + '·' + (run.W.clockStr || '')) : ('GPS ' + _pct + '%');
+      const _sTxt = run.W.isCity
+        ? (run.offGrid ? '⚠ OFF GRID' : (run.W.season ? (run.W.season.name.slice(0, 3) + '·' + run.W.season.weather.toUpperCase() + '·' + (run.W.clockStr || '')) : 'METRO'))
+        : ('GPS ' + _pct + '%');
       c.fillText(_sTxt, 22, 223);
       c.fillStyle = '#e2e8f0'; c.textAlign = 'right';
       c.fillText(Math.round(car.speed / 7.5 * 3.6) + ' KM/H', 218, 223);
