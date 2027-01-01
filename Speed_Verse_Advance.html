@@ -6560,8 +6560,8 @@ const UI = (() => {
           '<div class="mfoot"><span>' + CARS.length + ' Vehicles in Garage</span><em>Open Workshop →</em></div>' +
         '</button>' +
         '<button class="mtile" style="--mc:#38bdf8" data-a="online">' +
-          '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Direct P2P</span><span class="micon">🌐</span></div>' +
-          '<div><b>Online Lobby</b><p>Up to 3 players side-by-side in the car lobby — plus AI racers, cops &amp; choppers.</p></div>' +
+          '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Multiplayer</span><span class="micon">🌐</span></div>' +
+          '<div><b>Online Mode</b><p>Up to 3 players side-by-side in the car lobby — plus AI racers, cops &amp; choppers.</p></div>' +
           '<div class="mfoot"><span>3 Players + AI</span><em>Play Online →</em></div>' +
         '</button>' +
         '<button class="mtile" style="--mc:#e2e8f0" data-a="quickplay">' +
@@ -6628,7 +6628,7 @@ const UI = (() => {
           '</div></div>').join('') +
         '</div>' +
         '<div style="font-size:10px;color:#94a3b8;margin-bottom:8px;text-align:center">Room allows up to 3 players side-by-side · AI racers, cops &amp; choppers fill the track</div>' +
-        '<div class="pl-list">' + pls.map(p => '<div class="pl-item"><b>' + p.n + (p.h ? ' <span style="color:#f2a33a">★ HOST</span>' : '') + '</b><span style="color:#94a3b8;font-size:11px">' + (p.car || 'car') + '</span></div>').join('') + '</div>' +
+        '<details style="margin-top:8px;border:1px solid rgba(56,189,248,.22);border-radius:8px;padding:6px 8px;background:rgba(4,8,16,.55)">' + '<summary style="cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.8px;color:#38bdf8;text-transform:uppercase">Local / P2P SDP Fallback (No Server)</summary>' + '<div style="display:flex;flex-direction:column;gap:5px;margin-top:6px">' + '<textarea id="sdp-box" rows="2" placeholder="Paste SDP Offer or Answer here..." style="width:100%;font-size:10px;background:#0a0f1c;color:#cbd5e1;border:1px solid rgba(255,255,255,.15);border-radius:5px;padding:4px 6px;resize:none"></textarea>' + '<div style="display:flex;gap:4px;flex-wrap:wrap">' + '<button class="btn sm" style="flex:1;font-size:10px" data-a="sdpoffer">Create Offer</button>' + '<button class="btn sm" style="flex:1;font-size:10px" data-a="sdpjoin">Join Offer</button>' + '<button class="btn sm" style="flex:1;font-size:10px" data-a="sdpans">Accept Answer</button>' + '</div></div></details>' + '<div class="pl-list">' + pls.map(p => '<div class="pl-item"><b>' + p.n + (p.h ? ' <span style="color:#f2a33a">★ HOST</span>' : '') + '</b><span style="color:#94a3b8;font-size:11px">' + (p.car || 'car') + '</span></div>').join('') + '</div>' +
         (ns.role === 'host' ? '<button class="btn go" style="width:100%;margin-top:12px" data-a="mpstart">▶ Start Online Race</button>' : '') +
         (ns.role !== 'off' ? '<button class="btn sm" style="width:100%;margin-top:8px" data-a="mpleave">Leave Lobby</button>' : '') +
         '</div></div></div></div></section>';
@@ -6858,6 +6858,9 @@ const UI = (() => {
       case 'mphost': { const nm = ($('mp-name') && $('mp-name').value) || 'Host', sid = ($('mp-stage') && $('mp-stage').value) || nextStage().id; SpeedverseNet.host(nm, sid); show('online'); } break;
       case 'mpjoin': { const nm = ($('mp-name') && $('mp-name').value) || 'Racer', cd = ($('mp-code') && $('mp-code').value) || ''; SpeedverseNet.join(cd, nm); } break;
       case 'mpinvite': SpeedverseNet.copyInvite(); break;
+        case 'sdpoffer': DirectSDP.createOffer().catch(() => toast('SDP Offer failed')); break;
+        case 'sdpjoin': DirectSDP.acceptOffer(($('sdp-box') && $('sdp-box').value) || '').catch(() => toast('Invalid SDP Offer')); break;
+        case 'sdpans': DirectSDP.acceptAnswer(($('sdp-box') && $('sdp-box').value) || '').catch(() => toast('Invalid SDP Answer')); break;
       case 'mpstart': { const sid = ($('mp-stage') && $('mp-stage').value) || SpeedverseNet.state.stageId; SpeedverseNet.startMatch(sid); } break;
       case 'mpleave': SpeedverseNet.leave(); show('online'); break;
       case 'garage': Audio2.click(); show('garage', v || 'title'); break;
@@ -7653,6 +7656,66 @@ const UI = (() => {
     };
     _mpTtRaf = requestAnimationFrame(draw);
   };
+
+  // Pure browser-to-browser WebRTC SDP fallback (zero server needed if room-code signaling is blocked)
+  const DirectSDP = (() => {
+    let pc = null, dc = null, status = 'Idle';
+    const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+    const waitIce = (conn) => new Promise(res => {
+      if (conn.iceGatheringState === 'complete') return res();
+      const t = setTimeout(res, 2800);
+      conn.addEventListener('icegatheringstatechange', () => {
+        if (conn.iceGatheringState === 'complete') { clearTimeout(t); res(); }
+      });
+    });
+    const enc = (desc) => btoa(unescape(encodeURIComponent(JSON.stringify(desc))));
+    const dec = (str) => JSON.parse(decodeURIComponent(escape(atob(str.trim()))));
+    const wireDc = (ch) => {
+      dc = ch;
+      ch.onopen = () => { status = 'Connected P2P!'; toast('Direct SDP P2P connected!'); };
+      ch.onclose = () => { status = 'Closed'; };
+      ch.onmessage = (ev) => {
+        try {
+          const m = JSON.parse(ev.data);
+          if (m && m.t === 'chat' && typeof addChat === 'function') addChat(m.n || 'P2P', m.x);
+        } catch (_) {}
+      };
+    };
+    async function createOffer() {
+      pc = new RTCPeerConnection(ICE);
+      wireDc(pc.createDataChannel('sv_direct'));
+      const off = await pc.createOffer();
+      await pc.setLocalDescription(off);
+      await waitIce(pc);
+      const code = enc(pc.localDescription);
+      status = 'Offer copied — send to friend';
+      try { await navigator.clipboard.writeText(code); toast('Direct SDP Offer copied!'); } catch { toast('SDP Offer ready in box'); }
+      const box = document.getElementById('sdp-box'); if (box) box.value = code;
+      return code;
+    }
+    async function acceptOffer(code) {
+      if (!code || !code.trim()) { toast('Paste host SDP Offer first'); return ''; }
+      pc = new RTCPeerConnection(ICE);
+      pc.ondatachannel = (e) => wireDc(e.channel);
+      await pc.setRemoteDescription(dec(code));
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await waitIce(pc);
+      const out = enc(pc.localDescription);
+      status = 'Answer copied — send back to host';
+      try { await navigator.clipboard.writeText(out); toast('SDP Answer copied! Send to host'); } catch { toast('SDP Answer ready in box'); }
+      const box = document.getElementById('sdp-box'); if (box) box.value = out;
+      return out;
+    }
+    async function acceptAnswer(code) {
+      if (!pc || !code || !code.trim()) { toast('Generate offer & paste answer first'); return; }
+      await pc.setRemoteDescription(dec(code));
+      status = 'Connecting P2P...';
+      toast('Connecting Direct P2P...');
+    }
+    return { createOffer, acceptOffer, acceptAnswer, getStatus: () => status, send: (obj) => { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(obj)); } };
+  })();
+  window.DirectSDP = DirectSDP;
 
   // ----- Online Multiplayer (BeyondProtocol-Lite PeerJS 1.5.5 Spec) -----
   const NET_CFG = { proto: 1, prefix: 'sv-adv-v1-', abc: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', codeLen: 5, maxPlayers: 3, liveUrl: 'https://ironwillinteractive.github.io/SPV_AVSP/', pubNominalMs: 66, snapDist: 90, smoothRate: 14, chatGapMs: 400 };
