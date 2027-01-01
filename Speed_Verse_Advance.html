@@ -6714,11 +6714,11 @@ const UI = (() => {
         '<div class="panel s2p-card" style="border-top:3px solid #ff5a1f"><span class="pix" style="color:#ff5a1f">PLAYER 1 · LEFT SCREEN</span>' +
         '<canvas id="s2p-c1" width="140" height="105"></canvas>' +
         '<div class="s2p-pick"><button class="arr" data-a="p1prev">' + ICON_BACK + '</button><b>' + c1.name + '</b><button class="arr" data-a="p1next">' + ICON_FWD + '</button></div>' +
-        '<span style="font-size:11px;color:#cbd5e1">' + (JoyConSV.status().L ? 'Left Joy-Con ✓ · Stick · A/SR Gas · B Brk · X/SL Drift' : 'WASD + F · Q Portal · C Cam') + '</span><div class="seg" style="margin-top:4px"><button data-a="setcam1" data-v="fixed" class="' + (set().cam === 'fixed' ? 'on' : '') + '">Fixed</button><button data-a="setcam1" data-v="chase" class="' + (set().cam === 'chase' ? 'on' : '') + '">Steady</button><button data-a="setcam1" data-v="tight" class="' + (set().cam === 'tight' ? 'on' : '') + '">Tight</button></div></div>' +
+        '<span style="font-size:11px;color:#cbd5e1">' + (JoyConSV.status().L ? 'Left Joy-Con ✓ · Right=Gas · Bottom=Brk · Left/SL=Drift · Top=Reset · SR=NOS' : 'WASD + F · Q Portal · C Cam') + '</span><div class="seg" style="margin-top:4px"><button data-a="setcam1" data-v="fixed" class="' + (set().cam === 'fixed' ? 'on' : '') + '">Fixed</button><button data-a="setcam1" data-v="chase" class="' + (set().cam === 'chase' ? 'on' : '') + '">Steady</button><button data-a="setcam1" data-v="tight" class="' + (set().cam === 'tight' ? 'on' : '') + '">Tight</button></div></div>' +
         '<div class="panel s2p-card" style="border-top:3px solid #28b5f5"><span class="pix" style="color:#28b5f5">PLAYER 2 · RIGHT SCREEN</span>' +
         '<canvas id="s2p-c2" width="140" height="105"></canvas>' +
         '<div class="s2p-pick"><button class="arr" data-a="p2prev">' + ICON_BACK + '</button><b>' + c2.name + '</b><button class="arr" data-a="p2next">' + ICON_FWD + '</button></div>' +
-        '<span style="font-size:11px;color:#cbd5e1">' + (JoyConSV.status().R ? 'Right Joy-Con ✓ · Stick · A/SR Gas · B Brk · X/SL Drift' : 'Arrows + / · . Portal · V Cam') + '</span><div class="seg" style="margin-top:4px"><button data-a="setcam2" data-v="fixed" class="' + ((set().cam2 || 'fixed') === 'fixed' ? 'on' : '') + '">Fixed</button><button data-a="setcam2" data-v="chase" class="' + (set().cam2 === 'chase' ? 'on' : '') + '">Steady</button><button data-a="setcam2" data-v="tight" class="' + (set().cam2 === 'tight' ? 'on' : '') + '">Tight</button></div></div>' +
+        '<span style="font-size:11px;color:#cbd5e1">' + (JoyConSV.status().R ? 'Right Joy-Con ✓ · Right=Gas · Bottom=Brk · Left/SL=Drift · Top=Reset · SR=NOS' : 'Arrows + / · . Portal · V Cam') + '</span><div class="seg" style="margin-top:4px"><button data-a="setcam2" data-v="fixed" class="' + ((set().cam2 || 'fixed') === 'fixed' ? 'on' : '') + '">Fixed</button><button data-a="setcam2" data-v="chase" class="' + (set().cam2 === 'chase' ? 'on' : '') + '">Steady</button><button data-a="setcam2" data-v="tight" class="' + (set().cam2 === 'tight' ? 'on' : '') + '">Tight</button></div></div>' +
         '</div>' +
         '<button class="btn go" style="width:100%" data-a="start2p">Start 2P Split-Screen Race<small>Side-by-side · Shared world, AI cops, chopper &amp; collisions</small></button>' +
         '</div></div></section>';
@@ -6743,7 +6743,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Vibration</b><span>On phones that support it</span></div>' + seg('vib', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>AI Cops &amp; Chopper</b><span>Interceptor PD cruisers &amp; Chopper 7 spotlight pursuit</span></div>' + seg('pursuit', [[0, 'Off'], [1, 'On'], [2, 'Intense']]) + '</div>' +
         '<div class="panel opt"><div><b>Police Flash Strobe</b><span>Red/white/blue flashing lightbar glow</span></div>' + seg('policeFlash', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Joy-Con Sideways</b><span>Auto detects Left/Right/L+R Joy-Cons (from IsoMarble). Gas=A/SR, Brake=B, Drift=X/SL, Reset=Y, Pause=+/−</span></div>' + seg('joyMode', [['auto', 'Auto'], ['left', 'Left'], ['right', 'Right'], ['pad', 'Std']]) + '</div>' +
+        '<div class="panel opt"><div><b>Joy-Con Sideways</b><span>Unified overhead 1:1 map (L/R Joy-Con, Xbox 360/One/PowerA, DualShock, DualSense): Right=Gas, Bottom=Brake, Left/SL/LB=Drift, Top=Reset, SR/RB=NOS, L-Stick=Steer (R-Stick unused), Click=Cam, +/−/Start=Pause</span></div>' + seg('joyMode', [['auto', 'Auto'], ['left', 'Left'], ['right', 'Right'], ['pad', 'Std']]) + '</div>' +
         '<div class="panel opt"><div><b>Joy-Con WebHID</b><span id="jc-status">Checking controllers…</span></div><button class="btn sm" data-a="jcconnect">Connect Joy-Con</button></div>' +
         '<div class="panel opt"><div><b>Shadows</b><span>Turn off if the game runs slowly</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Full screen</b></div><button class="btn sm" data-a="full">Toggle</button></div>' +
@@ -6755,7 +6755,7 @@ const UI = (() => {
       return '<section class="screen"><div class="panel dlg"><h2>How to drive</h2>' +
         (touchMode ? '<div class="keys"><kbd>Left pad</kbd><span>Steer. Slide your thumb between the two arrows</span><kbd>Brake</kbd><span>Slow down. Hold when stopped to reverse</span><kbd>Handbrake</kbd><span>Kick the tail out for hairpins</span>' + (auto ? '<kbd>Gas</kbd><span>The car accelerates by itself. Change this in Settings</span>' : '<kbd>Gas</kbd><span>Accelerate</span>') + '</div>'
           : (JoyConSV.status().L || JoyConSV.status().R)
-          ? '<div class="keys"><kbd>Sideways Stick</kbd><span>Steer (auto-rotated for L or R Joy-Con)</span><kbd>A / SR</kbd><span>Accelerate / NOS</span><kbd>B</kbd><span>Brake &amp; reverse</span><kbd>X / SL</kbd><span>Handbrake / Deploy Portal</span><kbd>Y</kbd><span>Reset car</span><kbd>+ / −</kbd><span>Pause</span><kbd>Stick Click</kbd><span>Switch camera</span></div>'
+          ? '<div class="keys"><kbd>Left Stick</kbd><span>Steer (Right Stick unused on Xbox/PS pads)</span><kbd>Right Face (B / ○)</kbd><span>Gas / Accelerate (or RT / R2)</span><kbd>Bottom Face (A / ✕)</kbd><span>Brake &amp; reverse (or LT / L2)</span><kbd>Left Face / SL / LB</kbd><span>Handbrake / Drift</span><kbd>Top Face (Y / △)</kbd><span>Reset car</span><kbd>SR / RB / R1</kbd><span>NOS Boost (+ Gas)</span><kbd>+ / − / Start</kbd><span>Pause / Radio</span><kbd>Stick Click</kbd><span>Switch camera</span></div>'
           : '<div class="keys"><kbd>Arrows / WASD</kbd><span>Steer, accelerate, brake and reverse</span><kbd>Space</kbd><span>Handbrake, for hairpins</span><kbd>N / E</kbd><span>NOS Boost</span><kbd>Q</kbd><span>Deploy Portal Pickup</span><kbd>R</kbd><span>Reset car</span><kbd>C</kbd><span>Switch camera</span><kbd>Esc</kbd><span>Pause</span></div><p>Pair Left/Right Joy-Cons via Bluetooth or WebHID for automatic sideways prompts.</p>') +
         '<p>The cards at the top are pace notes. The number is how tight the corner is: 1 is a hairpin, 6 is nearly straight.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Go</button></div></section>';
     },
@@ -7404,9 +7404,13 @@ const UI = (() => {
     const JOY_DEAD = 0.12;
     const BRAKE_SKIP_BTNS = new Set([6, 7]); // ZL / ZR always skipped
     const SPLIT_NOP_PAD0 = new Set([4, 5]);  // L shoulders active merged-only, no-op in split
+    // Unified overhead physical layout (identical from above on L Joy-Con, R Joy-Con, Xbox 360/One/PowerA, DualShock, DualSense):
+    //   RIGHT face = Gas | BOTTOM face = Brake | LEFT face = Handbrake | TOP face = Reset
+    //   Top-Right shoulder (SR/RB/R1) = NOS (+Gas) | Top-Left shoulder (SL/LB/L1) = Handbrake
+    //   Left Stick = Steer (extra Right Stick unused) | Stick Click = Camera | -/+/Start/Options = Pause
     const DEFAULT_BINDS = {
-      L: { gas: 14, gasAlt: 19, brake: 12, hb: 13, hbAlt: 18, reset: 15, pause: 8, pauseAlt: 17, cam: 10 },
-      R: { gas: 1, gasAlt: 21, brake: 0, hb: 3, hbAlt: 20, reset: 2, pause: 9, pauseAlt: 16, cam: 11 },
+      L: { gas: 13, nos: 19, brake: 14, hb: 12, hbAlt: 18, reset: 15, pause: 8, pauseAlt: 17, cam: 10 },
+      R: { gas: 3,  nos: 21, brake: 1,  hb: 0,  hbAlt: 20, reset: 2,  pause: 9, pauseAlt: 16, cam: 11 },
     };
     const joyIsCombined = (gp) => {
       if (!gp || !gp.id) return false;
@@ -7492,8 +7496,8 @@ const UI = (() => {
       return {
         on: true, isJoyCon: true, side,
         steer: clamp(s.fx, -1, 1),
-        thr: (hit(b.gas) || hit(b.gasAlt) || (!splitMode && side === 'L' && hit(5))) ? 1 : 0,
-        nos: !!hit(b.gasAlt),
+        thr: (hit(b.gas) || hit(b.nos) || (!splitMode && side === 'L' && hit(5))) ? 1 : 0,
+        nos: !!hit(b.nos),
         brk: hit(b.brake) ? 1 : 0,
         hb: !!(hit(b.hb) || hit(b.hbAlt) || (!splitMode && side === 'L' && hit(4))),
         reset: hit(b.reset),
@@ -7517,11 +7521,11 @@ const UI = (() => {
       const buttons = Array.from({ length: 22 }, () => ({ pressed: false, value: 0 }));
       const setB = (i, on) => { if (on) buttons[i] = { pressed: true, value: 1 }; };
       if (st.side === 'L') {
-        setB(14, !!(left & 0x01)); setB(12, !!(left & 0x08)); setB(13, !!(left & 0x04)); setB(15, !!(left & 0x02));
+        setB(13, !!(left & 0x01)); setB(12, !!(left & 0x02)); setB(15, !!(left & 0x04)); setB(14, !!(left & 0x08));
         setB(18, !!(left & 0x20)); setB(19, !!(left & 0x10)); setB(4, !!(left & 0x40));
         setB(8, !!(shared & 0x01)); setB(17, !!(shared & 0x20)); setB(10, !!(shared & 0x08));
       } else {
-        setB(1, !!(right & 0x02)); setB(0, !!(right & 0x08)); setB(3, !!(right & 0x01)); setB(2, !!(right & 0x04));
+        setB(2, !!(right & 0x01)); setB(3, !!(right & 0x02)); setB(0, !!(right & 0x04)); setB(1, !!(right & 0x08));
         setB(20, !!(right & 0x20)); setB(21, !!(right & 0x10));
         setB(9, !!(shared & 0x02)); setB(16, !!(shared & 0x10)); setB(11, !!(shared & 0x04));
       }
@@ -7938,11 +7942,17 @@ const UI = (() => {
     if (!gp) return;
     const dz = (v) => Math.abs(v) < 0.14 ? 0 : (v - sign(v) * 0.14) / 0.86, b = (i) => gp.buttons[i] ? gp.buttons[i].value : 0, pr = (i) => gp.buttons[i] && gp.buttons[i].pressed;
     pad.on = true;
+    // Unified overhead layout for Xbox 360 / Xbox One / PowerA wired (24c6/20d6) / DualShock 4 / DualSense (054c)
+    // Identical physical positions to sideways Joy-Cons; extra Right Stick is intentionally unused.
     pad.steer = dz(gp.axes[0] || 0) + (pr(15) ? 1 : 0) - (pr(14) ? 1 : 0);
-    pad.thr = Math.max(b(7), pr(0) ? 1 : 0); pad.brk = Math.max(b(6), pr(2) ? 1 : 0); pad.hb = pr(1) || pr(5);
-    if (edgeK('b9', pr(9))) { if (G.state === 'race') pause(); else if (G.state === 'paused') resume(); }
-    if (edgeK('b3', pr(3)) && G.state === 'race') resetCar(G.run, 0);
-    if (edgeK('b0', pr(0)) && spvScreen && spvScreen !== 'pause') { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement : $('ui').querySelector('.btn.go'); if (f) f.click(); }
+    pad.thr = Math.max(b(7), pr(1) || pr(5) ? 1 : 0); // Right face (B/○), RT/R2, or RB/R1
+    pad.nos = !!pr(5);                                // Top-Right shoulder (RB/R1)
+    pad.brk = Math.max(b(6), pr(0) ? 1 : 0);          // Bottom face (A/✕) or LT/L2
+    pad.hb = !!(pr(2) || pr(4));                      // Left face (X/□) or Top-Left shoulder (LB/L1)
+    if (edgeK('b9', pr(9) || pr(8))) { if (G.state === 'race') pause(); else if (G.state === 'paused') resume(); }
+    if (edgeK('b3', pr(3)) && G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); }
+    if (edgeK('b10', pr(10)) && G.state === 'race') { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
+    if (edgeK('b0', pr(0) || pr(1)) && spvScreen && spvScreen !== 'pause') { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement : $('ui').querySelector('.btn.go'); if (f) f.click(); }
   }
   U.readInput = (inp) => {
     const s = set(), auto = s.auto == null ? touchMode : !!s.auto;
