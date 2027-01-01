@@ -4011,11 +4011,19 @@ function makeRun(W, carId, paint, mode) {
   placeCar(W, run.car, W.track.startI - 9);
   return run;
 }
-function resetCar(run, penalty) {
+function svRaceRulesOn(run) {
+  const pref = (run && run.raceRules) || (Save.d && Save.d.set && Save.d.set.raceRules) || 'auto';
+  if (pref === 'on') return true;
+  if (pref === 'off') return false;
+  // 'auto': ON in Race modes only; OFF in Free Play so players can explore freely
+  return run && run.mode !== 'free';
+}
+function resetCar(run, penalty, targetFi) {
   const tr = run.W.track, car = run.car;
-  let fi = clamp(car.fi - 3, tr.startI - 9, tr.finishI + 60);
+  let fi = targetFi != null ? clamp(targetFi, tr.startI - 9, tr.finishI + 60) : clamp(car.fi - 3, tr.startI - 9, tr.finishI + 60);
   // do not put the car in a ford or on a crest
   placeCar(run.W, car, fi);
+  car.offT = 0; car.offStartFi = null;
   if (car._dmgCloned) { car.model = carModel(car.spec.id, Save.d.paint[car.spec.id] || 0); car._dmgCloned = false; }
   car.shield = car.maxShield || 25; car.dmgHits = 0; car.dmgPull = 0; car.dmgWobble = 0; car.dmgDrag = 0;
   run.resets++;
@@ -4196,9 +4204,42 @@ function stepRun(run, inp, fx) {
         }
       }
     }
+    const _rulesOn = svRaceRulesOn(run);
+    // Track last safe on-road position (blocks jumping halfway across the track in Race Mode!)
+    if (car.lastSafeFi == null) car.lastSafeFi = car.fi;
+    const _onRoad = car.edge <= 34;
+    if (_onRoad) {
+      const _jump = car.fi - car.lastSafeFi;
+      if (_rulesOn && _jump > 26 && tr.finishI - tr.startI > 60) {
+        // Player attempted to skip a large chunk of the track — snap back Mario Kart style!
+        const backFi = clamp(Math.round(car.lastSafeFi + 2), tr.startI, tr.finishI - 4);
+        if (fx) fx.msg('NO SHORTCUTS · BACK ON TRACK (+2s)');
+        if (typeof Audio2 !== 'undefined' && Audio2.wrongWay) Audio2.wrongWay();
+        resetCar(run, 2, backFi);
+      } else if (_jump >= -2 && _jump <= 26) {
+        car.lastSafeFi = car.fi;
+      }
+      car.offT = 0; car.offStartFi = null;
+    } else if (_rulesOn) {
+      if (car.offStartFi == null) car.offStartFi = car.fi;
+      if (car.edge > 60) car.offT = (car.offT || 0) + dt;
+      const cutDist = Math.abs(car.fi - car.offStartFi);
+      // Mario Kart style off-track / cut respawn: place midpoint between lastSafeFi and where they drove off!
+      if ((car.edge > 50 && cutDist > 12) || car.offT > 2.4 && car.edge > 82) {
+        const entryFi = clamp(car.offStartFi, car.lastSafeFi, car.lastSafeFi + 6);
+        const midFi = clamp(Math.round((car.lastSafeFi + entryFi) * 0.5), tr.startI, tr.finishI - 4);
+        const isCut = cutDist > 12;
+        if (fx) fx.msg(isCut ? 'OUT OF BOUNDS · +2s PENALTY' : 'BACK ON TRACK');
+        if (typeof Audio2 !== 'undefined' && Audio2.wrongWay) Audio2.wrongWay();
+        resetCar(run, isCut ? 2 : 0, midFi);
+      }
+    }
     if (car.fi >= tr.finishI) {
-      if (tr.cyclic && (run.sectorMask || 0) !== 3) {
-        // Prevent accidental reverse/shortcut trigger before completing Sectors 1 & 2
+      const _needSectors = tr.cyclic && (run.sectorMask || 0) !== 3;
+      const _skippedStage = _rulesOn && !tr.cyclic && (car.lastSafeFi || 0) < tr.finishI - Math.max(30, (tr.finishI - tr.startI) * 0.18);
+      if (_needSectors || _skippedStage) {
+        // Prevent skipping halfway across the track to trigger finish
+        if (_skippedStage && fx) { fx.msg('COMPLETE THE CHECKPOINTS'); if (typeof Audio2 !== 'undefined' && Audio2.wrongWay) Audio2.wrongWay(); }
       } else if (tr.cyclic && (run.lap || 1) < (run.totalLaps || 3)) {
         const lt = run.t - (run.lapStartT || 0);
         run.lapTimes = run.lapTimes || []; run.lapTimes.push(lt);
@@ -4220,9 +4261,23 @@ function stepRun(run, inp, fx) {
         if (fx) fx.finish(run);
       }
     }
-    // wrong way
+    // wrong way detection + turnaround sound & auto-turnaround penalty when race rules are ON
     const head = angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]);
-    if (Math.abs(head) > 2.0 && car.vf > 30) run.wrongT += dt; else run.wrongT = 0;
+    const _wwOn = svRaceRulesOn(run);
+    if (_wwOn && Math.abs(head) > 2.0 && car.vf > 26) {
+      run.wrongT += dt;
+      run.wrongSndT = Math.max(0, (run.wrongSndT || 0) - dt);
+      if (run.wrongT > 0.7 && run.wrongSndT <= 0) {
+        run.wrongSndT = 1.1;
+        if (typeof Audio2 !== 'undefined' && Audio2.wrongWay) Audio2.wrongWay();
+      }
+      if (run.wrongT > 3.2) {
+        const backFi = clamp(Math.round(car.lastSafeFi != null ? car.lastSafeFi : car.fi - 3), tr.startI, tr.finishI - 4);
+        if (fx) fx.msg('WRONG WAY · TURNED AROUND (+2s)');
+        resetCar(run, 2, backFi);
+        run.wrongT = 0;
+      }
+    } else { run.wrongT = 0; run.wrongSndT = 0; }
     if (run.tick % 12 === 0) run.rec.push(Math.round(car.x * 2), Math.round(car.y * 2), Math.round(car.a * 100));
   }
   // rescue
@@ -5064,6 +5119,7 @@ const Audio2 = (() => {
   A.beep = (n) => { if (ready) tone(n === 0 ? 880 : 440, ac.currentTime, n === 0 ? 0.5 : 0.16, 'square', 0.12); };
   A.chime = () => { if (ready) { tone(784, ac.currentTime, 0.12, 'triangle', 0.16); tone(1175, ac.currentTime + 0.09, 0.22, 'triangle', 0.16); } };
   A.finish = () => { if (ready) [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, ac.currentTime + i * 0.09, 0.3, 'triangle', 0.14)); };
+  A.wrongWay = () => { if (!ready) return; const t = ac.currentTime; tone(580, t, 0.13, 'sawtooth', 0.10, 420); tone(420, t + 0.15, 0.18, 'sawtooth', 0.10, 300); };
   A.medal = (m) => { if (ready) { const b = [392, 440, 523][m - 1] || 392;[1, 1.25, 1.5, 2, 2.5, 3].forEach((k, i) => tone(b * k, ac.currentTime + i * 0.08, 0.35, 'square', 0.06)); } };
   A.thud = (v) => { if (ready) { tone(110, ac.currentTime, 0.2, 'sine', 0.35 * v + 0.08, 40); burst(ac.currentTime, 0.14, 0.2 * v + 0.04, 'lowpass', 700, 1, 200); } };
   A.crash = (v) => { if (ready) { burst(ac.currentTime, 0.3, 0.35 * v + 0.1, 'lowpass', 2400, 1, 300); tone(80, ac.currentTime, 0.22, 'sine', 0.4 * v + 0.1, 36); tone(310, ac.currentTime, 0.07, 'square', 0.07, 120); } };
@@ -6257,6 +6313,7 @@ const UI = (() => {
     Audio2.silence();
     G.customCfg = cfg;
     loadStage(sid, carId, Save.d.paint[carId] || 0, { mode: cfg.mode === 'race' ? 'race' : 'free', customCfg: cfg }).then(() => {
+      if (G.run) G.run.raceRules = cfg.raceRules || 'auto';
       $('loading').hidden = true; $('hud').hidden = false;
       if (G.run && G.run.pursuit && cfg.heat) G.run.pursuit.heat = clamp(+cfg.heat, 1, 5);
       if (G.run) G.run.portalLinkMode = cfg.portalMode || 'warp';
@@ -6697,6 +6754,7 @@ const UI = (() => {
         '<div class="brow"><span>Vehicle</span><select id="cm-car">' + carOpts + '</select><span class="v"></span></div>' +
         '<div class="brow"><span>Pursuit</span><select id="cm-pursuit"><option value="0"' + (+c.pursuit === 0 ? ' selected' : '') + '>Off</option><option value="1"' + (+c.pursuit === 1 ? ' selected' : '') + '>On (Dynamic)</option><option value="2"' + (+c.pursuit === 2 ? ' selected' : '') + '>Intense (Heat 3★+)</option></select><span class="v"></span></div>' +
         '<div class="brow"><span>Start Heat</span><input id="cm-heat" type="range" min="1" max="5" step="1" value="' + (c.heat || 1) + '"><span class="v" id="cm-heat-v">' + (c.heat || 1) + '★</span></div>' +
+        '<div class="brow"><span>Race Rules</span><select id="cm-rules"><option value="auto"' + ((!c.raceRules || c.raceRules === 'auto') ? ' selected' : '') + '>Auto (Race Only)</option><option value="on"' + (c.raceRules === 'on' ? ' selected' : '') + '>Strict (No Cuts / Wrong Way)</option><option value="off"' + (c.raceRules === 'off' ? ' selected' : '') + '>Off (Free Roam)</option></select><span class="v"></span></div>' +
         '<div class="brow"><span>Oncoming Traffic</span><select id="cm-traffic"><option value="0"' + ((+c.traffic || 0) === 0 ? ' selected' : '') + '>Off</option><option value="1"' + ((+c.traffic || 0) === 1 ? ' selected' : '') + '>Light (NFS)</option><option value="2"' + ((+c.traffic || 0) === 2 ? ' selected' : '') + '>Heavy Rush</option></select><span class="v"></span></div><div class="brow"><span>Portal Link</span><select id="cm-pmode"><option value="map"' + (c.portalMode === 'map' ? ' selected' : '') + '>Link to Next Map in Playlist</option><option value="warp"' + (c.portalMode === 'warp' ? ' selected' : '') + '>Warp Forward on Same Map</option></select><span class="v"></span></div>' +
         '<div class="bchips"><label><input id="cm-flash" type="checkbox"' + (c.policeFlash ? ' checked' : '') + '> Police Flash</label></div>' +
         '<div class="bacts" style="margin-top:12px">' +
@@ -6761,6 +6819,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Vibration</b><span>On phones that support it</span></div>' + seg('vib', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>AI Cops &amp; Chopper</b><span>Interceptor PD cruisers &amp; Chopper 7 spotlight pursuit</span></div>' + seg('pursuit', [[0, 'Off'], [1, 'On'], [2, 'Intense']]) + '</div>' +
         '<div class="panel opt"><div><b>Police Flash Strobe</b><span>Red/white/blue flashing lightbar glow</span></div>' + seg('policeFlash', [[1, 'On'], [0, 'Off']]) + '</div>' +
+        '<div class="panel opt"><div><b>Wrong-Way &amp; Cut Rules</b><span>Mario Kart-style respawn, turnaround sound &amp; checkpoint lock (default: Race Mode only)</span></div>' + seg('raceRules', [['auto', 'Race Only'], ['on', 'Always On'], ['off', 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Joy-Con Sideways</b><span>Unified overhead 1:1 map (L/R Joy-Con, Xbox 360/One/PowerA, DualShock, DualSense): Right=Gas, Bottom=Brake, Left/SL/LB=Drift, Top=Reset, SR/RB=NOS, L-Stick=Steer (R-Stick unused), Click=Cam, +/−/Start=Pause</span></div>' + seg('joyMode', [['auto', 'Auto'], ['left', 'Left'], ['right', 'Right'], ['pad', 'Std']]) + '</div>' +
         '<div class="panel opt"><div><b>Joy-Con WebHID</b><span id="jc-status">Checking controllers…</span></div><button class="btn sm" data-a="jcconnect">Connect Joy-Con</button></div>' +
         '<div class="panel opt"><div><b>Controller Info &amp; Remap</b><span>Overhead diagrams for Joy-Con L/R, ROG Ally X, Xbox 360/One/PowerA &amp; DualShock/DualSense (full pads remappable)</span></div><button class="btn sm" data-a="controls" data-v="settings">Controls</button></div>' +
@@ -6900,6 +6959,7 @@ const UI = (() => {
       bind('cm-car', el => { customModeCfg.car = el.value; });
       bind('cm-pursuit', el => { customModeCfg.pursuit = +el.value; });
       bind('cm-pmode', el => { customModeCfg.portalMode = el.value; show('custom'); });
+    bind('cm-rules', el => { customModeCfg.raceRules = el.value; });
     bind('cm-traffic', el => { customModeCfg.traffic = +el.value; });
       bind('cm-flash', el => { customModeCfg.policeFlash = el.checked ? 1 : 0; });
       const hr = $('cm-heat'); if (hr) hr.addEventListener('input', () => { customModeCfg.heat = +hr.value; const hv = $('cm-heat-v'); if (hv) hv.textContent = hr.value + '★'; });
@@ -7159,7 +7219,7 @@ const UI = (() => {
     $('h-prog').firstElementChild.style.width = clamp((car.fi - tr.startI) / (tr.finishI - tr.startI) * 100, 0, 100) + '%';
     if (countT > 0) { countT -= dt; if (countT <= 0) { $('h-count').hidden = true; if ($('h-lights')) $('h-lights').hidden = true; } }
     if (deltaT > 0) { deltaT -= dt; if (deltaT <= 0) $('h-delta').hidden = true; }
-    const wrong = run.wrongT > 1.2; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
+    const wrong = svRaceRulesOn(run) && run.wrongT > 0.7; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
     $('h-wrong').hidden = !wrong;
     // surface call-outs
     if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && car.surf < 9) { $('h-surf').textContent = SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
