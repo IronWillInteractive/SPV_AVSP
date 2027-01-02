@@ -1893,7 +1893,8 @@ function portalModel(presetIdx, frameIdx) {
 }
 // Typed portals with rarity weights (80% default One-Way & Two-Way!)
 const PORTAL_TYPES = {
-  oneway:     { id: 'oneway',     name: 'One-Way Portal',  presetIdx: 0, weight: 30, size: 1.00, life: 12.0, exitLife: 6.0,  jumpFrac: 0.09, speedMul: 1.06, badge: 'ONE-WAY' },
+  verse:      { id: 'verse',      name: 'Verse Portal',    presetIdx: 0, weight: 10, size: 1.42, life: 9999, exitLife: 10.0, jumpFrac: 0.30, speedMul: 1.12, badge: 'VERSE PORTAL', standing: true, crossTrack: true },
+  oneway:     { id: 'oneway',     name: 'One-Way Portal',  presetIdx: 0, weight: 28, size: 1.00, life: 12.0, exitLife: 6.0,  jumpFrac: 0.09, speedMul: 1.06, badge: 'ONE-WAY' },
   twoway:     { id: 'twoway',     name: 'Two-Way Portal',  presetIdx: 2, weight: 25, size: 1.08, life: 14.0, exitLife: 14.0, jumpFrac: 0.09, speedMul: 1.06, badge: 'TWO-WAY', twoWay: true },
   fasttravel: { id: 'fasttravel', name: 'Fast-Travel Gate',presetIdx: 6, weight: 12, size: 1.30, life: 9999, exitLife: 8.0,  jumpFrac: 0.24, speedMul: 1.10, badge: 'FAST TRAVEL', standing: true },
   wormhole:   { id: 'wormhole',   name: 'Stable Wormhole', presetIdx: 5, weight: 12, size: 1.18, life: 9999, exitLife: 12.0, jumpFrac: 0.18, speedMul: 1.12, badge: 'WORMHOLE', standing: true },
@@ -1965,7 +1966,13 @@ function makePortals(W) {
     return out;
   }
   // Standard rally & GP circuits: mix of standing fast-travel/wormhole gates, 1 single-use unstable relocator, and deployable pickups!
-  const slots = [
+  const isGP = !!(W.stage && W.stage.country && W.stage.country.id === 'gp');
+  const slots = isGP ? [
+    { frac: 0.24, pt: PORTAL_TYPES.oneway,     pickup: true },
+    { frac: 0.48, pt: PORTAL_TYPES.verse,      pickup: false },
+    { frac: 0.72, pt: PORTAL_TYPES.twoway,     pickup: true },
+    { frac: 0.88, pt: PORTAL_TYPES.verse,      pickup: false },
+  ] : [
     { frac: 0.14, pt: PORTAL_TYPES.oneway,     pickup: true },
     { frac: 0.28, pt: PORTAL_TYPES.fasttravel, pickup: false },
     { frac: 0.44, pt: PORTAL_TYPES.twoway,     pickup: true },
@@ -6732,7 +6739,7 @@ function stepRun(run, inp, fx) {
     triggerPortalFlash(prIdx, 68);
     if (typeof Audio2 !== 'undefined') Audio2.portal();
     // Cross-map linked portal jump (Custom Mode / Playlist)
-    if (!isReverse && sharedRun.portalLinkMode === 'map' && typeof window.__svJumpNextPortalMap === 'function' && window.__svJumpNextPortalMap(prIdx, exitSpd, pt.id)) {
+    if (!isReverse && (pt.crossTrack || sharedRun.portalLinkMode === 'map') && typeof window.__svJumpNextPortalMap === 'function' && window.__svJumpNextPortalMap(prIdx, exitSpd, pt.id)) {
       return true;
     }
     // Instantaneous same-map warp + camera snap (zero fade delay, zero velocity loss, zero seam!)
@@ -9601,9 +9608,14 @@ const UI = (() => {
     const nextIdx = (pt.misroute && Math.random() < pt.misroute)
       ? Math.floor(Math.random() * activePlaylist.length)
       : (G.playlistIdx + 1) % activePlaylist.length;
+    const nextSid = activePlaylist[nextIdx];
     window.__svPendingExitPortal = { presetIdx: presetIdx || 0, speed: exitSpd || 220, pType: pt.id };
     triggerPortalFlash(presetIdx || 0, 75);
-    toast(pt.badge + ' JUMP → ' + (STAGE_BY_ID[activePlaylist[nextIdx]] ? STAGE_BY_ID[activePlaylist[nextIdx]].name : 'Next Map'));
+    toast(pt.badge + ' → ' + (STAGE_BY_ID[nextSid] ? STAGE_BY_ID[nextSid].name : 'Next Track') + '!');
+    // Seamlessly pull ALL online PeerJS drivers through the Blue Verse Portal to the next GP track together!
+    if (pt.crossTrack && typeof SpeedverseNet !== 'undefined' && SpeedverseNet.sendVerseJump) {
+      SpeedverseNet.sendVerseJump(nextSid, presetIdx || 0, exitSpd || 220, pt.id);
+    }
     cmLaunch(G.customCfg, nextIdx);
     return true;
   };
@@ -10269,7 +10281,7 @@ const UI = (() => {
       case 'rally': Audio2.click(); show('rally', v != null && v !== '' && !isNaN(+v) ? +v : curCountry); break;
       case 'locked': Audio2.deny(); toast('Finish top ' + UNLOCK_POS + ' in ' + COUNTRIES[+v - 1].name); break;
       case 'modes': Audio2.click(); show('modes'); break;
-      case 'formulamode': { Audio2.click(); const gpIds = STAGES.filter(s => s.country && s.country.id === 'gp').map(s => s.id); const fCar = (Save.d.car === 'f1' || Save.d.car === 'fe3') ? Save.d.car : 'f1'; cmLaunch({ name: 'Formula', mode: 'race', pursuit: 0, heat: 1, policeFlash: 0, portalMode: 'warp', car: fCar, playlist: gpIds.length ? gpIds : ['gp_br'] }, 0); break; }
+      case 'formulamode': { Audio2.click(); const gpIds = STAGES.filter(s => s.country && s.country.id === 'gp').map(s => s.id); const fCar = (Save.d.car === 'f1' || Save.d.car === 'fe3') ? Save.d.car : 'f1'; cmLaunch({ name: 'Formula', mode: 'race', pursuit: 0, heat: 1, policeFlash: 0, portalMode: 'map', car: fCar, playlist: gpIds.length ? gpIds : ['gp_br'] }, 0); break; }
         case 'simcademode': { Audio2.click(); const gpIds = STAGES.filter(s => s.country && s.country.id === 'gp').map(s => s.id); customModeCfg = Object.assign({}, customModeCfg, { name: 'SimCade', mode: 'free', pursuit: 0, heat: 1, portalMode: 'map', playlist: gpIds.length ? gpIds : ['gp_br'] }); cmLaunch(customModeCfg, 0); break; }
         case 'quickplay': Audio2.click(); show('quickplay'); break;
         case 'qpdrive': { const _qst = STAGE_BY_ID[v]; if (_qst && _qst.city) { Audio2.click(); cmLaunch({ name: 'New Liberty', mode: 'free', pursuit: 1, heat: 0, traffic: 1, raceRules: 'off', policeFlash: 1, portalMode: 'warp', car: Save.d.car, playlist: [v] }, 0); break; } Audio2.click(); const st = STAGE_BY_ID[v]; if (!st) break; const isGP = st.country && st.country.id === 'gp'; const useCar = isGP && (Save.d.car !== 'f1' && Save.d.car !== 'fe3') ? 'f1' : Save.d.car; cmLaunch({ name: isGP ? 'Formula' : 'Quick Play', mode: 'race', pursuit: 0, heat: 1, policeFlash: 0, portalMode: 'warp', car: useCar, playlist: [v] }, 0); break; }
@@ -11340,6 +11352,17 @@ const UI = (() => {
         } else if (m.t === 'p') {
           updateRemote(c.peer, m.p);
           broadcast({ t: 'p', id: c.peer, p: m.p }, c.peer);
+        } else if (m.t === 'verse') {
+          if (m.sid && STAGE_BY_ID[m.sid]) {
+            broadcast(m, c.peer);
+            window.__svPendingExitPortal = { presetIdx: m.pr || 0, speed: m.spd || 240, pType: m.pt || 'verse' };
+            triggerPortalFlash(m.pr || 0, 75);
+            toast('VERSE PORTAL → ' + STAGE_BY_ID[m.sid].name + ' (ALL DRIVERS!)');
+            if (G.customCfg && activePlaylist) {
+              const ix = activePlaylist.indexOf(m.sid);
+              cmLaunch(G.customCfg, ix >= 0 ? ix : 0);
+            } else startStage(m.sid);
+          }
         } else if (m.t === 'cred') {
           const pl = S.players.get(c.peer);
           if (pl) { pl.cr = +m.cr || pl.cr || 0; pl.ht = +m.ht || pl.ht || 0; pl.es = +m.es || pl.es || 0; if (m.lic) pl.lic = m.lic; }
@@ -11372,6 +11395,16 @@ const UI = (() => {
         toast('Online Race Started!');
       } else if (m.t === 'p') {
         if (m.id !== S.me) updateRemote(m.id, m.p);
+      } else if (m.t === 'verse') {
+        if (m.sid && STAGE_BY_ID[m.sid]) {
+          window.__svPendingExitPortal = { presetIdx: m.pr || 0, speed: m.spd || 240, pType: m.pt || 'verse' };
+          triggerPortalFlash(m.pr || 0, 75);
+          toast('VERSE PORTAL → ' + STAGE_BY_ID[m.sid].name + ' (ALL DRIVERS!)');
+          if (G.customCfg && activePlaylist) {
+            const ix = activePlaylist.indexOf(m.sid);
+            cmLaunch(G.customCfg, ix >= 0 ? ix : 0);
+          } else startStage(m.sid);
+        }
       } else if (m.t === 'cred') {
         const pl = S.players.get(m.id); if (pl) { pl.cr = +m.cr || 0; pl.ht = +m.ht || 0; pl.es = +m.es || 0; if (m.lic) pl.lic = m.lic; }
         const rm = S.remotes.get(m.id); if (rm) { rm.cr = +m.cr || 0; rm.ht = +m.ht || 0; rm.es = +m.es || 0; if (m.lic) rm.lic = m.lic; }
@@ -11467,6 +11500,11 @@ const UI = (() => {
         S.role = 'off'; S.code = ''; S.peer = null; S.hostConn = null;
         S.conns.clear(); S.players.clear(); S.remotes.clear(); S.status = 'Offline';
         const cb = $('mp-chat'); if (cb) cb.hidden = true;
+      },
+      sendVerseJump(sid, pr, spd, pt) {
+        const msg = { t: 'verse', sid, pr, spd, pt };
+        if (S.role === 'host') broadcast(msg);
+        else if (S.role === 'client') sendToHost(msg);
       },
       publishCred() {
         const _lic = Save.d.license || {};
