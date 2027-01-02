@@ -306,10 +306,23 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 28. v1.3.0 Restored 1:1 Portals, Mode-7 Bridge Tunnel, AAA Z-Buffered Rear Views & 4-Tier HD Graphics
+
+- **Restored Voxel Sprite-Stack Portals + 1:1 Biome Center Windows** — Reverted to the sculpted 3D spiraling sprite-stack vortex mouth (`buildPortalVox` / `portalModel`) and added a cached live destination-biome mini window (Snow/Pines, Desert/Cacti, City/Neon, GP/Curbs, Forest) framed inside every standing portal mouth, with 7 color presets and shimmer flecks.
+- **Seamless Mode-7 Einstein-Rosen Bridge Tunnel (`BridgeFX`)** — Hardware-accelerated 64-slice SNES Mode-7 perspective re-projection of the actual destination map aligned dead ahead along `car.a`, smoothly craning up into the exact 1:1 live top-down track with zero jump cut or black flash, and spawning the restored sprite-stack exit portal `52 px` **behind** the car's rear wing.
+- **True Z-Buffered AAA `res: 3` Procedural Rear Chase Views** — Works automatically for every stock car, livery, damage state, and custom Dice Roll Builder vehicle (`0 KB` image bloat) with exact `1×1` projected pixels, top-key lighting, hole-fill, crisp 1 px outlines, contact shadow, and live LED tail/rain/lightbar glow halos.
+- **4-Tier Graphics Quality (`Classic`, `HD-2`, `HD-3 OG`, `HD-4 Dither`)** — **`Classic`** stays an exact **`0 px` diff** match to original GitHub resolution (default). **`HD-2`** (`res: 2, sub: 4, normal, sharp`), **`HD-3 OG`** (`res: 3, sub: 4, normal, sharp`), and **`HD-4 Dither`** (`res: 4, sub: 4, dither, sharp`) add `4×` anti-stepping sub-slice interpolation, `outRes = rs` zero-drop voxel rendering, `RetroPostFX` micro-bloom + pixel post-pass (`Px 1 / Px 2` + `Smooth / Sharp`), and a live FPS watchdog auto-fallback below `28 FPS`.
+- **Apex F1 High-Res Spec & Open Front Floor (`openFrontFloor`)** — Updated HD `Apex F1` proportions (`L: 35, wf: 26, wheelR: 2.8, wheelW: 4, track: 2, rwWidth: 4, rwHeight: 1`), sleek front-wing endplates, and optional open front floorpan so ground shows straight between the front tires, wishbones, nose, and front wing (toggleable in Vehicle Builder via **Open F1 Nose**; `FE3` keeps full ground-effect floorpan).
+- **Non-Raceable Cop & Chopper Lock** — `police`, `chopper7`, and `chopper_pd` remain active as AI pursuit units (reserved for future Cop/Air modes) and are cleanly locked out of player Garage, 2P Split-Screen, Custom Mode, Builder modes, saved defaults, and race preview decks.
+- **Mobile & Controller Polish** — Centered compact `TorqueSpeedo` at bottom-center on touch layouts (zero `TIMING` overlap) and updated `Joy-Con Sideways` Settings copy to match `L-Click/R-Click=NOS`, `SL/SR=Use Pickup`, `Top=Cam`.
+- **GitHub README Showcase Slideshow** — Added `docs/showcase/` with 12 full-resolution captures, `portal.png` (all 8 angles & 7 presets), and auto-playing `speedverse_showcase.gif` embedded directly in `README.md`.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.2.10** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.3.0** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.2.10 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.3.0 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>

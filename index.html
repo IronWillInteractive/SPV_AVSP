@@ -506,7 +506,7 @@ body.tq-analog-on #h-radio{bottom:calc(var(--sb) + 174px)!important}
 body.tq-analog-on #h-tr{opacity:.38}
 body.sv-speedo-off #h-tr,body.sv-speedo-off #tq-hud{display:none!important}
 body.sv-perf-low *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body.sv-touch #tq-hud{left:calc(var(--gl) + 150px)!important;bottom:auto!important;top:calc(var(--st) + 98px)!important;transform:scale(.76);transform-origin:top left}
+body.sv-touch #tq-hud{left:50%!important;bottom:calc(var(--sb) + 12px)!important;top:auto!important;transform:translateX(-50%) scale(.66)!important;transform-origin:center bottom!important}
 #h-pursuit{position:fixed;left:var(--gl);top:calc(var(--st) + 74px);z-index:12;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(15,18,28,.82);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);font-size:12px;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 #h-pursuit[hidden]{display:none!important}
 #h-pursuit .stars{letter-spacing:2px;font-size:13px;color:#ffd23f}
@@ -1378,6 +1378,18 @@ const CARS = [
 ];
 const BASE_CAR_COUNT = CARS.length;
 const CAR_BY_ID = {}; CARS.forEach(c => CAR_BY_ID[c.id] = c);
+// Cop cars & helicopters are AI pursuit units only (planned for future Cop/Air modes) — NOT choosable/raceable yet!
+const NON_RACEABLE_IDS = new Set(['police', 'chopper7', 'chopper_pd']);
+function isRaceableCar(id) {
+  if (!id || NON_RACEABLE_IDS.has(id)) return false;
+  const sp = CAR_BY_ID[id];
+  if (sp && (sp.npcOnly || sp.mode === 'heli' || sp.mode === 'police')) return false;
+  return true;
+}
+function raceableCars() {
+  const list = CARS.filter(c => isRaceableCar(c.id));
+  return list.length ? list : [CARS[0]];
+}
 
 function drawAxle(v, cx, W, yBase, zCenter, wR, wW, track, res, colTire, colRim, colAccent, isCamber, knobby) {
   for (const side of [-1, 1]) {
@@ -1459,8 +1471,9 @@ function applyAero(v, sp, pt, L, W, z0, hood, roof, res) {
     v.box(L - depth, y0, z0, L, y1, z0 + Math.max(1, Math.round(0.9 * res)), CF);
     v.box(L - depth + res * 0.6, y0 + res * 0.5, z0 + Math.max(1, Math.round(0.8 * res)), L - 0.5 * res, y1 - res * 0.5, z0 + Math.max(2, Math.round(1.5 * res)), B);
     v.box(L - Math.max(1, Math.round(1.2 * res)), y0 + res * 0.5, z0, L, y1 - res * 0.5, z0 + Math.max(1, Math.round(0.8 * res)), AC, 2);
-    v.box(L - depth, y0, z0, L, y0 + res, z0 + endplateH, CF);
-    v.box(L - depth, y1 - res, z0, L, y1, z0 + endplateH, CF);
+    const fwEpH = (res > 1) ? Math.min(endplateH, Math.max(1.4 * res, 1.85 * res)) : endplateH;
+    v.box(L - depth, y0, z0, L, y0 + res, z0 + fwEpH, CF);
+    v.box(L - depth, y1 - res, z0, L, y1, z0 + fwEpH, CF);
   }
   if (strakes > 0.05 && sp.mode !== 'heli') {
     const count = Math.max(1, Math.round(strakes * 4));
@@ -1648,10 +1661,12 @@ function buildCarVox(sp, pt, opts) {
     }
   } else if (mode === 'f1' || mode === 'fe') {
     const isFE = mode === 'fe';
-    v.box(1 * res, yPad + 2 * res, z0, L - 5 * res, yPad + bodyW - 2 * res, z0 + 0.9 * res, CF);
+    const podX0 = Math.max(4 * res, cab0 - 3 * res), podX1 = Math.min(L - 6 * res, cab1 + 1 * res);
+    // Open-front-floor F1 cars stop the carbon undertray behind the front wheels so you see ground between nose, arms & wing!
+    const floorEndX = (sp.openFrontFloor && !isFE) ? Math.max(podX0 + 2 * res, Math.min(podX1, wf - wR - Math.max(1, res * 0.5))) : (L - 5 * res);
+    v.box(1 * res, yPad + 2 * res, z0, floorEndX, yPad + bodyW - 2 * res, z0 + 0.9 * res, CF);
     v.box(0, yPad + 2.5 * res, z0, 2 * res, yPad + bodyW - 2.5 * res, z0 + 1.2 * res, CF2);
     v.box(0, cy - 0.6 * res, z0 + res, 1 * res, cy + 0.6 * res, z0 + 2 * res, TAIL, 2);
-    const podX0 = Math.max(4 * res, cab0 - 3 * res), podX1 = Math.min(L - 6 * res, cab1 + 1 * res);
     const podHW = (bodyW * 0.48) * (1 - sidepodTaper * 0.35) * (0.7 + 0.3 * midBodyW);
     v.box(podX0, cy - podHW, z0 + 0.8 * res, podX1, cy + podHW, hood + 0.8 * res, B);
     v.box(podX0 + res, cy - podHW * 0.85, z0 + 0.8 * res, podX1 - res, cy + podHW * 0.85, hood, B);
@@ -1691,6 +1706,10 @@ function buildCarVox(sp, pt, opts) {
     for (const side of [-1, 1]) {
       v.line(wr, cy + side * (bodyW * 0.25), z0 + res, wr, cy + side * (W * 0.44), wR, CF2);
       v.line(wf, cy + side * (bodyW * 0.25), z0 + res, wf, cy + side * (W * 0.44), wR, CF2);
+      if (res >= 2) {
+        v.line(wr - Math.floor(res * 0.5), cy + side * (bodyW * 0.25), z0 + res, wr, cy + side * (W * 0.44), wR, CF2);
+        v.line(wf - Math.floor(res * 0.5), cy + side * (bodyW * 0.25), z0 + res, wf, cy + side * (W * 0.44), wR, CF2);
+      }
     }
   } else if (mode === 'buggy') {
     v.box(3 * res, yPad + 2.5 * res, z0 + res, L - 2 * res, yPad + bodyW - 2.5 * res, hood + res, B);
@@ -1849,14 +1868,35 @@ const _carModelCache = {};
 function invalidateCarModel(id) {
   for (const k of Object.keys(_carModelCache)) if (!id || k.startsWith(id + ':')) delete _carModelCache[k];
 }
-function carModel(id, paintIdx) {
-  const key = id + ':' + (paintIdx || 0);
+function svActiveCarRes() {
+  return (typeof V !== 'undefined' && V && V.carRes > 1) ? V.carRes : 1;
+}
+const _HD_CAR_OVERRIDES = {
+  f1: {
+    noseTopW: 0.28, noseBaseW: 0.36, hoodTopW: 0.52, hoodBaseW: 0.62,
+    midBodyW: 0.88, sidepodTaper: 0.72, rearDeckW: 0.65, floorW: 0.78,
+    sliceCurve: 0.35, cockpitOpen: 0.75, endplateH: 1, diffuserStrakes: 1,
+    L: 35, W: 16, hood: 3, roof: 7, cab0: 11, cab1: 20,
+    rakeF: 1, rakeR: 0.5, nose: 4, tail: 1, lift: 0,
+    wr: 5, wf: 26, wheelR: 2.8, wheelW: 4, track: 2, camber: 1,
+    spoiler: 'f1', fwWidth: 2, rwHeight: 1, rwWidth: 4,
+    scoop: 1, halo: 1, lamps: 0, exhaust: 1, wide: 0, grain: 0, openFrontFloor: 1
+  }
+};
+function carModel(id, paintIdx, forceRes, forceShade) {
+  const r = forceRes || svActiveCarRes();
+  const hdShade = forceShade || ((r >= 4) ? 'dither' : 'normal');
+  const key = id + ':' + (paintIdx || 0) + (r > 1 ? ':r' + r + ':' + hdShade : '');
   if (!_carModelCache[key]) {
-    const sp = CAR_BY_ID[id] || CARS[0];
+    const baseSp = CAR_BY_ID[id] || CARS[0];
+    const sp = (r > 1 && _HD_CAR_OVERRIDES[id]) ? Object.assign({}, baseSp, _HD_CAR_OVERRIDES[id]) : baseSp;
     const pts = (sp.paints && sp.paints.length) ? sp.paints : [{ body: 0xe2452b, acc: 0xf0ede4, acc2: 0x1d1d24, style: 'side' }];
     const pt = pts[(paintIdx || 0) % pts.length];
-    const m = buildCarVox(sp, pt, { res: 1 }).toModel({ noGround: true, grain: sp.grain || 0, shade: sp.shade || 'normal' });
+    const effShade = forceShade || ((r >= 4) ? 'dither' : ((r >= 2) ? 'normal' : (sp.shade || 'normal')));
+    const m = buildCarVox(sp, pt, { res: r }).toModel({ noGround: true, grain: sp.grain || 0, shade: effShade });
     m.name = key;
+    m._hdRes = r;
+    m._hdShade = effShade;
     _carModelCache[key] = m;
   }
   return _carModelCache[key];
@@ -1966,32 +2006,229 @@ function drawBakedShadow(ctx, m, sx, sy, ang) {
 const _SCR = 224, _SCX = 112, _SCY = 168;
 const _scr = makeCanvas(_SCR, _SCR), _scrx = _scr.getContext('2d');
 const _sil = makeCanvas(_SCR, _SCR), _silx = _sil.getContext('2d');
+const _HSCR = 448, _HSCX = 224, _HSCY = 312;
+let _hscr = null, _hscrx = null, _hsil = null, _hsilx = null;
 function drawStackLive(ctx, m, sx, sy, ang, o) {
   o = o || {};
   const { sw, sh, n, strip } = m;
-  const c = Math.cos(ang), s = Math.sin(ang);
-  const roll = o.roll || 0, pitch = o.pitch || 0, sc = o.scale || 1;
-  _scrx.setTransform(1, 0, 0, 1, 0, 0); _scrx.clearRect(0, 0, _SCR, _SCR); _scrx.imageSmoothingEnabled = false;
-  for (let k = 0; k < n; k++) {
-    // roll shifts upper slices across the car, pitch along it
-    const lx = pitch * k, ly = roll * k;
-    const ox = lx * c - ly * s, oy = (lx * s + ly * c) * SQ;
-    _scrx.setTransform(c * sc, s * SQ * sc, -s * sc, c * SQ * sc, _SCX + ox, _SCY - k * (o.spread || 1) + oy);
-    _scrx.drawImage(strip, k * sw, 0, sw, sh, -sw / 2, -sh / 2, sw, sh);
+  const rs = m._hdRes || 1;
+  const useHD = rs > 1;
+  if (useHD && !_hscr) {
+    _hscr = makeCanvas(_HSCR, _HSCR); _hscrx = _hscr.getContext('2d');
+    _hsil = makeCanvas(_HSCR, _HSCR); _hsilx = _hsil.getContext('2d');
   }
-  const X = Math.round(sx) - _SCX, Y = Math.round(sy) - _SCY;
+  const S = useHD ? _HSCR : _SCR, CX = useHD ? _HSCX : _SCX, CY = useHD ? _HSCY : _SCY;
+  const buf = useHD ? _hscr : _scr, bx = useHD ? _hscrx : _scrx;
+  const sil = useHD ? _hsil : _sil, slx = useHD ? _hsilx : _silx;
+  const c = Math.cos(ang), s = Math.sin(ang);
+  const roll = o.roll || 0, pitch = o.pitch || 0;
+  // Always render HD voxels 1:1 (outRes = rs) so thin halo bars, suspension arms & dither pixels NEVER drop from downsampling!
+  const outRes = useHD ? rs : 1;
+  const drawScale = o.scale || 1;
+  const spreadStep = (o.spread || 1) * (outRes / rs);
+  const subSteps = o.subSteps || (useHD ? ((typeof V !== 'undefined' && V && V.subSteps) ? V.subSteps : 4) : 1);
+  const smooth = o.smooth != null ? !!o.smooth : !!(typeof V !== 'undefined' && V && V.pixelSmooth);
+  bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, S, S); bx.imageSmoothingEnabled = smooth;
+  const totalSteps = Math.max(1, Math.floor((n - 1) * subSteps) + 1);
+  for (let i = 0; i < totalSteps; i++) {
+    const kf = i / subSteps;
+    const k = Math.min(n - 1, Math.floor(kf));
+    const lx = pitch * kf, ly = roll * kf;
+    const ox = (lx * c - ly * s) * (outRes / rs), oy = (lx * s + ly * c) * SQ * (outRes / rs);
+    bx.setTransform(c * drawScale, s * SQ * drawScale, -s * drawScale, c * SQ * drawScale, CX + ox, CY - kf * spreadStep + oy);
+    bx.drawImage(strip, k * sw, 0, sw, sh, -sw / 2, -sh / 2, sw, sh);
+  }
+  const dw = S / outRes, dh = S / outRes;
+  const X = Math.round(sx) - CX / outRes, Y = Math.round(sy) - CY / outRes;
   if (o.silhouette) {
-    _silx.globalCompositeOperation = 'copy'; _silx.drawImage(_scr, 0, 0);
-    _silx.globalCompositeOperation = 'source-in'; _silx.fillStyle = o.silhouette; _silx.fillRect(0, 0, _SCR, _SCR);
-    ctx.drawImage(_sil, X, Y);
+    slx.globalCompositeOperation = 'copy'; slx.drawImage(buf, 0, 0);
+    slx.globalCompositeOperation = 'source-in'; slx.fillStyle = o.silhouette; slx.fillRect(0, 0, S, S);
+    ctx.drawImage(sil, X, Y, dw, dh);
     return;
   }
   if (o.outline !== false) {
-    _silx.globalCompositeOperation = 'copy'; _silx.drawImage(_scr, 0, 0);
-    _silx.globalCompositeOperation = 'source-in'; _silx.fillStyle = 'rgb(22,20,34)'; _silx.fillRect(0, 0, _SCR, _SCR);
-    ctx.drawImage(_sil, X - 1, Y); ctx.drawImage(_sil, X + 1, Y); ctx.drawImage(_sil, X, Y - 1); ctx.drawImage(_sil, X, Y + 1);
+    slx.globalCompositeOperation = 'copy'; slx.drawImage(buf, 0, 0);
+    slx.globalCompositeOperation = 'source-in'; slx.fillStyle = 'rgb(22,20,34)'; slx.fillRect(0, 0, S, S);
+    const oxp = 1 / outRes;
+    ctx.drawImage(sil, X - oxp, Y, dw, dh); ctx.drawImage(sil, X + oxp, Y, dw, dh);
+    ctx.drawImage(sil, X, Y - oxp, dw, dh); ctx.drawImage(sil, X, Y + oxp, dw, dh);
   }
-  ctx.drawImage(_scr, X, Y);
+  ctx.drawImage(buf, X, Y, dw, dh);
+}
+
+// Automatic AAA 3rd-Person Rear Chase View — True Z-Buffered High-Res Voxel Projection (ALL stock, DLC, liveries, damage & custom Dice Roll Builder cars!)
+function buildCarRearSprite(m) {
+  if (!m || !m.strip) return null;
+  if (m._rearCv && m._rearStripRef === m.strip && m._rearDmgVer === (m._dmgVer || 0)) return m._rearCv;
+  const { sw, sh, n, strip } = m;
+  const _rs = m._hdRes || 1;
+  try {
+    const tmp = makeCanvas(strip.width, strip.height);
+    const tx = tmp.getContext('2d');
+    tx.drawImage(strip, 0, 0);
+    const img = tx.getImageData(0, 0, strip.width, strip.height).data;
+    const stride = strip.width;
+
+    // Logical un-scaled voxel dimensions (normalized across res:1/2/3/4!)
+    const lx = sw / _rs, ly = sh / _rs, lz = n / _rs;
+    // Crisp high-res output buffer (2x logical density so diagonal wings, tires, lightbars & glass read razor-sharp!)
+    const S = 2; // output pixels per logical voxel unit (gives crisp ~96x64 SNES OutRun/Horizon Chase detail!)
+    const RW = Math.max(88, Math.ceil((ly * 1.9 + 12) * S / 2) * 2);
+    const RH = Math.max(66, Math.ceil((lz * 1.8 + lx * 0.42 + 12) * S / 2) * 2);
+    const cx = RW * 0.5;
+    const baseY = RH - 10;
+
+    // True Z-buffer + RGBA buffer for zero gaps, zero smeared squares, exact painter occlusion & ambient occlusion!
+    const rgba = new Uint8ClampedArray(RW * RH * 4);
+    const zbuf = new Float32Array(RW * RH);
+    zbuf.fill(1e9);
+    const lampMask = new Uint8Array(RW * RH); // detects red tail/rain lights for subtle LED bloom!
+
+    const camDist = Math.max(22, lx * 0.88);
+    const fov = camDist * 1.25;
+    const camElev = Math.max(4.5, lz * 0.72); // OutRun chase camera slightly above roof looking down across decklid & rear glass!
+    // Sample every voxel finely (half-voxel sub-sampling on res=1 so even Classic cars render solid zero-gap 3D!)
+    const sub = _rs === 1 ? 2 : 1;
+    const sxMax = sw * sub, syMax = sh * sub, szMax = n * sub;
+
+    for (let xi = 0; xi < sxMax; xi++) {
+      const vx = xi / sub;                // 0 = rear bumper (closest), sw = nose (farthest)
+      const worldX = vx / _rs;            // logical units from rear bumper
+      const dz = worldX + camDist * 0.42; // distance from chase camera lens
+      if (dz <= 2) continue;
+      const p = fov / (fov + dz - camDist * 0.42);
+      const sxIdx = Math.min(sw - 1, Math.floor(vx));
+      const depthShade = 0.78 + 0.22 * (1 - worldX / Math.max(1, lx));
+      // Slight ground-up vertical pitch so roof, stripes, spoiler & rear tires all separate cleanly
+      const yCam = (camElev * 0.28) * (worldX / Math.max(1, lx));
+
+      for (let zi = 0; zi < szMax; zi++) {
+        const vz = zi / sub;
+        const k = Math.min(n - 1, Math.floor(vz));
+        const wz = vz / _rs;
+        // Upper roof/wing faces slightly brighter, lower underbody slightly darker (true top-key lighting!)
+        const upLit = 0.84 + 0.24 * (wz / Math.max(1, lz));
+        const pyF = baseY - ((wz * 1.18 + worldX * 0.26 + yCam) * p * S);
+        const py0 = Math.floor(pyF);
+        if (py0 < 1 || py0 >= RH - 1) continue;
+        // Small gap-free footprint (1-2px) scaled by perspective p
+        const pw = _rs >= 3 ? 1 : Math.max(1, Math.round(p * 1.25));
+        const ph = _rs >= 3 ? 1 : Math.max(1, Math.round(p * 1.25));
+
+        for (let yi = 0; yi < syMax; yi++) {
+          const vy = yi / sub;
+          const syIdx = Math.min(sh - 1, Math.floor(vy));
+          const idx = (syIdx * stride + (k * sw + sxIdx)) * 4;
+          if (img[idx + 3] < 128) continue;
+
+          const wy = vy / _rs - (ly - 1) * 0.5;
+          const px0 = Math.floor(cx + wy * 1.15 * p * S);
+          if (px0 < 1 || px0 >= RW - 1) continue;
+
+          const r0 = img[idx], g0 = img[idx + 1], b0 = img[idx + 2];
+          // Check if voxel is a rear brake/tail/rain light (bright red hue) -> keep vivid LED pop!
+          const isTail = (r0 > 175 && g0 < 85 && b0 < 85 && worldX < lx * 0.28);
+          const isBlueLight = (b0 > 190 && r0 < 90 && wz > lz * 0.65);
+          const shade = (isTail || isBlueLight) ? 1.18 : (depthShade * upLit);
+          // Subtle warm key rim on rear bumper corners & rear wing lip
+          const rr = Math.min(255, Math.round(r0 * shade));
+          const gg = Math.min(255, Math.round(g0 * shade));
+          const bb = Math.min(255, Math.round(b0 * shade));
+
+          for (let oy = 0; oy < ph; oy++) {
+            const yy = py0 + oy;
+            if (yy < 1 || yy >= RH - 1) continue;
+            const row = yy * RW;
+            for (let ox = 0; ox < pw; ox++) {
+              const xx = px0 + ox;
+              if (xx < 1 || xx >= RW - 1) continue;
+              const pi = row + xx;
+              if (dz < zbuf[pi]) {
+                zbuf[pi] = dz;
+                const q = pi * 4;
+                rgba[q] = rr; rgba[q + 1] = gg; rgba[q + 2] = bb; rgba[q + 3] = 255;
+                if (isTail) lampMask[pi] = 1;
+                else if (isBlueLight) lampMask[pi] = 2;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Subtle hole-fill pass (fills rare 1px perspective cracks cleanly with nearest solid neighbor)
+    const filled = new Uint8ClampedArray(rgba);
+    for (let y = 1; y < RH - 1; y++) {
+      for (let x = 1; x < RW - 1; x++) {
+        const i = y * RW + x;
+        if (rgba[i * 4 + 3] > 0) continue;
+        const nb = [i - 1, i + 1, i - RW, i + RW];
+        let cnt = 0, sr = 0, sg = 0, sb = 0;
+        for (let t = 0; t < 4; t++) {
+          const q = nb[t] * 4;
+          if (rgba[q + 3] > 0) { cnt++; sr += rgba[q]; sg += rgba[q + 1]; sb += rgba[q + 2]; }
+        }
+        if (cnt >= 3) {
+          const q = i * 4;
+          filled[q] = (sr / cnt) | 0; filled[q + 1] = (sg / cnt) | 0; filled[q + 2] = (sb / cnt) | 0; filled[q + 3] = 255;
+        }
+      }
+    }
+
+    // Crisp 1px retro dark outline matching drawStackLive!
+    const solid = new Uint8Array(RW * RH);
+    for (let i = 0; i < RW * RH; i++) if (filled[i * 4 + 3] > 128) solid[i] = 1;
+    for (let y = 1; y < RH - 1; y++) {
+      for (let x = 1; x < RW - 1; x++) {
+        const i = y * RW + x;
+        if (!solid[i] && (solid[i - 1] || solid[i + 1] || solid[i - RW] || solid[i + RW])) {
+          const q = i * 4; filled[q] = 16; filled[q + 1] = 18; filled[q + 2] = 30; filled[q + 3] = 240;
+        }
+      }
+    }
+
+    const out = makeCanvas(RW, RH);
+    const g = out.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    // Soft grounded contact shadow oval underneath rear tires
+    g.fillStyle = 'rgba(8,10,18,0.52)';
+    g.beginPath(); g.ellipse(cx, baseY + 1, ly * S * 0.62, 4.5, 0, 0, TAU); g.fill();
+    // Blit crisp Z-buffered voxel rear car
+    const spr = makeCanvas(RW, RH);
+    spr.getContext('2d').putImageData(new ImageData(filled, RW, RH), 0, 0);
+    g.drawImage(spr, 0, 0);
+    // Subtle glowing tail / police LED halos directly on actual projected light voxels!
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (let y = 2; y < RH - 2; y += 2) {
+      for (let x = 2; x < RW - 2; x += 2) {
+        const lm = lampMask[y * RW + x];
+        if (!lm) continue;
+        g.fillStyle = lm === 1 ? 'rgba(255,48,68,0.22)' : 'rgba(60,180,255,0.22)';
+        g.fillRect(x - 2, y - 2, 5, 5);
+      }
+    }
+    g.restore();
+
+    m._rearCv = out;
+    m._rearStripRef = m.strip;
+    m._rearDmgVer = m._dmgVer || 0;
+    return out;
+  } catch (_) { return null; }
+}
+function drawCarRearView(ctx, m, cx, cy, scale, tilt) {
+  // Prefer high-res res:3 model automatically for rear view inside BridgeFX when available (zero extra work for user!)
+  let rv = buildCarRearSprite(m);
+  if (!rv) return;
+  const normK = 90 / Math.max(90, rv.width);
+  const sc = (scale || 1.6) * 0.68 * Math.max(0.72, normK);
+  const w = Math.round(rv.width * sc), h = Math.round(rv.height * sc);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(Math.round(cx), Math.round(cy));
+  if (tilt) ctx.rotate(tilt);
+  ctx.drawImage(rv, -Math.round(w / 2), -Math.round(h * 0.80), w, h);
+  ctx.restore();
 }
 function drawPoliceStrobeOverlay(ctx, sx, sy, ang, t, scale) {
   const sc = scale || 1;
@@ -2099,8 +2336,10 @@ function drawStackShadowLive(ctx, m, sx, sy, ang, lift) {
   const _prevShA = ctx.globalAlpha;
   const _hFade = clamp(1.0 - lift / 78, 0.22, 1.0); // higher up = lighter, ground = darker!
   ctx.globalAlpha = _prevShA * _hFade;
-  for (let k = 0; k < n; k += 2) {
-    ctx.setTransform(c, s * SQ, -s, c * SQ, Math.round(sx + (k + lift) * SH_DX), Math.round(sy + (k + lift) * SH_DY));
+  const _rs = m._hdRes || 1, _inv = 1 / _rs, _step = Math.max(2, 2 * _rs);
+  for (let k = 0; k < n; k += _step) {
+    const _lk = k * _inv + lift;
+    ctx.setTransform(c * _inv, s * SQ * _inv, -s * _inv, c * SQ * _inv, Math.round(sx + _lk * SH_DX), Math.round(sy + _lk * SH_DY));
     ctx.drawImage(m.sil, k * sw, 0, sw, sh, -sw / 2, -sh / 2, sw, sh);
   }
   ctx.globalAlpha = _prevShA;
@@ -2366,6 +2605,140 @@ function buildPortalVox(preset, phase) {
   }
   return v;
 }
+
+// Cached pixel-art destination-biome mini windows rendered seamlessly inside standing portal mouths (1:1 to reference!)
+const _portalWinCache = {};
+function portalBiomeOf(po, curStage) {
+  if (po.destBiome) return po.destBiome;
+  if (po.destStageId && typeof STAGE_BY_ID !== 'undefined' && STAGE_BY_ID[po.destStageId]) {
+    const cid = STAGE_BY_ID[po.destStageId].country ? STAGE_BY_ID[po.destStageId].country.id : 'se';
+    if (cid === 'se') return 'snow';
+    if (cid === 'ma' || cid === 'ke') return 'desert';
+    if (cid === 'city') return 'city';
+    if (cid === 'gp') return 'gp';
+    return 'forest';
+  }
+  const curCid = (curStage && curStage.country) ? curStage.country.id : '';
+  if (curCid === 'ma' || curCid === 'ke') return 'snow';   // Desert -> Snowy Nordic Pines!
+  if (curCid === 'se') return 'desert';                    // Snow -> Sunlit Desert Canyon!
+  if (curCid === 'city') return 'gp';                      // New Liberty -> Grand Prix!
+  const list = ['snow', 'desert', 'city', 'gp', 'forest'];
+  return list[Math.abs((po.fi || 0) + (po.presetIdx || 0)) % list.length];
+}
+function getPortalWindowCanvas(biome, presetIdx) {
+  const key = biome + ':' + presetIdx;
+  if (_portalWinCache[key]) return _portalWinCache[key];
+  const W = 38, H = 48;
+  const cv = makeCanvas(W, H), x = cv.getContext('2d');
+  x.imageSmoothingEnabled = false;
+  const pr = PORTAL_PRESETS[presetIdx % PORTAL_PRESETS.length];
+  // Sky + distant horizon + terrain + winding road + landmarks!
+  const pal = {
+    snow:   { sky0: '#7fc2ea', sky1: '#d9f0fb', mist: '#eef8ff', gnd: '#dce8f2', gnd2: '#ffffff', hill: '#8aaec8', road: '#3a4656', dash: '#e8eef5', tree: '#2f5266', leaf: '#b8d7ea' },
+    desert: { sky0: '#df823c', sky1: '#f8d28e', mist: '#ffe8ba', gnd: '#d99a4e', gnd2: '#b86d35', hill: '#9e532b', road: '#34363d', dash: '#f5d27a', tree: '#3c7834', leaf: '#5ca24c' },
+    city:   { sky0: '#161b3d', sky1: '#2f3d73', mist: '#48c8ff', gnd: '#232836', gnd2: '#353d52', hill: '#1c2442', road: '#191d28', dash: '#3dd8ff', tree: '#2c3d69', leaf: '#ffdf6b' },
+    gp:     { sky0: '#4ea2e0', sky1: '#c6e8fb', mist: '#e8f5ff', gnd: '#488d42', gnd2: '#66ad52', hill: '#2c6a32', road: '#383d47', dash: '#f5c23b', tree: '#2a5a31', leaf: '#df3c3c' },
+    forest: { sky0: '#4d92b8', sky1: '#cbe3de', mist: '#e0f0ec', gnd: '#376c3a', gnd2: '#4d8749', hill: '#295333', road: '#5d5347', dash: '#d9cdb8', tree: '#1f4228', leaf: '#3f7848' }
+  }[biome] || null;
+  const P = pal || { sky0: '#7fc2ea', sky1: '#d9f0fb', mist: '#eef8ff', gnd: '#dce8f2', gnd2: '#ffffff', hill: '#8aaec8', road: '#3a4656', dash: '#e8eef5', tree: '#2f5266', leaf: '#b8d7ea' };
+  const skyG = x.createLinearGradient(0, 0, 0, 26);
+  skyG.addColorStop(0, P.sky0); skyG.addColorStop(1, P.sky1);
+  x.fillStyle = skyG; x.fillRect(0, 0, W, 26);
+  // Distant glowing sun/horizon mist
+  x.fillStyle = P.mist; x.fillRect(10, 14, 18, 9);
+  x.fillStyle = P.hill;
+  for (let i = 0; i < W; i++) {
+    const hh = 21 + Math.round(Math.sin(i * 0.22) * 2.5 + Math.cos(i * 0.11) * 2);
+    x.fillRect(i, hh, 1, 8);
+  }
+  // Ground plane
+  x.fillStyle = P.gnd; x.fillRect(0, 25, W, H - 25);
+  x.fillStyle = P.gnd2;
+  for (let ry = 27; ry < H; ry += 3) x.fillRect((ry * 7) & 7, ry, 10, 1);
+  // Winding destination road receding toward horizon!
+  for (let ry = 24; ry < H; ry++) {
+    const t = (ry - 24) / (H - 24);
+    const hw = Math.max(2, Math.round(2 + t * 11));
+    const rcx = Math.round(W * 0.5 + Math.sin(t * 4.2 + 0.5) * (1 - t * 0.35) * 4.5);
+    x.fillStyle = P.road; x.fillRect(rcx - hw, ry, hw * 2, 1);
+    if (biome === 'gp' && ((ry & 3) < 2)) {
+      x.fillStyle = '#e53935'; x.fillRect(rcx - hw - 1, ry, 2, 1); x.fillRect(rcx + hw - 1, ry, 2, 1);
+    }
+    if ((ry % 4) < 2 && t > 0.12) { x.fillStyle = P.dash; x.fillRect(rcx, ry, 1, 1); }
+  }
+  // Crisp biome silhouette landmarks framing left & right (Snowy pines, Cacti, City towers, Trees!)
+  const drawPine = (px, py, h) => {
+    x.fillStyle = P.tree; x.fillRect(px, py - h, 1, h);
+    for (let k = 0; k < h - 2; k += 2) {
+      const tw = 1 + Math.floor((k / h) * 3.5);
+      x.fillStyle = P.tree; x.fillRect(px - tw, py - h + k, tw * 2 + 1, 2);
+      if (biome === 'snow') { x.fillStyle = P.leaf; x.fillRect(px - tw + 1, py - h + k, tw, 1); }
+    }
+  };
+  if (biome === 'snow' || biome === 'forest') {
+    drawPine(5, 31, 16); drawPine(9, 28, 12); drawPine(32, 31, 17); drawPine(28, 28, 11); drawPine(14, 26, 8);
+  } else if (biome === 'desert') {
+    x.fillStyle = P.tree; x.fillRect(6, 20, 2, 12); x.fillRect(4, 24, 2, 2); x.fillRect(8, 22, 2, 2);
+    x.fillRect(30, 19, 2, 13); x.fillRect(28, 23, 2, 2); x.fillRect(32, 21, 2, 2);
+  } else if (biome === 'city') {
+    [[3,10,5,16],[9,6,6,20],[24,8,6,18],[31,12,5,14]].forEach(([bx,by,bw,bh]) => {
+      x.fillStyle = P.tree; x.fillRect(bx, by, bw, bh);
+      x.fillStyle = P.leaf;
+      for (let wy = by + 2; wy < by + bh - 2; wy += 3) for (let wx = bx + 1; wx < bx + bw - 1; wx += 2) if (((wx + wy) & 3) === 0) x.fillRect(wx, wy, 1, 1);
+    });
+  } else if (biome === 'gp') {
+    x.fillStyle = '#ffffff'; x.fillRect(10, 22, 18, 2);
+    x.fillStyle = '#2a5a31'; x.fillRect(4, 20, 4, 8); x.fillRect(30, 20, 4, 8);
+  }
+  // Recessed glowing inner lip tint matching portal preset
+  x.strokeStyle = cssCol(pr.bright); x.lineWidth = 2;
+  x.globalAlpha = 0.55;
+  x.strokeRect(1, 1, W - 2, H - 2);
+  x.globalAlpha = 1;
+  _portalWinCache[key] = cv;
+  return cv;
+}
+function drawPortalCenterWindow(ctx, po, px, py, scaleMul, time, curStage) {
+  if (po.pickup) return;
+  const pr = PORTAL_PRESETS[(po.presetIdx || 0) % PORTAL_PRESETS.length];
+  const biome = portalBiomeOf(po, curStage);
+  const winCv = getPortalWindowCanvas(biome, po.presetIdx || 0);
+  // Center squarely inside the standing sprite-stack vortex mouth matching reference proportions!
+  const cx = Math.round(px), cy = Math.round(py - 13 * scaleMul);
+  const rx = Math.max(6, Math.round(9.0 * scaleMul)), ry = Math.max(8, Math.round(11.4 * scaleMul));
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  // Inner recessed vortex lip rings framing the seamless window
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx + 2, ry + 2, 0, 0, TAU);
+  ctx.fillStyle = cssCol(pr.mid); ctx.globalAlpha = 0.85; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.clip();
+  ctx.globalAlpha = 1;
+  ctx.drawImage(winCv, cx - rx - 1, cy - ry - 1, (rx + 1) * 2, (ry + 1) * 2);
+  // Subtle swirling shimmer/snow/mist flecks inside window so it feels ALIVE!
+  ctx.fillStyle = biome === 'snow' ? '#ffffff' : cssCol(pr.sparks);
+  for (let i = 0; i < 6; i++) {
+    const fx = cx - rx + (((time * (6 + i * 2) + i * 7.3) % (rx * 2)) | 0);
+    const fy = cy - ry + (((time * (9 + i) + i * 11.1) % (ry * 2)) | 0);
+    ctx.globalAlpha = 0.55;
+    ctx.fillRect(fx, fy, 1, 1);
+  }
+  // Curved glowing inner glass sheen & vortex rim vignette
+  const vg = ctx.createRadialGradient(cx, cy, rx * 0.45, cx, cy, ry * 1.05);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(0.75, cssCol(pr.outer) + '55');
+  vg.addColorStop(1, cssCol(pr.sparks) + 'cc');
+  ctx.globalAlpha = 0.85; ctx.fillStyle = vg; ctx.fillRect(cx - rx - 2, cy - ry - 2, (rx + 2) * 2, (ry + 2) * 2);
+  ctx.restore();
+  // Crisp thin cyan vortex spark wisps curling over the top/bottom of the window lip
+  ctx.save();
+  ctx.strokeStyle = cssCol(pr.sparks); ctx.lineWidth = Math.max(1, 1.4 * scaleMul);
+  ctx.globalAlpha = 0.82;
+  const a0 = time * 2.8 + (po.fi || 0);
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx + 1, ry + 1, 0, a0, a0 + 1.5); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx + 1, ry + 1, 0, a0 + Math.PI, a0 + Math.PI + 1.5); ctx.stroke();
+  ctx.restore();
+}
+
 const _portalFrames = {};
 function portalModel(presetIdx, frameIdx) {
   const key = presetIdx + '_' + frameIdx;
@@ -6293,8 +6666,9 @@ const DT = 1 / 120;
 const GRAV = 520;
 const _S = { fi: 0, d: 0, ad: 0, i: 0, half: 0, on: false, edge: 0, water: 0, surf: 0, shoulder: false };
 
-function makeCar(carId, paint) {
-  const spec = CAR_BY_ID[carId];
+function makeCar(carId, paint, allowNpc) {
+  if (!allowNpc && !isRaceableCar(carId)) { carId = 'pikku'; paint = 0; }
+  const spec = CAR_BY_ID[carId] || CAR_BY_ID.pikku || CARS[0];
   return {
     spec, model: carModel(carId, paint || 0), x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, z: 0, vz: 0,
     steer: 0, thr: 0, brk: 0, hb: false, fi: 0, slip: 0, speed: 0, vf: 0, vl: 0, surf: 1, on: true, water: 0, edge: 0,
@@ -6310,7 +6684,7 @@ function deformCarAt(car, worldX, worldY, imp) {
   if (!car.model || !car.model.strip) return;
   if (!car._dmgCloned) {
     car.model = cloneCarModel(car.model);
-    car._dmgCloned = true;
+    car._dmgCloned = true; if (car.model) { car.model._dmgVer = (car.model._dmgVer || 0) + 1; car.model._rearCv = null; }
     car.dmgHits = 0;
     car.dmgStage = 0;
   }
@@ -7508,6 +7882,7 @@ function stepRun(run, inp, fx) {
     const exitSpd = Math.max(entrySpd, entrySpd * boostMul); // exact momentum preserved + subtle exit kick!
     run.portalCd = 1.2;
     try { if (typeof Save !== 'undefined' && Save.d && Save.d.stats) Save.d.stats.portals = (Save.d.stats.portals || 0) + 1; } catch (_) {}
+    try { if (typeof BridgeFX !== 'undefined') BridgeFX.start(prIdx, pt.id, car.model, V && V.cv); } catch (_) {}
     triggerPortalFlash(prIdx, 68);
     if (typeof Audio2 !== 'undefined') Audio2.portal();
     // Cross-map linked portal jump (Custom Mode / Playlist)
@@ -7519,6 +7894,7 @@ function stepRun(run, inp, fx) {
     // Instantaneous same-map warp + camera snap (zero fade delay, zero velocity loss, zero seam!)
     car.x = tp.x; car.y = tp.y; car._px = tp.x; car._py = tp.y; car.a = tp.a; car.fi = destFi;
     if (isDeployer || pt.id === 'verse') car.portalAssistT = 1.0;
+    if (typeof BridgeFX !== 'undefined' && BridgeFX.isActive()) { BridgeFX.markNeedDestPreview(); }
     car.speed = exitSpd;
     car.vx = Math.cos(tp.a) * exitSpd;
     car.vy = Math.sin(tp.a) * exitSpd;
@@ -7526,7 +7902,8 @@ function stepRun(run, inp, fx) {
     car.nos = 1.0;
     if (!isReverse) {
       const backLink = pt.twoWay ? { x: po.x, y: po.y, a: po.a, fi: po.fi } : null;
-      spawnExitPortal(sharedRun, tp.x, tp.y, tp.a, destFi, prIdx, pt.id, backLink);
+      const _bx = tp.x - Math.cos(tp.a) * 52, _by = tp.y - Math.sin(tp.a) * 52;
+      spawnExitPortal(sharedRun, _bx, _by, tp.a, destFi, prIdx, pt.id, backLink);
     }
     if (fx) {
       const msg = isReverse ? 'TWO-WAY RETURN! +NOS'
@@ -8070,16 +8447,23 @@ function resizeView(cssW, cssH, dpr) {
   const portrait = cssH >= cssW;
   const targetH = V.zoomH || (portrait ? 480 : (cssH < 520 ? 304 : 468)); // game pixels of height shown: lower is closer in
   let k = Math.max(1, Math.round(cssH / targetH * dpr));
-  // two extra pixels each way: the canvas is slid by fractions of a game pixel to scroll smoothly (see camMatrix)
   let W = Math.ceil(cssW * dpr / k) + 2, H = Math.ceil(cssH * dpr / k) + 2;
   while (W * H > 700000) { k++; W = Math.ceil(cssW * dpr / k) + 2; H = Math.ceil(cssH * dpr / k) + 2; }
+  // Optional PC-only supersampling (1=Classic, 2=HD Level 3, 3=HD Level 4) — logical W/H NEVER change so framing & physics stay 1:1!
+  const ss = (V.hdMode === 'hd4') ? 3 : ((V.hdMode === 'hd3' || V.hdMode === 'hd2') ? 2 : 1);
+  // Hard cap backing buffer to <= 2560px wide so GPUs never crash!
+  const effSS = (ss > 1 && W * ss > 2560) ? Math.max(1, Math.floor(2560 / W)) : ss;
+  V.ss = effSS;
+  V.carRes = (V.hdMode === 'hd4') ? 4 : ((V.hdMode === 'hd3') ? 3 : ((V.hdMode === 'hd2') ? 2 : 1));
+  V.subSteps = (V.hdMode === 'hd2' || V.hdMode === 'hd3' || V.hdMode === 'hd4') ? 4 : 1;
   V.k = k; V.W = W; V.H = H; V.portrait = portrait;
   V.ay = Math.round(H * (portrait ? 0.7 : 0.7));
   const cv = V.cv;
-  cv.width = W; cv.height = H;
+  cv.width = W * effSS; cv.height = H * effSS;
   cv.style.width = (W * k / dpr) + 'px'; cv.style.height = (H * k / dpr) + 'px';
   cv.style.left = cv.style.top = (-k / dpr) + 'px';
-  V.ctx = cv.getContext('2d', { alpha: false }); V.ctx.imageSmoothingEnabled = false;
+  V.ctx = cv.getContext('2d', { alpha: false });
+  V.ctx.imageSmoothingEnabled = !!V.pixelSmooth;
   V.sh = makeCanvas(W, H); V.shx = V.sh.getContext('2d'); V.shx.imageSmoothingEnabled = false;
   V.lt = makeCanvas(W, H); V.ltx = V.lt.getContext('2d');
   V.scale = k / dpr;
@@ -8444,7 +8828,9 @@ function renderFrame(G, dt, opts) {
   if (world.isCity) updateCityClimate(world, G.time);
   camMatrix();
   const th = world.theme;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const _ss = V.ss || 1;
+  ctx.imageSmoothingEnabled = false;
+  ctx.setTransform(_ss, 0, 0, _ss, 0, 0);
   ctx.fillStyle = cssCol(th.ground[1]); ctx.fillRect(0, 0, W, H);
   // --- ground ---
   const topD = V.ay / SQ, botD = (H - V.ay) / SQ;
@@ -8454,7 +8840,7 @@ function renderFrame(G, dt, opts) {
   const wcx = cam.x + (-cam.sn) * 0 + (cam.cs * 0 + cam.sn * cyS), wcy = cam.y + (-cam.sn * 0 + cam.cs * cyS);
   const vr = Math.hypot(W / 2, H / 2 / SQ) + 4;
   const c0x = Math.floor((wcx - vr) / CS), c1x = Math.floor((wcx + vr) / CS), c0y = Math.floor((wcy - vr) / CS), c1y = Math.floor((wcy + vr) / CS);
-  ctx.setTransform(cam.a, cam.b, cam.c, cam.d, cam.e, cam.f);
+  ctx.setTransform(cam.a * _ss, cam.b * _ss, cam.c * _ss, cam.d * _ss, cam.e * _ss, cam.f * _ss);
   let budget = G.chunkBudget || 2;
   const half = CS / 2, cr = CS * 0.72;
   for (let cy = c0y; cy <= c1y; cy++) for (let cx = c0x; cx <= c1x; cx++) {
@@ -8466,7 +8852,7 @@ function renderFrame(G, dt, opts) {
     ch.used = V.frame;
     ctx.drawImage(ch.cv, ch.x0, ch.y0);
   }
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(_ss, 0, 0, _ss, 0, 0);
   if ((V.frame & 127) === 0) trimChunks(world, V.frame, 260);
   // --- World-locked organic evaporating rain puddles (drawn ON the road, UNDER all cars & buildings!) ---
   if (typeof wx !== 'undefined' && wx.kind === 'rain' && run && run.car) {
@@ -8484,7 +8870,7 @@ function renderFrame(G, dt, opts) {
     }
     if (puds.length) {
       ctx.save();
-      ctx.setTransform(cam.a, cam.b, cam.c, cam.d, cam.e, cam.f);
+      ctx.setTransform(cam.a * _ss, cam.b * _ss, cam.c * _ss, cam.d * _ss, cam.e * _ss, cam.f * _ss);
       for (let i = puds.length - 1; i >= 0; i--) {
         const pd = puds[i];
         pd.life -= dt * 1.15;
@@ -8590,13 +8976,14 @@ function renderFrame(G, dt, opts) {
     if (py + p > _cMaxY) _cMaxY = py + p;
   };
   if (_hasMapTint) {
-    if (!V.carBuf || V.carBuf.width !== W || V.carBuf.height !== H) {
-      V.carBuf = makeCanvas(W, H);
+    const _cw = W * _ss, _ch = H * _ss;
+    if (!V.carBuf || V.carBuf.width !== _cw || V.carBuf.height !== _ch) {
+      V.carBuf = makeCanvas(_cw, _ch);
       V.carBufX = V.carBuf.getContext('2d');
-      V.carBufX.imageSmoothingEnabled = false;
+      V.carBufX.imageSmoothingEnabled = !!V.pixelSmooth;
     }
     _cbx = V.carBufX;
-    _cbx.setTransform(1, 0, 0, 1, 0, 0);
+    _cbx.setTransform(_ss, 0, 0, _ss, 0, 0);
     _cbx.globalCompositeOperation = 'source-over';
     _cbx.globalAlpha = 1;
     _cbx.clearRect(0, 0, W, H);
@@ -8651,77 +9038,10 @@ function renderFrame(G, dt, opts) {
         ctx.beginPath(); ctx.arc(px, py - 8, sr, 0, TAU); ctx.stroke();
       }
       ctx.restore();
-      // TRUE 360-degree camera-facing volumetric spiral vortex billboard (NEVER turns flat from ANY angle!)
-      {
-        const cx = px, cy = py - bob - 11 * scaleMul;
-        const R = Math.max(12, 22 * scaleMul);
-        const rimCol = cssCol(po.preset.outer || po.preset.glow);
-        const midCol = cssCol(po.preset.bright || po.preset.mid || po.preset.glow);
-        const coreCol = cssCol(po.preset.sparks || po.preset.bright || 0xffffff);
-        const backCol = cssCol(po.preset.core || 0x061226);
-        const vAng = Math.atan2(car.y - po.y, car.x - po.x) + cam.phi;
-        // Subtle 3D funnel parallax shifts deep inner rings cleanly AWAY from player camera vector so you look INTO the portal from ALL 360°!
-        const ox = -Math.cos(vAng) * R * 0.22;
-        const oy = -Math.sin(vAng) * R * 0.16;
-        const spin = G.time * (po.pType === 'blackhole' ? -4.2 : (po.pType === 'unstable' ? 5.6 : 3.4)) + po.presetIdx * 1.1;
-
-        ctx.save();
-        // Ground contact ring anchors portal in 3D road space
-        ctx.globalAlpha = 0.34 * closing;
-        ctx.strokeStyle = gCol; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.ellipse(px, py + 2, R * 0.95, R * 0.36, 0, 0, TAU); ctx.stroke();
-
-        // Deep singularity backing aperture (strictly camera-facing 1 : 0.90 oval — NEVER collapses flat!)
-        ctx.globalAlpha = 0.94 * closing;
-        ctx.fillStyle = backCol;
-        ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.90, 0, 0, TAU); ctx.fill();
-
-        // 6 recessed spiraling depth rings converging toward the inner core (real 3D tunnel depth from every angle!)
-        for (let k = 0; k < 6; k++) {
-          const f = k / 5;
-          const rk = R * (1.0 - f * 0.72);
-          const rx = cx + ox * f;
-          const ry = cy + oy * f;
-          ctx.strokeStyle = (k === 0) ? rimCol : (k < 3 ? gCol : (k < 5 ? midCol : coreCol));
-          ctx.lineWidth = Math.max(1.4, (3.4 - f * 1.8) * scaleMul);
-          ctx.globalAlpha = (0.45 + f * 0.45) * closing;
-          ctx.beginPath();
-          ctx.ellipse(rx, ry, rk, rk * 0.90, 0, 0, TAU);
-          ctx.stroke();
-        }
-
-        // 4 counter-rotating curved plasma spiral arms pulling toward the singularity!
-        ctx.globalCompositeOperation = 'lighter';
-        for (let aIdx = 0; aIdx < 4; aIdx++) {
-          const a0 = spin + aIdx * (TAU / 4);
-          ctx.strokeStyle = (aIdx & 1) ? coreCol : gCol;
-          ctx.lineWidth = Math.max(1.5, 2.6 * scaleMul);
-          ctx.globalAlpha = 0.85 * closing;
-          ctx.beginPath();
-          for (let s = 0; s <= 10; s++) {
-            const u = s / 10;
-            const rs = R * (0.96 - u * 0.82);
-            const ang = a0 + u * 2.1;
-            const sxp = cx + ox * u + Math.cos(ang) * rs;
-            const syp = cy + oy * u + Math.sin(ang) * rs * 0.90;
-            if (s === 0) ctx.moveTo(sxp, syp); else ctx.lineTo(sxp, syp);
-          }
-          ctx.stroke();
-        }
-
-        // Outer electric rim arcs (dynamic rotating energy halo)
-        for (let j = 0; j < 3; j++) {
-          const arcA = -spin * 0.75 + j * (TAU / 3);
-          ctx.strokeStyle = coreCol; ctx.lineWidth = Math.max(1.8, 3.0 * scaleMul);
-          ctx.globalAlpha = 0.82 * closing;
-          ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.08, R * 0.97, 0, arcA, arcA + 1.05); ctx.stroke();
-        }
-
-        // Hot central singularity core
-        ctx.fillStyle = coreCol; ctx.globalAlpha = 0.95 * closing;
-        ctx.beginPath(); ctx.arc(cx + ox * 0.85, cy + oy * 0.85, Math.max(2.5, R * 0.16), 0, TAU); ctx.fill();
-        ctx.restore();
-      }
+      // Restored original proper voxel sprite-stack portal mouth + 1:1 seamless destination-biome window!
+      const faceAng = Math.atan2(car.y - po.y, car.x - po.x) + cam.phi;
+      drawStackLive(ctx, portalModel(po.presetIdx, pFrame), px, py - bob, faceAng, { scale: scaleMul, outline: false });
+      drawPortalCenterWindow(ctx, po, px, py - bob, scaleMul, G.time, world && world.stage);
     }
   }
   // --- active Heat-Seeking Missiles & pulsing Target Lock-On Reticles ---
@@ -9342,7 +9662,413 @@ function renderFrame(G, dt, opts) {
       ctx.restore();
     }
   }
+  if (BridgeFX.isActive()) { BridgeFX.step(dt || 0.016); BridgeFX.draw(ctx, W, H, car.model, G.time, V && V.cv, world, car); }
+  if (typeof RetroPostFX !== "undefined" && V.hdMode !== "classic") RetroPostFX.apply(ctx, V.cv, W, H, dt || 0.016);
 }
+
+// ==== 56_retro_post.js ====
+// Optional PC-Only Retro Pixelation Post-Processor + Soft HDR-style Bloom (0.00ms when Classic!)
+const RetroPostFX = (() => {
+  let pxCv = null, pxCtx = null, blCv = null, blCtx = null;
+  let slowSec = 0;
+
+  function canRunHD() {
+    const mobile = typeof touchMode !== 'undefined' && !!touchMode;
+    const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4;
+    return !mobile && cores >= 4;
+  }
+
+  function apply(ctx, cv, W, H, dt) {
+    if (!V || V.hdMode === 'classic' || !cv || !cv.width || !cv.height) return;
+    // Live safety watchdog: auto-fallback to Classic if PC struggles (< 28 FPS for 3.0s)
+    if (dt > 0.036 && typeof G !== 'undefined' && G.state === 'race') {
+      slowSec += dt;
+      if (slowSec > 3.0 && typeof Save !== 'undefined' && Save.d && Save.d.set) {
+        slowSec = 0;
+        Save.d.set.hdMode = 'classic';
+        V.hdMode = 'classic'; V.ss = 1; V.carRes = 1;
+        if (typeof resizeView === 'function' && V.cv && V.cv.parentElement) {
+          const r = V.cv.parentElement.getBoundingClientRect();
+          resizeView(Math.max(200, r.width), Math.max(200, r.height), Math.min(2, window.devicePixelRatio || 1));
+        }
+        try { if (typeof toast === 'function') toast('Switched to Classic Graphics for smooth FPS (PC Recommended for HD)'); } catch (_) {}
+        return;
+      }
+    } else if (dt > 0 && dt < 0.030) slowSec = Math.max(0, slowSec - dt * 0.5);
+
+    const bw = cv.width, bh = cv.height;
+    const pxSlider = Math.max(1, Math.min(3, V.pixelSize || 2));
+    // Quarter-res GPU glow bloom (soft portal/curb/sunlight pop without whiteout!)
+    if (!blCv || blCv.width !== Math.max(80, Math.round(W * 0.25)) || blCv.height !== Math.max(45, Math.round(H * 0.25))) {
+      blCv = makeCanvas(Math.max(80, Math.round(W * 0.25)), Math.max(45, Math.round(H * 0.25)));
+      blCtx = blCv.getContext('2d');
+    }
+    blCtx.imageSmoothingEnabled = true;
+    blCtx.clearRect(0, 0, blCv.width, blCv.height);
+    blCtx.drawImage(cv, 0, 0, blCv.width, blCv.height);
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // Optional Pixelation Post-Pass (pxSlider=1 keeps full crisp HD; pxSlider=2 snaps to ultra-detailed 2px grid!)
+    if (pxSlider > 1) {
+      const pw = Math.max(160, Math.round(bw / pxSlider));
+      const ph = Math.max(90, Math.round(bh / pxSlider));
+      if (!pxCv || pxCv.width !== pw || pxCv.height !== ph) {
+        pxCv = makeCanvas(pw, ph);
+        pxCtx = pxCv.getContext('2d');
+      }
+      pxCtx.imageSmoothingEnabled = !!V.pixelSmooth;
+      pxCtx.drawImage(cv, 0, 0, pw, ph);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(pxCv, 0, 0, bw, bh);
+    }
+    // Additive micro-bloom matching reference sunlight & portal glow
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.13;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(blCv, 0, 0, bw, bh);
+    ctx.restore();
+  }
+
+  return { canRunHD, apply };
+})();
+window.RetroPostFX = RetroPostFX;
+
+
+// ==== 55_bridge.js ====
+// Seamless Einstein-Rosen Bridge Tunnel:
+// - Restored closed sprite-stack portal mouths (zero peeking)
+// - Auto-projected 3rd-person rear voxel car (ALL stock + custom Dice Roll Builder cars!)
+// - TRUE SNES Mode-7 perspective re-projection of the destination map aligned dead-ahead along exit heading!
+// - Continuous camera crane-up (Mode-7 3rd-person highway -> flat 1:1 top-down live track!)
+const BridgeFX = (() => {
+  let active = false, t = 0, dur = 1.25, presetIdx = 0, pType = 'verse', carMdl = null;
+  let previewCv = null, fwdCv = null, lastSrcCv = null, needDestCap = false;
+  let rotToUp = 0, edgeCol = '#1b2628', carScrX = 0.5, carScrY = 0.5;
+  let _ditherPat = null;
+
+  function ensureDitherPat(ctx) {
+    if (_ditherPat) return _ditherPat;
+    try {
+      const c = makeCanvas(8, 8), x = c.getContext('2d');
+      x.fillStyle = 'rgba(255,255,255,0.08)';
+      for (let py = 0; py < 8; py += 2) {
+        for (let px = 0; px < 8; px += 2) {
+          if (((px + py) & 2) === 0) x.fillRect(px, py, 1, 1);
+        }
+      }
+      x.fillStyle = 'rgba(0,0,0,0.14)';
+      for (let py = 1; py < 8; py += 2) x.fillRect(0, py, 8, 1);
+      _ditherPat = ctx.createPattern(c, 'repeat');
+    } catch (_) {}
+    return _ditherPat;
+  }
+
+  function captureCanvas(srcCv) {
+    try {
+      if (!srcCv || !srcCv.width || !srcCv.height) return null;
+      const c = makeCanvas(320, 180);
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = false;
+      x.drawImage(srcCv, 0, 0, 320, 180);
+      return c;
+    } catch (_) { return null; }
+  }
+
+  // Rotate destination top-down snapshot so exit heading (car.a) points STRAIGHT UP into the Mode-7 vanishing horizon!
+  function buildForwardMap(srcCv, world, carObj, W, H) {
+    const FW = 320, FH = 240;
+    const c = makeCanvas(FW, FH);
+    const x = c.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    edgeCol = (world && world.theme && world.theme.ground) ? cssCol(world.theme.ground[1]) : '#1b2628';
+    x.fillStyle = edgeCol;
+    x.fillRect(0, 0, FW, FH);
+
+    rotToUp = 0;
+    carScrX = 0.5; carScrY = 0.52;
+    let cxSrc = 160, cySrc = 90;
+    if (carObj && typeof cam !== 'undefined' && cam && typeof scrX === 'function') {
+      const ca = Math.cos(carObj.a || 0), sa = Math.sin(carObj.a || 0);
+      const vx = cam.a * ca + cam.c * sa;
+      const vy = (cam.b * ca + cam.d * sa) / (typeof SQ === 'number' ? SQ : 0.72);
+      const scrAng = Math.atan2(vy, vx);
+      rotToUp = -Math.PI * 0.5 - scrAng;
+      if (W > 0 && H > 0) {
+        carScrX = clamp(scrX(carObj.x, carObj.y) / W, 0.2, 0.8);
+        carScrY = clamp(scrY(carObj.x, carObj.y) / H, 0.25, 0.78);
+        cxSrc = carScrX * srcCv.width;
+        cySrc = carScrY * srcCv.height;
+      }
+    }
+    x.save();
+    // Place the car exit point near the bottom-center (y = 0.78 * FH) so the road ahead fills the Mode-7 horizon!
+    x.translate(FW * 0.5, FH * 0.78);
+    x.rotate(rotToUp);
+    const sc = 1.24;
+    x.drawImage(srcCv, -cxSrc * sc, -cySrc * sc, srcCv.width * sc, srcCv.height * sc);
+    x.restore();
+    return c;
+  }
+
+  function start(prIdx, typeId, mdl, srcCanvas) {
+    presetIdx = (prIdx != null ? prIdx : 0) % PORTAL_PRESETS.length;
+    pType = typeId || 'verse';
+    carMdl = mdl || null;
+    if (srcCanvas) lastSrcCv = captureCanvas(srcCanvas);
+    previewCv = null;
+    fwdCv = null;
+    needDestCap = true;
+    t = 0; dur = (pType === 'verse' || pType === 'wormhole') ? 1.25 : 0.90;
+    active = true;
+  }
+
+  function markNeedDestPreview() { needDestCap = true; }
+
+  // Called once destination track renders cleanly so the Mode-7 throat previews the REAL destination road dead ahead!
+  function setDestinationPreview(destCv, world, carObj, W, H) {
+    const cap = captureCanvas(destCv);
+    if (!cap) return;
+    previewCv = cap;
+    fwdCv = buildForwardMap(cap, world, carObj, W || (destCv && destCv.width) || 640, H || (destCv && destCv.height) || 360);
+    needDestCap = false;
+  }
+
+  function step(dt) {
+    if (!active) return;
+    t += dt;
+    if (t >= dur) { active = false; t = 0; needDestCap = false; }
+  }
+
+  // Hardware-accelerated 64-slice SNES Mode-7 perspective ground projection!
+  function drawMode7Road(ctx, src, cx, hy, botY, W, scrollU, alpha, tintCol) {
+    const SLICES = 64;
+    const spanH = Math.max(24, botY - hy);
+    const srcW = src.width, srcH = src.height;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    // Softly fade road horizon base with matching map ground color (zero hard top cut!)
+    const bgG = ctx.createLinearGradient(0, hy, 0, hy + Math.round(spanH * 0.30));
+    bgG.addColorStop(0, 'rgba(0,0,0,0)');
+    bgG.addColorStop(1, edgeCol);
+    ctx.fillStyle = bgG;
+    ctx.globalAlpha = alpha * 0.82;
+    ctx.fillRect(0, hy, W, Math.round(spanH * 0.30));
+    ctx.fillStyle = edgeCol;
+    ctx.globalAlpha = alpha * 0.82;
+    ctx.fillRect(0, hy + Math.round(spanH * 0.30), W, botY - hy);
+    for (let i = 0; i < SLICES; i++) {
+      const f0 = i / SLICES, f1 = (i + 1) / SLICES;
+      const dy = hy + f0 * spanH;
+      const dh = Math.max(1, Math.ceil((f1 - f0) * spanH) + 0.5);
+      // Perspective depth z: huge near horizon (f0 -> 0), 1.0 near bumper (f0 -> 1)
+      const invZ = 0.14 + f0 * 0.86;
+      const depth = 1 / invZ; // ~7.1 at horizon -> 1.0 at bottom
+      // Sample forward down the rotated destination road, gently rushing toward camera as player travels through bridge!
+      const roadFrac = clamp(0.76 - (depth - 1.0) * 0.115 - scrollU * 0.10, 0.02, 0.94);
+      const sy = Math.floor(roadFrac * (srcH - 2));
+      const sw = clamp(Math.round(srcW * (0.28 + (1 - f0) * 0.72)), 40, srcW);
+      const sx = Math.floor((srcW - sw) * 0.5);
+      // Horizon atmospheric fade-in from 0 at horizon so road dissolves seamlessly into wormhole!
+      ctx.globalAlpha = alpha * clamp(Math.pow(f0, 0.65) * 1.12, 0, 1);
+      ctx.drawImage(src, sx, sy, sw, 2, 0, Math.round(dy), W, Math.ceil(dh));
+    }
+    // Symmetrical feathered luminous horizon band (fades smoothly both UP into sky dome and DOWN onto road!)
+    const hTop = hy - Math.round(spanH * 0.22);
+    const hBot = hy + Math.round(spanH * 0.38);
+    const hg = ctx.createLinearGradient(0, hTop, 0, hBot);
+    hg.addColorStop(0, 'rgba(0,0,0,0)');
+    hg.addColorStop(0.36, tintCol + 'aa');
+    hg.addColorStop(0.55, tintCol + '66');
+    hg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = alpha * 0.78;
+    ctx.fillStyle = hg;
+    ctx.fillRect(0, hTop, W, hBot - hTop);
+    ctx.restore();
+  }
+
+  function draw(ctx, W, H, fallbackCarMdl, time, srcCanvas, world, carObj) {
+    if (!active) return;
+    if (needDestCap && srcCanvas && t >= 0.01) {
+      setDestinationPreview(srcCanvas, world, carObj, W, H);
+    }
+    const p = clamp(t / dur, 0, 1);
+    const pr = PORTAL_PRESETS[presetIdx] || PORTAL_PRESETS[0];
+    const rim = cssCol(pr.outer || pr.glow), mid = cssCol(pr.bright || pr.glow), spk = cssCol(pr.sparks || 0xffffff), deep = cssCol(pr.core || 0x061226);
+    const cx = Math.round(W * 0.5), cy = Math.round(H * 0.44), maxR = Math.hypot(W, H) * 0.62;
+    const mdl = fallbackCarMdl || carMdl;
+    // Smooth entry (0..0.13) and seamless crane-up crossfade directly into live top-down destination (0.84..1.0)!
+    const masterA = p < 0.13 ? (p / 0.13) : (p > 0.84 ? (1 - (p - 0.84) / 0.16) : 1.0);
+    if (masterA <= 0.01) return;
+
+    // Crane-up parameter: 0 = full 3rd-person Mode-7 road perspective, 1 = flat 1:1 top-down destination frame!
+    const craneRaw = clamp((p - 0.52) / 0.34, 0, 1);
+    const craneU = craneRaw * craneRaw * (3 - 2 * craneRaw);
+    const prevP = clamp((p - 0.06) / 0.80, 0, 1);
+    const sm = prevP * prevP * (3 - 2 * prevP);
+    const prevR = Math.round((Math.max(46, W * 0.11) + Math.pow(sm, 1.75) * maxR * 1.12) / 2) * 2;
+
+    const _bss = (typeof V !== "undefined" && V && V.ss) ? V.ss : 1;
+    ctx.save();
+    ctx.setTransform(_bss, 0, 0, _bss, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = masterA;
+    ctx.fillStyle = deep;
+    ctx.fillRect(0, 0, W, H);
+
+    // Concentric retro pixel-stepped relativistic throat depth bands
+    for (let i = 14; i >= 0; i--) {
+      const u = ((i / 14) + time * 1.45) % 1;
+      const r = Math.round(Math.pow(u, 1.55) * maxR / 2) * 2;
+      ctx.fillStyle = (i & 1) ? rim : (i % 3 === 0 ? '#1e1b4b' : deep);
+      ctx.globalAlpha = masterA * (0.24 + (1 - u) * 0.28) * (1 - craneU * 0.65);
+      ctx.beginPath(); ctx.ellipse(cx, cy, r, Math.round(r * 0.84), 0, 0, TAU); ctx.fill();
+    }
+
+    // Relativistic radial caustic speed streaks rushing outward (crisp pixel width)
+    ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 32; k++) {
+      const a = k * (TAU / 32) + Math.sin(time * 1.5 + k) * 0.05;
+      const u = ((time * 2.2 + k * 0.13) % 1);
+      const r0 = Math.max(18, W * 0.04) + Math.pow(u, 1.65) * maxR * 0.94;
+      const len = (W * 0.035) + u * (W * 0.095);
+      ctx.strokeStyle = (k % 4 === 0) ? '#f0abfc' : ((k & 1) ? spk : mid);
+      ctx.lineWidth = Math.max(2, Math.round(1.5 + u * 3.8));
+      ctx.globalAlpha = masterA * (1 - u * 0.42) * 0.72 * (1 - craneU * 0.72);
+      ctx.beginPath();
+      ctx.moveTo(Math.round(cx + Math.cos(a) * r0), Math.round(cy + Math.sin(a) * r0 * 0.84));
+      ctx.lineTo(Math.round(cx + Math.cos(a) * (r0 + len)), Math.round(cy + Math.sin(a) * (r0 + len) * 0.84));
+      ctx.stroke();
+    }
+
+    // Concentric warped relativistic ring grid
+    for (let i = 0; i < 9; i++) {
+      const u = ((i / 9) + time * 1.15) % 1;
+      const r = Math.max(20, W * 0.04) + Math.pow(u, 1.62) * maxR;
+      ctx.strokeStyle = (i & 1) ? spk : mid;
+      ctx.lineWidth = Math.max(2, Math.round(1.5 + u * 4.2));
+      ctx.globalAlpha = masterA * (0.28 + (1 - Math.abs(u - 0.5) * 2) * 0.46) * (1 - craneU * 0.65);
+      ctx.beginPath(); ctx.ellipse(cx, cy, Math.round(r), Math.round(r * 0.84), 0, 0, TAU); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Clip expanding Einstein-Rosen throat for the re-projected destination map!
+    const topSrc = previewCv || lastSrcCv;
+    const m7Src = fwdCv || topSrc;
+    if (topSrc) {
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(cx, cy, prevR, Math.round(prevR * 0.86), 0, 0, TAU); ctx.clip();
+      ctx.imageSmoothingEnabled = false;
+
+      // Upper sky/wormhole dome behind the Mode-7 horizon (recedes smoothly during crane-up!)
+      const hy = Math.round((cy - H * 0.06) * (1 - craneU));
+      if (craneU < 0.96 && m7Src) {
+        const scrollU = clamp((p - 0.06) / 0.55, 0, 1);
+        const m7A = masterA * (1 - craneU) * clamp(0.45 + sm * 0.55, 0.45, 1.0);
+        // Dark wormhole sky dome above horizon
+        ctx.fillStyle = deep;
+        ctx.globalAlpha = m7A * 0.72;
+        ctx.fillRect(0, 0, W, hy + 2);
+        // TRUE SNES Mode-7 perspective projection of the heading-aligned destination map!
+        drawMode7Road(ctx, m7Src, cx, hy, H, W, scrollU, m7A, mid);
+      }
+
+      // Seamless Crane-Up un-rotation into exact 1:1 flat live top-down destination frame (zero corner edges!)
+      if (craneU > 0.02) {
+        ctx.save();
+        const topA = masterA * craneU;
+        ctx.globalAlpha = topA * 0.88;
+        ctx.fillStyle = edgeCol;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = topA;
+        const curRot = -rotToUp * (1 - craneU);
+        const topSc = 1.44 - craneU * 0.44;
+        ctx.translate(cx, H * 0.5);
+        if (Math.abs(curRot) > 0.002) ctx.rotate(curRot);
+        ctx.scale(topSc, topSc);
+        ctx.drawImage(topSrc, -W * 0.5, -H * 0.5, W, H);
+        ctx.restore();
+      }
+
+      // Light portal haze while throat is narrow
+      if (sm < 0.72) {
+        ctx.fillStyle = mid;
+        ctx.globalAlpha = masterA * (1 - sm / 0.72) * 0.18;
+        ctx.fillRect(0, 0, W, H);
+      }
+      ctx.restore();
+    }
+
+    // Subtle retro pixel-dither / scanline texture across the bridge for seamless voxel cohesion!
+    const dp = ensureDitherPat(ctx);
+    if (dp) {
+      ctx.globalAlpha = masterA * (1 - craneU * 0.72);
+      ctx.fillStyle = dp;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Glowing throat aperture ring + loose cyan spline guide ribbon + hugged red taillight ribbons!
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const ringFade = 1 - Math.max(0, (sm - 0.78) / 0.22);
+    ctx.strokeStyle = spk; ctx.lineWidth = Math.max(2, Math.round(5.5 - sm * 2.5));
+    ctx.globalAlpha = masterA * 0.90 * ringFade;
+    ctx.beginPath(); ctx.ellipse(cx, cy, prevR, Math.round(prevR * 0.86), 0, 0, TAU); ctx.stroke();
+
+    // Car glides smoothly from 3rd-person chase position (bottom-center) into exact live top-down screen position during crane-up!
+    const steer = (typeof G !== 'undefined' && G.input && G.input.steer) || 0;
+    const chaseX = Math.round(cx + steer * 16);
+    const chaseY = Math.round(H * 0.81 + Math.sin(time * 10) * 1.5);
+    const targetX = W * carScrX;
+    const targetY = H * carScrY;
+    const carX = Math.round(chaseX + (targetX - chaseX) * craneU);
+    const carY = Math.round(chaseY + (targetY - chaseY) * craneU);
+    const carSc = Math.max(1.8, H / 205) * (1.0 - craneU * 0.48);
+
+    // Dimmer cyan loose-spline guide ribbon leading from under the car straight into the Mode-7 vanishing point!
+    const spFade = masterA * (1 - craneU * 0.85);
+    if (spFade > 0.02) {
+      ctx.strokeStyle = '#66fcf1'; ctx.lineWidth = 4; ctx.globalAlpha = spFade * 0.36;
+      ctx.beginPath(); ctx.moveTo(carX, H); ctx.quadraticCurveTo(carX + Math.sin(time * 2.4) * 8, Math.round(H * 0.68), cx, Math.round(cy + (H * 0.08) * (1 - craneU))); ctx.stroke();
+      ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2; ctx.globalAlpha = spFade * 0.62;
+      ctx.beginPath(); ctx.moveTo(carX, H); ctx.quadraticCurveTo(carX + Math.sin(time * 2.4) * 8, Math.round(H * 0.68), cx, Math.round(cy + (H * 0.08) * (1 - craneU))); ctx.stroke();
+    }
+
+    // Warped red taillight ribbons hugging the car's rear tire/lamp stance!
+    if (p < 0.84) {
+      const lxOff = Math.round(carSc * 11.5), lyOff = Math.round(carSc * 5.0);
+      const trailA = masterA * (1 - craneU * 0.90);
+      ctx.strokeStyle = '#ff2a44'; ctx.lineWidth = Math.max(2, Math.round(carSc * 1.8)); ctx.globalAlpha = trailA * 0.68;
+      ctx.beginPath();
+      ctx.moveTo(carX - lxOff, carY - lyOff); ctx.lineTo(carX - Math.round(W * 0.085), H);
+      ctx.moveTo(carX + lxOff, carY - lyOff); ctx.lineTo(carX + Math.round(W * 0.085), H);
+      ctx.stroke();
+      ctx.fillStyle = '#ff4d63'; ctx.globalAlpha = trailA * 0.50;
+      ctx.fillRect(carX - lxOff - 4, carY - lyOff - 3, 8, 6);
+      ctx.fillRect(carX + lxOff - 4, carY - lyOff - 3, 8, 6);
+    }
+    ctx.restore();
+
+    // ACTUAL REAL VOXEL CAR: 3rd-person rear view smoothly dissolves into the live top-down voxel sprite-stack car during crane-up!
+    if (mdl && craneU < 0.95) {
+      ctx.globalAlpha = masterA * (1 - Math.pow(craneU, 1.35));
+      let _rm = mdl;
+      if (mdl && (!mdl._hdRes || mdl._hdRes < 3) && typeof G !== 'undefined' && G.run && G.run.car && G.run.car.id && typeof carModel === 'function') {
+        try { _rm = carModel(G.run.car.id, G.run.car.paint || 0, 3, 'normal'); } catch (_) {}
+      }
+      drawCarRearView(ctx, _rm, carX, carY, carSc, steer * 0.07 * (1 - craneU) + Math.sin(time * 3.1) * 0.012 * (1 - craneU));
+    }
+    ctx.restore();
+  }
+
+  return {
+    start, markNeedDestPreview, setDestinationPreview, step, draw,
+    isActive: () => active,
+    getProgress: () => active ? clamp(t / dur, 0, 1) : 0,
+    debugSet(val, prIdx, mdl) { presetIdx = prIdx || 0; carMdl = mdl || carMdl; active = true; needDestCap = false; dur = 1.25; t = clamp(val, 0, 0.99) * dur; }
+  };
+})();
+window.BridgeFX = BridgeFX;
 function renderSplitScreen(G, dt) {
   const mainCtx = V.ctx, fullW = V.W, fullH = V.H;
   const hw = Math.floor(fullW / 2);
@@ -11274,10 +12000,10 @@ const UNLOCK_POS = 5;
 function defaultSave() {
   return {
     v: 1, credits: 0,
-    owned: { pikku: 1, f1: 1, fe3: 1, police: 1, interceptor: 1, hopper: 1, chopper7: 1, chopper_pd: 1 },
+    owned: { pikku: 1, f1: 1, fe3: 1, interceptor: 1, hopper: 1 },
     customCars: [],
     car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0,
-    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', cam2: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, steer: 'buttons', assist: 1, pursuit: 1, policeFlash: 1, joyMode: 'auto', ctrlP1: 'auto', ctrlP2: 'auto', clockMode: 'local', clockDial: 'auto', clockHud: 1, clock24: 0, touchUi: 'auto', speedo: 'auto', targetFps: 100, lang: 'auto' },
+    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', cam2: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, hdMode: 'classic', pixelSmooth: 0, pixelSize: 1, mph: 0, ghost: 1, steer: 'buttons', assist: 1, pursuit: 1, policeFlash: 1, joyMode: 'auto', ctrlP1: 'auto', ctrlP2: 'auto', clockMode: 'local', clockDial: 'auto', clockHud: 1, clock24: 0, touchUi: 'auto', speedo: 'auto', targetFps: 100, lang: 'auto' },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0, resets: 0, topSpeed: 0, portals: 0, wins: 0, podiums: 0, cleanRuns: 0, gpRuns: 0, rallyRuns: 0, creditsEarned: 0, carRuns: {} },
     streetCred: 0, heatTier: 0, escapes: 0, busted: 0,
     tutorialDone: false, tutorialSkipped: false,
@@ -11300,7 +12026,9 @@ const Save = {
     for (const k in o) if (k === 'set' || k === 'stats') Object.assign(d[k], o[k]); else d[k] = o[k];
     if (!d.set.camV) { d.set.camV = 2; d.set.cam = 'fixed'; } // version 3 made the fixed view the default
     if (!Array.isArray(d.customCars)) d.customCars = [];
-    d.owned = Object.assign({ pikku: 1, f1: 1, fe3: 1, police: 1, interceptor: 1, hopper: 1, chopper7: 1 }, d.owned || {});
+    d.owned = Object.assign({ pikku: 1, f1: 1, fe3: 1, interceptor: 1, hopper: 1 }, d.owned || {});
+    delete d.owned.police; delete d.owned.chopper7; delete d.owned.chopper_pd;
+    if (!isRaceableCar(d.car)) d.car = 'pikku';
     this.d = d;
     syncCustomCars();
     if (!(o.scoreV >= 3)) { // version 9 changed the handling: old times no longer compare, so they are cleared. Open rallies, cars and credits stay.
@@ -12594,7 +13322,7 @@ const UI = (() => {
   const timeCells = (r) => '<td class="t">' + fmtTime(r.t) + '</td><td class="g">' + (r.gap > 0 ? '+' + r.gap.toFixed(2) : '') + '</td>';
 
   // ----- Vehicle Builder & Dice Roll -----
-  const B_MODES = ['standard', 'f1', 'fe', 'monster', 'proto', 'baja', 'buggy', '6x6', 'heli', 'police'];
+  const B_MODES = ['standard', 'f1', 'fe', 'monster', 'proto', 'baja', 'buggy', '6x6'];
   const B_SPOILERS = ['none', 'lip', 'duck', 'wing', 'bigwing', 'f1', 'gen3', 'rack', 'lightbar'];
   const B_STYLES = ['side', 'twin', 'center', 'split', 'band', 'police', 'glow'];
   const B_SHADES = ['normal', 'posterize', 'dither'];
@@ -12650,7 +13378,8 @@ const UI = (() => {
         const c = G.run.car;
         const pt = portalTypeOf(pe.pType);
         G.run.portalCd = 2.0;
-        spawnExitPortal(G.run, c.x, c.y, c.a, c.fi, pe.presetIdx, pt.id, null);
+        spawnExitPortal(G.run, c.x - Math.cos(c.a) * 52, c.y - Math.sin(c.a) * 52, c.a, c.fi, pe.presetIdx, pt.id, null);
+        try { if (typeof BridgeFX !== 'undefined' && BridgeFX.isActive()) BridgeFX.markNeedDestPreview(); } catch (_) {}
         const _exS = pe.speed != null ? pe.speed : (c.speed || 220);
         c._px = c.x; c._py = c.y;
         if (pt.id === 'verse' || pe.deployer !== false) c.portalAssistT = 1.0;
@@ -12835,7 +13564,7 @@ const UI = (() => {
     [['b-L', 'L'], ['b-W', 'W'], ['b-hood', 'hood'], ['b-roof', 'roof'], ['b-nose', 'nose'], ['b-lift', 'lift'], ['b-wr', 'wheelR'], ['b-track', 'track'], ['b-ntw', 'noseTopW'], ['b-htw', 'hoodTopW'], ['b-taper', 'sidepodTaper'], ['b-floor', 'floorW'], ['b-diff', 'diffuserStrakes'], ['b-pwr', 'power'], ['b-top', 'top'], ['b-grip', 'grip'], ['b-str', 'steer'], ['b-loose', 'loose']].forEach(([id, k]) => {
       bindVal(id, el => { builderCar[k] = +el.value; if (k === 'L') builderCar.wf = Math.max(12, builderCar.L - 6); }, id + '-v');
     });
-    [['b-scoop', 'scoop'], ['b-wide', 'wide'], ['b-halo', 'halo'], ['b-lamps', 'lamps'], ['b-exh', 'exhaust']].forEach(([id, k]) => {
+    [['b-scoop', 'scoop'], ['b-wide', 'wide'], ['b-halo', 'halo'], ['b-openfloor', 'openFrontFloor'], ['b-lamps', 'lamps'], ['b-exh', 'exhaust']].forEach(([id, k]) => {
       const el = $(id); if (el) el.addEventListener('change', () => { builderCar[k] = el.checked ? 1 : 0; builderDirty = true; });
     });
     const fl = $('b-pflash'); if (fl) fl.addEventListener('change', () => { builderFlash = fl.checked; });
@@ -12895,11 +13624,13 @@ const UI = (() => {
       return h;
     },
     garage(from) {
-      if (from) { garageFrom = from; garageIdx = Math.max(0, CARS.findIndex(c => c.id === Save.d.car)); }
-      const c = CARS[garageIdx], owned = !!Save.d.owned[c.id], cur = Save.d.car === c.id, p = Save.d.paint[c.id] || 0;
+      const _rc = raceableCars();
+      if (from) { garageFrom = from; garageIdx = Math.max(0, _rc.findIndex(c => c.id === Save.d.car)); }
+      garageIdx = ((garageIdx % _rc.length) + _rc.length) % _rc.length;
+      const c = _rc[garageIdx], owned = !!Save.d.owned[c.id], cur = Save.d.car === c.id, p = Save.d.paint[c.id] || 0;
       const st = (label, v) => '<div class="stat"><span>' + label + '</span><div class="tr"><i style="width:' + Math.round(clamp(v, 0.05, 1) * 100) + '%"></i></div></div>';
       return '<section class="screen">' + bar('Garage', garageFrom === 'rally' ? 'rally' : 'title') + '<div class="scroll"><div class="wrap"><div class="gar"><div class="turn"><button class="arr" data-a="gprev" aria-label="Previous car">' + ICON_BACK + '</button><canvas id="turn" width="96" height="72"></canvas><button class="arr" data-a="gnext" aria-label="Next car">' + ICON_FWD + '</button></div>' +
-        '<div class="ginfo"><span class="pix" style="color:var(--hot)">' + (garageIdx + 1) + ' / ' + CARS.length + ' · ' + ({ fwd: 'Front-wheel drive', rwd: 'Rear-wheel drive', awd: 'All-wheel drive', '6wd': '6-wheel drive', heli: 'Turbine rotor' }[c.drive] || c.drive) + '</span><h3>' + c.name + '</h3><p>' + c.tag + '</p>' +
+        '<div class="ginfo"><span class="pix" style="color:var(--hot)">' + (garageIdx + 1) + ' / ' + _rc.length + ' · ' + ({ fwd: 'Front-wheel drive', rwd: 'Rear-wheel drive', awd: 'All-wheel drive', '6wd': '6-wheel drive', heli: 'Turbine rotor' }[c.drive] || c.drive) + '</span><h3>' + c.name + '</h3><p>' + c.tag + '</p>' +
         st('Power', (c.power - 0.7) / 0.65) + st('Top speed', (c.top - 0.75) / 0.5) + st('Grip', (c.grip - 0.85) / 0.37) + st('Steering', (c.steer - 0.85) / 0.35) + st('Loose ground', (c.loose - 0.85) / 0.47) +
         '<div class="sw">' + c.paints.map((pt, i) => '<button class="swatch' + (i === p ? ' on' : '') + '" data-a="paint" data-v="' + i + '" aria-label="Paint ' + (i + 1) + '" style="background:' + cssCol(pt.body) + '"><i style="background:' + cssCol(pt.acc) + '"></i></button>').join('') + '</div>' +
         '<div class="acts">' + (owned ? '<button class="btn go" data-a="gselect"' + (cur ? ' disabled' : '') + '>' + (cur ? 'Your car' : 'Drive this car') + '</button>' : '<button class="btn go" data-a="gbuy"' + (Save.d.credits >= c.price ? '' : ' disabled') + '>Buy<small>' + fmtCr(c.price) + ' credits' + (Save.d.credits >= c.price ? '' : ' · ' + fmtCr(c.price - Save.d.credits) + ' short') + '</small></button>') + '<button class="btn" data-a="builder" data-v="garage">🎲 Vehicle Builder</button></div></div></div></div></div></section>';
@@ -12939,6 +13670,7 @@ const UI = (() => {
         '<label><input id="b-scoop" type="checkbox"' + (c.scoop ? ' checked' : '') + '> Roof Scoop</label>' +
         '<label><input id="b-wide" type="checkbox"' + (c.wide ? ' checked' : '') + '> Widebody</label>' +
         '<label><input id="b-halo" type="checkbox"' + (c.halo ? ' checked' : '') + '> F1 Halo</label>' +
+        '<label><input id="b-openfloor" type="checkbox"' + (c.openFrontFloor ? ' checked' : '') + '> Open F1 Nose</label>' +
         '<label><input id="b-lamps" type="checkbox"' + (c.lamps !== 0 ? ' checked' : '') + '> Rally Lamps</label>' +
         '<label><input id="b-exh" type="checkbox"' + (c.exhaust ? ' checked' : '') + '> Exhaust</label>' +
         '<label><input id="b-pflash" type="checkbox"' + (builderFlash ? ' checked' : '') + '> Police Flash</label>' +
@@ -13180,7 +13912,7 @@ const UI = (() => {
     custom() {
       const c = customModeCfg;
       const stOpts = [...STAGES].sort((a, b) => ((b.city ? 2 : (b.spline ? 1 : 0)) - (a.city ? 2 : (a.spline ? 1 : 0)))).map(s => '<option value="' + s.id + '">' + (s.city ? '🏙 New Liberty — Metropolis (Open City)' : (s.spline ? '🏎 ' + s.country.name + ' · ' + s.name : s.country.name + ' · SS' + (s.si + 1) + ' ' + s.name)) + '</option>').join('');
-      const carOpts = CARS.map(x => '<option value="' + x.id + '"' + (c.car === x.id ? ' selected' : '') + '>' + x.name + '</option>').join('');
+      const carOpts = raceableCars().map(x => '<option value="' + x.id + '"' + (c.car === x.id ? ' selected' : '') + '>' + x.name + '</option>').join('');
       const saved = (Save.d.customModes || []);
       return '<section class="screen">' + bar('Custom Mode &amp; Playlists', 'modes', '<button class="btn sm" data-a="cmexport">Export JSON</button>') +
         '<div class="scroll"><div class="wrap"><div class="bgrid">' +
@@ -13213,7 +13945,7 @@ const UI = (() => {
         '</div></div></div></div></section>';
     },
     race2p() {
-      const c1 = CARS[p1Idx % CARS.length], c2 = CARS[p2Idx % CARS.length];
+      const _rc2 = raceableCars(); const c1 = _rc2[p1Idx % _rc2.length], c2 = _rc2[p2Idx % _rc2.length];
       const stOpts = STAGES.map(s => '<option value="' + s.id + '"' + (s.id === p2StageId ? ' selected' : '') + '>' + s.country.name + ' · SS' + (s.si + 1) + ' ' + s.name + '</option>').join('');
       const jc = JoyConSV.statusText(JoyConSV.status());
       return '<section class="screen">' + bar('2P Split-Screen Race', 'title', '<button class="btn sm" data-a="jcconnect">Connect Joy-Con</button>') +
@@ -13264,9 +13996,11 @@ const UI = (() => {
         '<div class="panel opt"><div><b>AI Cops &amp; Chopper</b><span>Interceptor PD cruisers &amp; Chopper 7 spotlight pursuit</span></div>' + seg('pursuit', [[0, 'Off'], [1, 'On'], [2, 'Intense']]) + '</div>' +
         '<div class="panel opt"><div><b>Police Flash Strobe</b><span>Red/white/blue flashing lightbar glow</span></div>' + seg('policeFlash', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Wrong-Way &amp; Cut Rules</b><span>Mario Kart-style respawn, turnaround sound &amp; checkpoint lock (default: Race Mode only)</span></div>' + seg('raceRules', [['auto', 'Race Only'], ['on', 'Always On'], ['off', 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Joy-Con Sideways</b><span>Unified overhead 1:1 map (L/R Joy-Con, Xbox 360/One/PowerA, DualShock, DualSense): Right=Gas, Bottom=Brake, Left/SL/LB=Drift, Top=Reset, SR/RB=NOS, L-Stick=Steer (R-Stick unused), Click=Cam, +/−/Start=Pause</span></div>' + seg('joyMode', [['auto', 'Auto'], ['left', 'Left'], ['right', 'Right'], ['pad', 'Std']]) + '</div>' +
+        '<div class="panel opt"><div><b>Joy-Con Sideways</b><span>Unified overhead 1:1 map (L/R Joy-Con, Xbox 360/One/PowerA, DualShock, DualSense): Right=Gas, Bottom=Brake, Left=Drift, L-Click/R-Click=NOS, SL/SR=Use Pickup (or Reset/alt-NOS), Top=Cam, L-Stick=Steer (R-Stick unused), +/−/Start=Pause</span></div>' + seg('joyMode', [['auto', 'Auto'], ['left', 'Left'], ['right', 'Right'], ['pad', 'Std']]) + '</div>' +
         '<div class="panel opt"><div><b>Joy-Con WebHID</b><span id="jc-status">Checking controllers…</span></div><button class="btn sm" data-a="jcconnect">Connect Joy-Con</button></div>' +
         '<div class="panel opt"><div><b>Controller Info &amp; Remap</b><span>Overhead diagrams for Joy-Con L/R, ROG Ally X, Xbox 360/One/PowerA &amp; DualShock/DualSense (full pads remappable)</span></div><button class="btn sm" data-a="controls" data-v="settings">Controls</button></div>' +
+        '<div class="panel opt"><div><b>Graphics Mode (All Cars)</b><span>Classic = original GitHub res. HD-2 (res 2), HD-3 OG (res 3), HD-4 Dither (res 4) — all crisp non-smooth sub-slice 4× (PC recommended)</span></div>' + seg('hdMode', [['classic', 'Classic'], ['hd2', 'HD-2'], ['hd3', 'HD-3'], ['hd4', 'HD-4']]) + '</div>' +
+        '<div class="panel opt"><div><b>Pixel Post-Pass &amp; Smoothing</b><span>Used with HD-3 / HD-4. Slider 1 = razor-fine, 2 = chunky retro pixelation</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + seg('pixelSize', [[1, 'Px 1'], [2, 'Px 2']]) + seg('pixelSmooth', [[1, 'Smooth'], [0, 'Sharp']]) + '</div></div>' +
         '<div class="panel opt"><div><b>Shadows</b><span>Turn off if the game runs slowly</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Full screen</b></div><button class="btn sm" data-a="full">Toggle</button></div>' +
         (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Reset all data</b><span>' + (confirmReset ? 'Clears championship progress, settings, ghosts, radio memory, and the welcome intro — next title visit is like a fresh install.' : 'For testing or starting completely over (you will hear the welcome voice again)') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Keep</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Reset everything</button>' : '<button class="btn sm" data-a="askerase">Reset all data</button>') + '</div>') +
@@ -13427,8 +14161,8 @@ const UI = (() => {
       const sel = $('s2p-stage');
       if (sel) { if (!STAGE_BY_ID[p2StageId]) p2StageId = STAGES[0].id; sel.value = p2StageId; sel.addEventListener('change', () => { p2StageId = sel.value; }); }
       const cv1 = $('s2p-c1'), cv2 = $('s2p-c2');
-      if (cv1) drawCar(cv1, CARS[p1Idx % CARS.length].id, 0, 0.55);
-      if (cv2) drawCar(cv2, CARS[p2Idx % CARS.length].id, 0, -0.55);
+      if (cv1) drawCar(cv1, raceableCars()[p1Idx % raceableCars().length].id, 0, 0.55);
+      if (cv2) drawCar(cv2, raceableCars()[p2Idx % raceableCars().length].id, 0, -0.55);
     },
     settings() {
       const v = $('vol');
@@ -13505,13 +14239,13 @@ const UI = (() => {
       case 'mpleave': SpeedverseNet.leave(); show('online'); break;
       case 'garage': Audio2.click(); show('garage', v || 'title'); break;
       case 'race2p': Audio2.click(); if (!STAGE_BY_ID[p2StageId]) p2StageId = nextStage().id; show('race2p'); break;
-      case 'p1prev': Audio2.click(); p1Idx = (p1Idx - 1 + CARS.length) % CARS.length; show('race2p'); break;
-      case 'p1next': Audio2.click(); p1Idx = (p1Idx + 1) % CARS.length; show('race2p'); break;
-      case 'p2prev': Audio2.click(); p2Idx = (p2Idx - 1 + CARS.length) % CARS.length; show('race2p'); break;
-      case 'p2next': Audio2.click(); p2Idx = (p2Idx + 1) % CARS.length; show('race2p'); break;
+      case 'p1prev': { const _rc2 = raceableCars(); Audio2.click(); p1Idx = (p1Idx - 1 + _rc2.length) % _rc2.length; show('race2p'); } break;
+      case 'p1next': { const _rc2 = raceableCars(); Audio2.click(); p1Idx = (p1Idx + 1) % _rc2.length; show('race2p'); } break;
+      case 'p2prev': { const _rc2 = raceableCars(); Audio2.click(); p2Idx = (p2Idx - 1 + _rc2.length) % _rc2.length; show('race2p'); } break;
+      case 'p2next': { const _rc2 = raceableCars(); Audio2.click(); p2Idx = (p2Idx + 1) % _rc2.length; show('race2p'); } break;
       case 'setcam1': Audio2.click(); set().cam = v; Save.store(); applySettings(); toast('Camera: ' + ({ fixed: 'Fixed', chase: 'Steady', tight: 'Tight' })[v]); show(spvScreen === 'pause' ? 'pause' : 'race2p'); break;
       case 'setcam2': Audio2.click(); set().cam2 = v; Save.store(); applySettings(); show('race2p'); break;
-      case 'start2p': Audio2.click(); startStage2P(p2StageId, CARS[p1Idx % CARS.length].id, CARS[p2Idx % CARS.length].id); break;
+      case 'start2p': Audio2.click(); startStage2P(p2StageId, raceableCars()[p1Idx % raceableCars().length].id, raceableCars()[p2Idx % raceableCars().length].id); break;
       case 'builder': Audio2.click(); show('builder', v || 'garage'); break;
       case 'bdice': Audio2.click(); bRollCar(); show('builder'); toast('Rolled: ' + builderCar.name); break;
       case 'bpaint': Audio2.click(); ensureBuilderCar(); builderCar.paints = [bRandomPaint()]; builderDirty = true; show('builder'); break;
@@ -13534,11 +14268,11 @@ const UI = (() => {
         delete Save.d.owned[v];
         syncCustomCars(); invalidateCarModel(v); Save.store(); show('builder'); toast('Deleted custom vehicle');
       } break;
-      case 'gprev': Audio2.click(); garageIdx = (garageIdx + CARS.length - 1) % CARS.length; show('garage'); break;
-      case 'gnext': Audio2.click(); garageIdx = (garageIdx + 1) % CARS.length; show('garage'); break;
-      case 'paint': Audio2.click(); Save.d.paint[CARS[garageIdx].id] = +v; Save.store(); show('garage'); break;
-      case 'gselect': Audio2.click(); Save.d.car = CARS[garageIdx].id; Save.store(); show('garage'); break;
-      case 'gbuy': { const c = CARS[garageIdx]; if (Save.d.credits >= c.price) { Save.d.credits -= c.price; Save.d.owned[c.id] = 1; Save.d.car = c.id; Save.store(); Audio2.buy(); show('garage'); } else Audio2.deny(); } break;
+      case 'gprev': { const _rc = raceableCars(); Audio2.click(); garageIdx = (garageIdx + _rc.length - 1) % _rc.length; show('garage'); } break;
+      case 'gnext': { const _rc = raceableCars(); Audio2.click(); garageIdx = (garageIdx + 1) % _rc.length; show('garage'); } break;
+      case 'paint': { const _rc = raceableCars(); Audio2.click(); Save.d.paint[_rc[garageIdx % _rc.length].id] = +v; Save.store(); show('garage'); } break;
+      case 'gselect': { const _rc = raceableCars(); Audio2.click(); Save.d.car = _rc[garageIdx % _rc.length].id; Save.store(); show('garage'); } break;
+      case 'gbuy': { const _rc = raceableCars(); const c = _rc[garageIdx % _rc.length]; if (Save.d.credits >= c.price) { Save.d.credits -= c.price; Save.d.owned[c.id] = 1; Save.d.car = c.id; Save.store(); Audio2.buy(); show('garage'); } else Audio2.deny(); } break;
       case 'controls': Audio2.click(); window._svRemapKey = null; window._svCtrlTab = null; show('controls', v || 'settings'); break;
       case 'ctrltab': Audio2.click(); window._svRemapKey = null; window._svCtrlTab = v; show('controls', window._svCtrlFrom || 'settings'); break;
       case 'remapbtn': Audio2.click(); window._svRemapKey = (window._svRemapKey === v ? null : v); show('controls', window._svCtrlFrom || 'settings'); if (window._svRemapKey) svStartRemapListen(window._svRemapKey); break;
@@ -13581,6 +14315,16 @@ const UI = (() => {
     cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight';
     cam2.fixed = (s.cam2 || s.cam) === 'fixed'; cam2.tight = (s.cam2 || s.cam) === 'tight';
     V.quality = s.gfx ? 1 : 0;
+    const prevHd = V.hdMode || 'classic';
+    V.hdMode = (s.hdMode === 'hd2' || s.hdMode === 'hd3' || s.hdMode === 'hd4') ? s.hdMode : 'classic';
+    V.pixelSmooth = s.pixelSmooth ? 1 : 0;
+    V.pixelSize = s.pixelSize === 1 ? 1 : (s.pixelSize === 2 ? 2 : 2);
+    if (V.cv && V.cv.parentElement && prevHd !== V.hdMode) {
+      const _rr = V.cv.parentElement.getBoundingClientRect();
+      resizeView(Math.max(200, _rr.width), Math.max(200, _rr.height), Math.min(2, window.devicePixelRatio || 1));
+      // Refresh live player car model immediately to Mode 4 (or back to Mode 1 Classic)!
+      if (typeof G !== 'undefined' && G.run && G.run.car && G.run.car.id) G.run.car.model = carModel(G.run.car.id, G.run.car.paint || 0);
+    }
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const useTouch = s.touchUi === 1 || s.touchUi === '1' ? true : (s.touchUi === 0 || s.touchUi === '0' ? false : touchMode);
     const auto = s.auto == null ? useTouch : !!s.auto;
@@ -13626,7 +14370,8 @@ const UI = (() => {
         const pe = window.__svPendingExitPortal; window.__svPendingExitPortal = null;
         const c = G.run.car, pt = portalTypeOf(pe.pType);
         G.run.portalCd = 2.0;
-        spawnExitPortal(G.run, c.x, c.y, c.a, c.fi, pe.presetIdx, pt.id, null);
+        spawnExitPortal(G.run, c.x - Math.cos(c.a) * 52, c.y - Math.sin(c.a) * 52, c.a, c.fi, pe.presetIdx, pt.id, null);
+        try { if (typeof BridgeFX !== 'undefined' && BridgeFX.isActive()) BridgeFX.markNeedDestPreview(); } catch (_) {}
         const _exS = pe.speed != null ? pe.speed : (c.speed || 220);
         c._px = c.x; c._py = c.y;
         if (pt.id === 'verse' || pe.deployer !== false) c.portalAssistT = 1.0;
@@ -13689,7 +14434,7 @@ const UI = (() => {
   U.hud = (G, dt) => {
     ang += dt * 0.9;
     const tc = $('turn');
-    if (tc) { if (spvScreen === 'champ') { const m = getModel('trophy'); bakeModel(m, 96); const c = tc.getContext('2d'); c.clearRect(0, 0, 96, 72); drawBaked(c, m, 48, 52, ang); } else drawCar(tc, CARS[garageIdx].id, Save.d.paint[CARS[garageIdx].id] || 0, ang); }
+    if (tc) { if (spvScreen === 'champ') { const m = getModel('trophy'); bakeModel(m, 96); const c = tc.getContext('2d'); c.clearRect(0, 0, 96, 72); drawBaked(c, m, 48, 52, ang); } else drawCar(tc, raceableCars()[garageIdx % raceableCars().length].id, Save.d.paint[raceableCars()[garageIdx % raceableCars().length].id] || 0, ang); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
     pollPad(dt);
     if (!G.run || $('hud').hidden) return;
@@ -16015,13 +16760,13 @@ const UI = (() => {
         return a;
       };
       const allStages = (typeof STAGES !== 'undefined' && STAGES.length) ? STAGES : [];
-      const allCars = (typeof CARS !== 'undefined' && CARS.length) ? CARS.map(c => c.id) : ['f1','fe3','police','sabre','hopper','kestrel'];
+      const allCars = (typeof raceableCars === 'function') ? raceableCars().map(c => c.id) : ['f1','fe3','sabre','hopper','kestrel','volpe'];
       let spStageDeck = shuffleArr(allStages);
       let spEventDeck = shuffleArr(SP_EVENTS);
       let spCarDeck = shuffleArr(allCars);
       const spPanels = [
         { cvId: 'sp-cv1', dur: 5.2, startAt: 0,    stage: null, event: null, car: 'f1',     car2: 'kestrel', liv: 0, liv2: 0, seed: Math.random() * 100 },
-        { cvId: 'sp-cv2', dur: 6.1, startAt: -2.1, stage: null, event: null, car: 'police', car2: 'volpe',   liv: 0, liv2: 0, seed: Math.random() * 100 },
+        { cvId: 'sp-cv2', dur: 6.1, startAt: -2.1, stage: null, event: null, car: 'sabre', car2: 'volpe',   liv: 0, liv2: 0, seed: Math.random() * 100 },
         { cvId: 'sp-cv3', dur: 7.0, startAt: -4.2, stage: null, event: null, car: 'fe3',    car2: 'hopper',  liv: 0, liv2: 0, seed: Math.random() * 100 },
       ];
       const pickNextStage = (panelIdx, preferNewCountry) => {
@@ -16051,7 +16796,7 @@ const UI = (() => {
       };
       const pickNextCar = (avoid) => {
         if (!spCarDeck.length) spCarDeck = shuffleArr(allCars);
-        const idx = spCarDeck.findIndex(id => id !== avoid && id !== 'chopper7' && id !== 'chopper_pd');
+        const idx = spCarDeck.findIndex(id => id !== avoid && isRaceableCar(id));
         if (idx >= 0) return spCarDeck.splice(idx, 1)[0];
         return spCarDeck.pop() || 'f1';
       };
@@ -16182,7 +16927,7 @@ const UI = (() => {
           x.strokeStyle = 'rgba(242,163,58,0.16)'; x.lineWidth = 1;
           for (let gx = 0; gx < 320; gx += 26) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, 380); x.stroke(); }
           for (let gy = 0; gy < 380; gy += 26) { x.beginPath(); x.moveTo(0, gy); x.lineTo(320, gy); x.stroke(); }
-          const pool = ['f1', 'fe3', 'sabre', 'hopper', 'police', 'kestrel'];
+          const pool = ['f1', 'fe3', 'sabre', 'hopper', 'kestrel', 'volpe'];
           const cid = pool[Math.floor((t + p.seed) / 1.3) % pool.length];
           const lv = cid === 'fe3' ? Math.floor(t * 1.1) % 2 : 0;
           x.strokeStyle = 'rgba(242,163,58,0.5)'; x.lineWidth = 2;

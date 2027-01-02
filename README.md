@@ -10,12 +10,12 @@
 
 <p>
   <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Windows%20(.exe)-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Latest for Windows" /></a>
-  <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.2.10_all.deb"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Linux%20(.deb)-0078d4?style=for-the-badge&logo=linux&logoColor=white" alt="Download Latest for Linux" /></a>
+  <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.3.0_all.deb"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Linux%20(.deb)-0078d4?style=for-the-badge&logo=linux&logoColor=white" alt="Download Latest for Linux" /></a>
 </p>
 <p>
   <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe">Download Latest for Windows (.exe — Single File)</a></strong>
   &nbsp;•&nbsp;
-  <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.2.10_all.deb">Download Latest for Linux (.deb — Ubuntu / Debian / Mint)</a></strong>
+  <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.3.0_all.deb">Download Latest for Linux (.deb — Ubuntu / Debian / Mint)</a></strong>
   &nbsp;•&nbsp;
   <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest">All Releases</a></strong>
   &nbsp;•&nbsp;
@@ -50,7 +50,7 @@
 
 ## Table of Contents
 
-- [Mega Update v1.2.10 (More Info)](MEGA_UPDATE_v1.1.md)
+- [Mega Update v1.3.0 (More Info)](MEGA_UPDATE_v1.1.md)
 - [Overview](#overview)
 - [Desktop Launchers (Windows & Debian Linux)](#desktop-launchers-windows--debian-linux)
 - [Screenshots & 1:1 Blender Circuits](#screenshots--11-blender-circuits)
@@ -67,10 +67,10 @@
 
 ---
 
-> ### Mega Update v1.2.10 Is Live
+> ### Mega Update v1.3.0 Is Live
 > **New Liberty Open-World Metropolis** (100 distinct 3D skyscrapers + 4 landmarks, NFS-style Heat-0 pursuit w/ max 3 units, directional awareness arcs, Chopper 7 LOS evasion & Street Cred, building-occluded voxel light cones, day/night + weather, auto-music routing), **Full Controller & Single Joy-Con Navigation + Custom Auto-Hide Cursor**, **4×3 No-Scroll Modes Hub & Custom Scrollbars**, **`PLAY | STATS | GOALS` Header Tabs** (12 global stats, 3-tier Rally → Street → GP qualification ladder, **44 vector Nation Flags**, & `retro_rendering.js`-style Bayer 4×4 photo pixelation on the 3D Driver's License), **Volumetric 3-Layer Puff Clouds & Wisp Ribbons**, **Zero Invisible Start/Finish Walls**, **Universal Cross-Track Verse Portals** (leader-weighted P1 / close-2nd odds + instant deploy-in-front suck-in + PeerJS warp), **Pack Catch-Up Heat-Seeking Missiles** (randomly lock onto **1st or 2nd place** w/ homing reticle, shield-aware blast & PeerJS sync), and a **Zero-Latency Dual-Channel Announcer Mixer** (22 pre-decoded Web Audio MP3 clips, silence trimming, overlay ducking, 640 px forward apex trigger, & 6 non-repeating climax attract reels), **1:1 Baked Mobile Touch UI** (14 transparent RGBA sprites, **3-layer analog joystick** w/ rotating apex chevron, 1:1 sideways Left Joy-Con P1 parity, Settings/Pause Camera Mode switcher, & `Auto / On / Off` Touch UI toggle), and a **Skippable Pre-Qualification Tutorial** (hands-on 4-step guide for Steer, Drift, NOS & Portals/Heat-Seekers — skipping never skips the 3-tier Qualification ladder).
 >
-> **[More Info — Read the Full Mega Update v1.2.10 Feature List →](MEGA_UPDATE_v1.1.md)**
+> **[More Info — Read the Full Mega Update v1.3.0 Feature List →](MEGA_UPDATE_v1.1.md)**
 
 ## Overview
 
@@ -88,10 +88,38 @@ The **entire game runs seamlessly across both Windows and Linux (specifically De
 | Platform | Package | Install / Run |
 | :--- | :--- | :--- |
 | **Windows 10/11** | **[`SpeedverseLight-AdvanceSP-Windows.exe`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe)** | Double-click to open the branded launcher with built-in GitHub update check & `PLAY NOW` button (opens in a borderless desktop app window with the real in-game icon). |
-| **Debian / Ubuntu / Mint / Pop!_OS / SteamOS** | **[`speedverse-light-advance-sp_1.2.10_all.deb`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.2.10_all.deb)** | `sudo dpkg -i speedverse-light-advance-sp_1.2.10_all.deb` — adds the `512×512` app icon & menu shortcut and launches directly in Chromium/Chrome/Brave app mode. |
+| **Debian / Ubuntu / Mint / Pop!_OS / SteamOS** | **[`speedverse-light-advance-sp_1.3.0_all.deb`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.3.0_all.deb)** | `sudo dpkg -i speedverse-light-advance-sp_1.3.0_all.deb` — adds the `512×512` app icon & menu shortcut and launches directly in Chromium/Chrome/Brave app mode. |
 | **Any Browser** | **[`ironwillinteractive.github.io/SPV_AVSP`](https://ironwillinteractive.github.io/SPV_AVSP/)** | Zero install — play directly online with automatic updates. |
 
 > Both desktop launchers stream the live edition directly from GitHub Pages, so every track update, car tweak, radio station, and multiplayer fix arrives **automatically** with no manual re-installs.
+
+---
+
+## Showcase Slideshow & Full Gallery
+
+<p align="center">
+  <img src="docs/showcase/speedverse_showcase.gif" alt="Speedverse Light Advance SP v1.3.0 Showcase Slideshow" width="100%" />
+</p>
+
+| **Main Menu & 12h Chronometer** | **Formula GP — HD-3 Open Front Floor** | **Formula GP — HD-4 Dither (`res:4`)** |
+| :---: | :---: | :---: |
+| <img src="docs/showcase/01_title_and_clock.png" alt="Main Menu and 12h Chronometer" width="100%" /> | <img src="docs/showcase/02_gp_hd3_open_nose.png" alt="HD-3 Apex F1 Open Front Floor" width="100%" /> | <img src="docs/showcase/03_gp_hd4_dither.png" alt="HD-4 Dither Apex F1" width="100%" /> |
+
+| **Desert → Snow 1:1 Portal Window** | **Snow → Desert 1:1 Portal Window** | **Mode-7 Einstein-Rosen Bridge** |
+| :---: | :---: | :---: |
+| <img src="docs/showcase/04_portal_desert_to_snow.png" alt="Desert to Snow Portal Window" width="100%" /> | <img src="docs/showcase/05_portal_snow_to_desert.png" alt="Snow to Desert Portal Window" width="100%" /> | <img src="docs/showcase/06_mode7_bridge_tunnel.png" alt="Mode-7 Einstein-Rosen Bridge Tunnel" width="100%" /> |
+
+| **Night Pursuit & Local Light Cones** | **All 13 Auto-Projected Rear Views** | **4 Graphics Tiers (`Classic` → `HD-4`)** |
+| :---: | :---: | :---: |
+| <img src="docs/showcase/07_night_city_touge.png" alt="Night Pursuit Lighting" width="100%" /> | <img src="docs/showcase/08_all_13_rear_views.png" alt="All 13 Z-Buffered Rear Views" width="100%" /> | <img src="docs/showcase/09_four_graphics_tiers.png" alt="Classic vs HD-2 vs HD-3 vs HD-4" width="100%" /> |
+
+| **3D Retro Driver's License & Flags** | **Mobile Left Joy-Con Parity UI** | **Settings (4-Tier Graphics & 10 Langs)** |
+| :---: | :---: | :---: |
+| <img src="docs/showcase/10_driver_license.png" alt="Driver License and Nation Flags" width="100%" /> | <img src="docs/showcase/11_mobile_joycon_ui.png" alt="Mobile Touch Controls" width="100%" /> | <img src="docs/showcase/12_settings_4tiers.png" alt="Settings 4-Tier Graphics" width="100%" /> |
+
+<p align="center">
+  <img src="docs/showcase/portal.png" alt="Latest Sprite-Stack Portal — All 8 Angles and 7 Color Presets" width="100%" />
+</p>
 
 ---
 
