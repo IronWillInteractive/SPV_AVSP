@@ -174,10 +174,20 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 13. v1.1.5 Master Polish — Universal Controller Navigation, Modes Hub & Custom Scrollbars
+
+- **Full End-to-End Controller Navigation (`SvPadNav`)** — Drive every single screen from the splash screen (`#sv-splash`) through the main menu, Modes Hub, Quick Play, Championship, Rally details, Garage, Vehicle Builder, Custom Modes, Online Lobby (including clickable player turntables), 2P Setup, Settings, Controller Info/Remap, Pause Menu (controller picker & GTA Radio Dial), Results, and 3D Driver License / Studio modals using **Left or Right single Joy-Con sideways**, Xbox/PowerA, ROG Ally X, or DualShock/DualSense.
+- **Singular Joy-Con L/R Reliability Fixes** — Fixed `rebindJoyCons()` misclassifying single `(L)`/`(R)` Joy-Cons with 4+ axes as combined split controllers; added raw Windows Bluetooth `axes[9]` POV-hat sideways stick decoding and non-WebHID fallback mappings (`L` face `0..3` & `R` `SL/SR` `4/5`).
+- **Focus Polish & Live Adaptive Hint Bar** — Glowing animated gold focus ring (`.sv-pad-focus`) that preserves position across re-renders (toggles, paint, radio, dice, controller pills), direct Left/Right control adjustment on sliders/dropdowns/color pickers, 3D card spinning on Profile modal, remap-mode lockout safety, and a compact live `#sv-pad-bar` hint pill matching the active controller.
+- **No-Scroll 4×3 Modes Hub** — Reordered **Quick Play** directly between **Online Mode** and **Rally Championship** in a compact zero-orphan 4×3 Bento layout that fits cleanly on desktop screens (`1280×720` through `1920×1080`) without vertical scrolling.
+- **Global Custom Themed Scrollbars & Sliders** — Applied Advance SP custom dark/amber-hot scrollbars globally across every scrollable screen, list, and modal (plus a cool cyan scrollbar variant for the Pause Radio Dial & Playlist) and custom-styled range sliders.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.1.0** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.1.5** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.1.0 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.1.5 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>

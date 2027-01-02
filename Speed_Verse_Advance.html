@@ -289,6 +289,15 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .sv-ctrl-row>span{font-size:10px;font-weight:800;color:#cbd5e1;width:22px}
 .sv-cbtn{padding:3px 7px;border-radius:6px;font-size:9px;font-weight:700;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#cbd5e1;cursor:pointer}
 .sv-cbtn.on{border-color:#38bdf8;background:rgba(56,189,248,.22);color:#fff;box-shadow:0 0 8px rgba(56,189,248,.3)}
+.sv-pad-focus{outline:3px solid #ffd23f!important;outline-offset:2px!important;box-shadow:0 0 0 5px rgba(255,210,63,.26),0 8px 24px rgba(0,0,0,.55)!important;position:relative;z-index:4;animation:svPadPulse 1.05s ease-in-out infinite alternate!important}
+.sv-pad-focus.mtile,.sv-pad-focus.plate.rally{transform:translateY(-2px) scale(1.015)!important}
+@keyframes svPadPulse{0%{outline-color:#ffd23f}100%{outline-color:#fff3a3}}
+#sv-pad-bar{position:fixed;right:max(12px,var(--gr));bottom:max(10px,var(--sb));z-index:96;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 24px);padding:5px 11px;border-radius:999px;background:rgba(8,12,22,.88);border:1px solid rgba(255,210,63,.45);box-shadow:0 8px 24px rgba(0,0,0,.55);color:#f1f5f9;font-family:var(--pix);font-size:8.5px;letter-spacing:.04em;text-transform:uppercase;pointer-events:none;backdrop-filter:blur(6px)}
+#sv-pad-bar[hidden]{display:none!important}
+#sv-pad-bar b{display:inline-flex;align-items:center;padding:2px 5px;border-radius:4px;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.55);color:#ffd23f;font-size:8px;margin-right:3px}
+#sv-pad-bar .sp-sep{opacity:.38}
+#sv-pad-bar .sp-dev{color:#38bdf8;font-weight:700;padding-right:6px;border-right:1px solid rgba(255,255,255,.16)}
+@media(max-width:640px){#sv-pad-bar{left:50%;right:auto;transform:translateX(-50%);bottom:max(6px,var(--sb));font-size:7.5px;gap:5px;padding:4px 8px}}
 .bgrid{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:14px;align-items:start}
 @media(max-width:780px){.bgrid{grid-template-columns:1fr}}
 .bprev{position:sticky;top:10px;display:flex;flex-direction:column;gap:10px;align-items:center;padding:14px}
@@ -387,14 +396,16 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #sv-reel-pill{position:fixed;left:var(--gl);top:calc(var(--st) + 14px);z-index:8;padding:6px 12px;border-radius:8px;background:rgba(10,13,22,.74);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);pointer-events:none;display:flex;align-items:center;gap:10px;font-size:11px;color:#e2e8f0;letter-spacing:.5px}
 #sv-reel-pill[hidden]{display:none!important}
 #sv-reel-pill i{width:7px;height:7px;border-radius:50%;background:var(--hot);box-shadow:0 0 8px var(--hot);animation:svPulse 1.1s infinite alternate}
-.mhub{display:grid;grid-template-columns:minmax(280px,1.25fr) 1fr 1fr;grid-auto-rows:minmax(122px,auto);gap:12px;margin-top:8px}
-@media(max-width:860px){.mhub{grid-template-columns:1fr 1fr}.mtile.hero{grid-column:1/-1;min-height:168px}}
-@media(max-width:520px){.mhub{grid-template-columns:1fr}}
-.mtile{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:16px 18px;text-align:left;cursor:pointer;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),linear-gradient(145deg,rgba(26,31,46,.95),rgba(11,14,22,.96));color:#fff;transition:transform .12s ease,border-color .15s ease,box-shadow .15s ease}
+.modes-wrap{max-width:1200px!important;height:100%;display:flex;flex-direction:column;justify-content:center}
+.mhub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(clamp(112px,20.5vh,166px),auto);gap:clamp(8px,1.2vh,12px);margin-top:2px;width:100%;align-items:stretch}
+@media(max-width:980px){.modes-wrap{justify-content:flex-start;height:auto}.mhub{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(118px,auto)}.mtile.hero{grid-column:1/-1;grid-row:auto!important;min-height:142px}}
+@media(max-width:560px){.mhub{grid-template-columns:1fr}.mtile.builder-wide{grid-column:auto!important}}
+.mtile{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:clamp(10px,1.5vh,15px) clamp(12px,1.2vw,16px);text-align:left;cursor:pointer;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),linear-gradient(145deg,rgba(26,31,46,.95),rgba(11,14,22,.96));color:#fff;transition:transform .12s ease,border-color .15s ease,box-shadow .15s ease}
 .mtile::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--mc,var(--hot));box-shadow:0 0 14px var(--mc,var(--hot))}
 .mtile::after{content:'';position:absolute;right:-18px;bottom:-22px;width:96px;height:96px;transform:rotate(-18deg);background:var(--mc,var(--hot));opacity:.08;pointer-events:none}
 .mtile:hover,.mtile:focus-visible{transform:translateY(-3px) scale(1.01);border-color:var(--mc,var(--hot));box-shadow:0 12px 30px rgba(0,0,0,.52),0 0 18px color-mix(in srgb,var(--mc,#ff5a1f) 35%,transparent)}
-.mtile.hero{grid-row:span 2;min-height:256px;background:repeating-linear-gradient(-45deg,rgba(255,90,31,.06) 0 12px,transparent 12px 24px),linear-gradient(145deg,rgba(36,24,22,.96),rgba(12,14,22,.97))}
+.mtile.hero{grid-row:span 2;min-height:0;background:repeating-linear-gradient(-45deg,rgba(255,90,31,.06) 0 12px,transparent 12px 24px),linear-gradient(145deg,rgba(36,24,22,.96),rgba(12,14,22,.97))}
+.mtile.builder-wide{grid-column:span 2}
 .mtile.pursuit::before{background:linear-gradient(90deg,#ff1e2a 0 50%,#188aff 50% 100%);animation:svSirenBar .55s infinite alternate}
 @keyframes svSirenBar{0%{filter:brightness(1.25)}100%{filter:brightness(.75)}}
 .mtile.split::before{background:linear-gradient(90deg,#ff5a1f 0 50%,#28b5f5 50% 100%)}
@@ -403,8 +414,8 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .mtile.hero .micon{font-size:34px}
 .mtile b{font-size:18px;letter-spacing:.4px;text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 .mtile.hero b{font-size:28px;line-height:1.02}
-.mtile p{margin:4px 0 0;font-size:11.5px;color:#cbd5e1;line-height:1.35;max-width:34ch}
-.mtile .mfoot{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#94a3b8}
+.mtile p{margin:3px 0 0;font-size:clamp(10.5px,1.4vh,11.5px);color:#cbd5e1;line-height:1.28;max-width:34ch}
+.mtile .mfoot{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:clamp(5px,1vh,9px);font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:#94a3b8}
 .mtile .mfoot em{font-style:normal;color:var(--mc,var(--hot));font-weight:700}
 .pl-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .pl-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:12px}
@@ -429,6 +440,25 @@ html,body{height:100dvh;max-height:100dvh;width:100vw;overflow:hidden}
 #h-nos{bottom:max(10px,calc(var(--sb) + 10px))!important}
 #h-portal{bottom:max(54px,calc(var(--sb) + 54px))!important}
 #h-shield{bottom:max(88px,calc(var(--sb) + 88px))!important}
+/* ---- Global Custom Advance SP Scrollbars & Range Sliders ---- */
+*{scrollbar-width:thin;scrollbar-color:rgba(255,108,36,.78) rgba(9,13,24,.82)}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track{background:linear-gradient(180deg,rgba(7,11,20,.9),rgba(17,24,39,.82));border-radius:999px;border:1px solid rgba(255,255,255,.08);margin:4px}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff7a1f 0%,#ff4b1f 58%,#f59e0b 100%);border-radius:999px;border:2px solid rgba(9,13,24,.88);box-shadow:inset 0 1px 0 rgba(255,243,196,.45),0 0 8px rgba(255,90,31,.35)}
+*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ffd23f 0%,#ff7a1f 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 12px rgba(255,210,63,.55)}
+*::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,#38bdf8 0%,#0ea5e9 100%)}
+*::-webkit-scrollbar-corner{background:transparent}
+.gta-grid,#gta-pl-box,.dlg{scrollbar-width:thin;scrollbar-color:rgba(56,189,248,.82) rgba(6,10,20,.86)}
+.gta-grid::-webkit-scrollbar,#gta-pl-box::-webkit-scrollbar{width:7px;height:7px}
+.gta-grid::-webkit-scrollbar-track,#gta-pl-box::-webkit-scrollbar-track{background:rgba(4,8,16,.88);border:1px solid rgba(56,189,248,.22);border-radius:999px;margin:2px}
+.gta-grid::-webkit-scrollbar-thumb,#gta-pl-box::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#38bdf8 0%,#0284c7 100%);border:1.5px solid rgba(6,10,20,.92);border-radius:999px;box-shadow:0 0 8px rgba(56,189,248,.42)}
+.gta-grid::-webkit-scrollbar-thumb:hover,#gta-pl-box::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7dd3fc 0%,#38bdf8 100%)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:999px;background:linear-gradient(90deg,rgba(255,90,31,.48),rgba(56,189,248,.36));border:1px solid rgba(255,255,255,.16)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;background:linear-gradient(135deg,#ffd23f 0%,#ff5a1f 100%);border:2px solid #fff3c4;box-shadow:0 2px 8px rgba(0,0,0,.55),0 0 8px rgba(255,90,31,.45);transition:transform .1s ease}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{transform:scale(1.18)}
+input[type=range]::-moz-range-track{height:7px;border-radius:999px;background:linear-gradient(90deg,rgba(255,90,31,.48),rgba(56,189,248,.36));border:1px solid rgba(255,255,255,.16)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#ffd23f 0%,#ff5a1f 100%);border:2px solid #fff3c4;box-shadow:0 2px 8px rgba(0,0,0,.55)}
 
 </style>
 </head><body>
@@ -494,6 +524,7 @@ html,body{height:100dvh;max-height:100dvh;width:100vw;overflow:hidden}
   <div id="loading" hidden><div class="pix ss" id="l-ss"></div><h2 id="l-name"></h2><p id="l-blurb"></p><div class="lbar"><i id="l-bar"></i></div><div class="pix lt" id="l-text"></div></div>
   <div id="sv-profile-ov" class="sv-ov" hidden></div>
   <div id="sv-studio-ov" class="sv-ov" hidden></div>
+  <div id="sv-pad-bar" hidden></div>
   <div id="toast"></div>
 </div>
 <script src="dlc_new_liberty.js"></script>
@@ -9510,21 +9541,76 @@ const UI = (() => {
       }
     } catch (_) {}
   }
+  function svFocusKeyOf(el) {
+    if (!el || !el.tagName) return '';
+    if (el.id) return '#' + el.id;
+    const a = el.dataset && el.dataset.a;
+    if (a) return 'a:' + a + '|' + ((el.dataset && el.dataset.k) || '') + '|' + ((el.dataset && el.dataset.v) || '');
+    return '';
+  }
+  function svApplyPadFocus(el, shouldScroll) {
+    try {
+      document.querySelectorAll('.sv-pad-focus').forEach(n => { if (n !== el) n.classList.remove('sv-pad-focus'); });
+      if (!el) return;
+      if (_svPadActiveUI || !touchMode) el.classList.add('sv-pad-focus');
+      if (el.focus) el.focus({ preventScroll: true });
+      if (shouldScroll && el.scrollIntoView) {
+        try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {}
+      }
+    } catch (_) {}
+  }
   function show(name, arg) {
+    const prevScreen = spvScreen;
+    const prevKey = (prevScreen && prevScreen === name) ? svFocusKeyOf(document.querySelector('.sv-pad-focus') || document.activeElement) : '';
     if (spvScreen === 'title' && name !== 'title') WelcomeIntro.leaveTitle();
     spvScreen = name;
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause');
     const _rp = $('sv-reel-pill'); if (_rp) _rp.hidden = (name !== 'title');
     svSyncCursor(name === '');
-    if (name === '') { ui.innerHTML = ''; return; }
+    if (name === '') {
+      ui.innerHTML = '';
+      document.querySelectorAll('.sv-pad-focus').forEach(n => n.classList.remove('sv-pad-focus'));
+      const pb = $('sv-pad-bar'); if (pb) pb.hidden = true;
+      return;
+    }
     if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
     if (name === 'title') WelcomeIntro.onTitleShow();
-    const first = ui.querySelector('.btn.go') || ui.querySelector('button');
-    if (first && !touchMode) first.focus({ preventScroll: true });
+    let target = null;
+    if (prevKey) {
+      if (prevKey[0] === '#') target = ui.querySelector(prevKey);
+      else if (prevKey.startsWith('a:')) {
+        const parts = prevKey.slice(2).split('|');
+        const cands = ui.querySelectorAll('[data-a="' + parts[0] + '"]');
+        for (const c of cands) {
+          if (((c.dataset && c.dataset.k) || '') === parts[1] && ((c.dataset && c.dataset.v) || '') === parts[2]) { target = c; break; }
+        }
+        if (!target && cands.length) target = cands[0];
+      }
+    }
+    if (!target) {
+      if (name === 'pause') target = ui.querySelector('[data-a="resume"]');
+      else if (name === 'modes') target = ui.querySelector('.mtile.hero') || ui.querySelector('.mtile');
+      else if (name === 'quickplay') target = ui.querySelector('.mtile');
+      else if (name === 'rallies') target = ui.querySelector('.plate.rally');
+      else if (name === 'rally') target = ui.querySelector('[data-a="drive"]');
+      else if (name === 'builder') target = ui.querySelector('[data-a="bdice"]');
+      else if (name === 'online') target = ui.querySelector('[data-a="mpstart"]') || ui.querySelector('[data-a="mphost"]');
+      else if (name === 'custom') target = ui.querySelector('[data-a="cmplay"]');
+      else if (name === 'race2p') target = ui.querySelector('[data-a="start2p"]');
+      else if (name === 'settings') target = ui.querySelector('#vol') || ui.querySelector('.seg button.on');
+      else if (name === 'controls') target = ui.querySelector('[data-a="ctrltab"].go') || ui.querySelector('[data-a="ctrltab"]');
+      else if (name === 'help') target = ui.querySelector('[data-a="go"]');
+      target = target || ui.querySelector('.btn.go') || ui.querySelector('button');
+    }
+    if (target && (!touchMode || _svPadActiveUI)) {
+      if (_svPadActiveUI) svApplyPadFocus(target, !!prevKey);
+      else target.focus({ preventScroll: true });
+    }
+    if (typeof svUpdatePadBar === 'function') svUpdatePadBar();
     Audio2.music(name !== 'pause' && name !== 'title');
   }
   const bar = (title, back, extra) => '<div class="bar"><button class="back" data-a="' + back + '" aria-label="Back">' + ICON_BACK + '</button><h2>' + title + '</h2>' + (extra || '<div class="credits num">' + fmtCr(Save.d.credits) + '<small>CR</small></div>') + '</div>';
@@ -9892,32 +9978,42 @@ const UI = (() => {
       const ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
       const _rk = svCredRank(Save.d.streetCred || 0);
       return '<section class="screen">' + bar('Play Speedverse', 'title', '<button class="sv-cred-pill" data-a="profile" data-v="me">' + svCredCrestSvg(_rk.rank.col, Save.d.heatTier || 0, 18) + '<span>' + (Save.d.streetCred || 0) + ' CRED</span></button>') +
-        '<div class="scroll"><div class="wrap">' +
+        '<div class="scroll"><div class="wrap modes-wrap">' +
         '<div class="mhub">' +
+        '<button class="mtile" style="--mc:#38bdf8" data-a="online">' +
+          '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Multiplayer</span><span class="micon">🌐</span></div>' +
+          '<div><b>Online Mode</b><p>Up to 3 players side-by-side in the car lobby — plus AI racers, cops &amp; choppers.</p></div>' +
+          '<div class="mfoot"><span>3 Players + AI</span><em>Play Online →</em></div>' +
+        '</button>' +
+        '<button class="mtile" style="--mc:#e2e8f0" data-a="quickplay">' +
+          '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">All ' + STAGES.length + ' Maps</span><span class="micon">⚡</span></div>' +
+          '<div><b>Quick Play</b><p>Pick any of the ' + STAGES.length + ' tracks — including all 1:1 Grand Prix circuits — and drop straight in.</p></div>' +
+          '<div class="mfoot"><span>Instant Action</span><em>Select Map →</em></div>' +
+        '</button>' +
+        '<button class="mtile hero" style="--mc:#ff5a1f" data-a="rallies">' +
+          '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Career</span><span class="micon">🏁</span></div>' +
+          '<div><b>Rally<br>Championship</b><p>7 countries · ' + STAGES.length + ' stages · medals, rivals &amp; prize money. Next: SS' + (ns.si + 1) + ' ' + ns.name + ' (' + ns.country.name + ').</p></div>' +
+          '<div class="mfoot"><span>' + drove + '/' + STAGES.length + ' Stages · ' + mc.n + ' Medals</span><em>Enter →</em></div>' +
+        '</button>' +
         '<button class="mtile" style="--mc:#f43f5e" data-a="formulamode">' +
           '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Premier 1:1</span><span class="micon">🏎️</span></div>' +
           '<div><b>Formula</b><p>1:1 custom Blender circuits with Apex F1 &amp; Formula E Gen 3 cars.</p></div>' +
           '<div class="mfoot"><span>Grand Prix Circuits</span><em>Race GP →</em></div>' +
+        '</button>' +
+        '<button class="mtile pursuit" style="--mc:#ff2a4b" data-a="pursuitmode">' +
+          '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">NFS Heat</span><span class="micon">🚓</span></div>' +
+          '<div><b>New Liberty</b><p>Open Metropolis — starts calm; outrun max 3 units &amp; Chopper 7 for Street Cred.</p></div>' +
+          '<div class="mfoot"><span>Street Cred</span><em>Run →</em></div>' +
         '</button>' +
         '<button class="mtile" style="--mc:#06b6d4" data-a="simcademode">' +
           '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Playlist</span><span class="micon">🎯</span></div>' +
           '<div><b>SimCade</b><p>Clean tarmac physics across the 1:1 Grand Prix playlist — no cops, pure pace.</p></div>' +
           '<div class="mfoot"><span>Sim-Arcade Feel</span><em>Launch →</em></div>' +
         '</button>' +
-        '<button class="mtile hero" style="--mc:#ff5a1f" data-a="rallies">' +
-          '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Career</span><span class="micon">🏁</span></div>' +
-          '<div><b>Rally<br>Championship</b><p>7 countries · 26 stages · medals, rivals &amp; prize money. Next: SS' + (ns.si + 1) + ' ' + ns.name + ' (' + ns.country.name + ').</p></div>' +
-          '<div class="mfoot"><span>' + drove + '/26 Stages · ' + mc.n + ' Medals</span><em>Enter →</em></div>' +
-        '</button>' +
         '<button class="mtile" style="--mc:#22c55e" data-a="freeplay">' +
           '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Open Roam</span><span class="micon">🛣️</span></div>' +
           '<div><b>Free Play</b><p>No timer, no cops, off-road grass freedom, NOS &amp; Portal Pickups.</p></div>' +
           '<div class="mfoot"><span>Relaxed</span><em>Drop In →</em></div>' +
-        '</button>' +
-        '<button class="mtile pursuit" style="--mc:#ff2a4b" data-a="pursuitmode">' +
-          '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">NFS Heat</span><span class="micon">🚓</span></div>' +
-          '<div><b>New Liberty</b><p>Open Metropolis — starts calm; outrun max 3 units &amp; Chopper 7 to earn Street Cred.</p></div>' +
-          '<div class="mfoot"><span>Street Cred</span><em>Run →</em></div>' +
         '</button>' +
         '<button class="mtile split" style="--mc:#28b5f5" data-a="race2p">' +
           '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Local 2P</span><span class="micon">🎮</span></div>' +
@@ -9929,20 +10025,10 @@ const UI = (() => {
           '<div><b>Custom &amp; Playlists</b><p>Cross-map portal links, custom rules, save &amp; share JSON.</p></div>' +
           '<div class="mfoot"><span>Sandbox</span><em>Build →</em></div>' +
         '</button>' +
-        '<button class="mtile" style="--mc:#f2a33a;grid-column:span 2" data-a="builder" data-v="modes">' +
+        '<button class="mtile builder-wide" style="--mc:#f2a33a" data-a="builder" data-v="modes">' +
           '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Workshop</span><span class="micon">🎲</span></div>' +
           '<div><b>Vehicle Builder &amp; Dice Roll</b><p>Sculpt custom cars, F1s, cops &amp; choppers, reroll with dice, save to Garage &amp; export JSON.</p></div>' +
           '<div class="mfoot"><span>' + CARS.length + ' Vehicles in Garage</span><em>Open Workshop →</em></div>' +
-        '</button>' +
-        '<button class="mtile" style="--mc:#38bdf8" data-a="online">' +
-          '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">Multiplayer</span><span class="micon">🌐</span></div>' +
-          '<div><b>Online Mode</b><p>Up to 3 players side-by-side in the car lobby — plus AI racers, cops &amp; choppers.</p></div>' +
-          '<div class="mfoot"><span>3 Players + AI</span><em>Play Online →</em></div>' +
-        '</button>' +
-        '<button class="mtile" style="--mc:#e2e8f0" data-a="quickplay">' +
-          '<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span class="mbadge">All 26 Maps</span><span class="micon">⚡</span></div>' +
-          '<div><b>Quick Play</b><p>Pick any of the 26 tracks — including all 5 1:1 Grand Prix circuits — and drop straight in.</p></div>' +
-          '<div class="mfoot"><span>Instant Action</span><em>Select Map →</em></div>' +
         '</button>' +
         '</div></div></div></section>';
     },
@@ -10493,7 +10579,7 @@ const UI = (() => {
     const tc = $('turn');
     if (tc) { if (spvScreen === 'champ') { const m = getModel('trophy'); bakeModel(m, 96); const c = tc.getContext('2d'); c.clearRect(0, 0, 96, 72); drawBaked(c, m, 48, 52, ang); } else drawCar(tc, CARS[garageIdx].id, Save.d.paint[CARS[garageIdx].id] || 0, ang); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
-    pollPad();
+    pollPad(dt);
     if (!G.run || $('hud').hidden) return;
     const run = G.run, car = run.car, tr = G.W.track;
     $('h-time').textContent = fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty);
@@ -11004,7 +11090,7 @@ const UI = (() => {
       if (left && right) return { mode: 'separate', p1: { index: left.index, stick: 'left', side: 'L', gp: left }, p2: { index: right.index, stick: 'left', side: 'R', gp: right } };
       if (combo) return { mode: 'combined-split', p1: { index: combo.index, stick: 'left', side: 'L', gp: combo }, p2: { index: combo.index, stick: 'right', side: 'R', gp: combo } };
       if (list.length >= 2) return { mode: 'index-order', p1: { index: list[0].index, stick: 'left', side: 'L', gp: list[0] }, p2: { index: list[1].index, stick: 'left', side: 'R', gp: list[1] } };
-      if (list.length === 1 && list[0].axes.length >= 4 && isJoyConPad(list[0])) return { mode: 'combined-split', p1: { index: list[0].index, stick: 'left', side: 'L', gp: list[0] }, p2: { index: list[0].index, stick: 'right', side: 'R', gp: list[0] } };
+      if (list.length === 1 && list[0].axes.length >= 4 && joySide(list[0]) === 'L+R') return { mode: 'combined-split', p1: { index: list[0].index, stick: 'left', side: 'L', gp: list[0] }, p2: { index: list[0].index, stick: 'right', side: 'R', gp: list[0] } };
       if (list.length === 1) {
         const s = joySide(list[0]);
         if (s === 'R') return { mode: 'r-only', p1: { index: list[0].index, stick: 'left', side: 'R', gp: list[0] }, p2: null };
@@ -11031,6 +11117,12 @@ const UI = (() => {
           }
         }
       } else if (ax.length >= 2) { rx = ax[0]; ry = ax[1]; }
+      if (!gp.mapping && isJoyConPad(gp) && stick === 'left' && ax.length >= 10 && Math.abs(rx) < JOY_DEAD && Math.abs(ry) < JOY_DEAD && Math.abs(ax[9]) <= 1.1) {
+        // Windows Bluetooth single Joy-Con reports the sideways thumbstick as POV hat on axes[9]
+        const step = Math.max(0, Math.min(7, Math.round((ax[9] + 1) / (2 / 7))));
+        const hmap = [[0,1],[0.707,0.707],[1,0],[0.707,-0.707],[0,-1],[-0.707,-0.707],[-1,0],[-0.707,0.707]][step];
+        return { fx: hmap[0], fz: hmap[1] };
+      }
       if (!gp.mapping) ry = -ry;
       const mapped = applyStickLayout(rx, ry, side || 'L', sideways);
       const rawMag = Math.hypot(mapped.fx, mapped.fz);
@@ -11046,17 +11138,33 @@ const UI = (() => {
         if (splitMode && side === 'L' && SPLIT_NOP_PAD0.has(btn)) return false;
         return btnDown(gp, btn);
       };
+      const singleBt = !gp.isWebHID && !splitMode;
+      const useL03 = singleBt && side === 'L' && !hit(12) && !hit(13) && !hit(14) && !hit(15);
+      const useR45 = singleBt && side === 'R' && gp.buttons.length < 20;
+      const slHit = !!(hit(b.hbAlt) || (singleBt && side === 'L' && hit(4)) || (useR45 && hit(4)));
+      const srHit = !!(hit(b.nos) || (singleBt && side === 'L' && hit(5)) || (useR45 && hit(5)));
+      const gasHit = !!(hit(b.gas) || (useL03 && hit(1)));
+      const brkHit = !!(hit(b.brake) || (useL03 && hit(0)));
+      const hbHit = !!(hit(b.hb) || (useL03 && hit(2)));
+      const rstHit = !!(hit(b.reset) || (useL03 && hit(3)));
+      const pauHit = !!(hit(b.pause) || hit(b.pauseAlt) || (singleBt && side === 'L' && hit(9)) || (singleBt && side === 'R' && hit(8)));
       return {
         on: true, isJoyCon: true, side,
         steer: clamp(s.fx, -1, 1),
-        thr: (hit(b.gas) || hit(b.nos) || (!splitMode && side === 'L' && hit(5))) ? 1 : 0,
-        nos: !!hit(b.nos),
-        brk: hit(b.brake) ? 1 : 0,
-        hb: !!(hit(b.hb) || hit(b.hbAlt) || (!splitMode && side === 'L' && hit(4))),
-        reset: hit(b.reset),
-        pause: hit(b.pause) || hit(b.pauseAlt),
-        cam: hit(b.cam),
-        confirm: hit(b.gas),
+        navX: clamp(s.fx, -1, 1),
+        navY: clamp(s.fz, -1, 1),
+        thr: (gasHit || srHit) ? 1 : 0,
+        nos: srHit,
+        brk: brkHit ? 1 : 0,
+        hb: !!(hbHit || slHit),
+        reset: rstHit,
+        pause: pauHit,
+        cam: !!hit(b.cam),
+        confirm: gasHit,
+        back: brkHit,
+        alt: rstHit,
+        tabPrev: slHit,
+        tabNext: srHit,
       };
     };
     // Optional WebHID fallback (same EOA sideways rotation + button indices)
@@ -11112,12 +11220,17 @@ const UI = (() => {
           const stL = gpL ? buildMappedState(gpL, 'left', 'L', true, splitMode) : (combo ? buildMappedState(combo, 'left', 'L', true, true) : null);
           const stR = gpR ? buildMappedState(gpR, 'left', 'R', true, splitMode) : (combo ? buildMappedState(combo, 'right', 'R', true, true) : null);
           if (stL && stR) {
+            const pickL = Math.hypot(stL.navX || 0, stL.navY || 0) >= Math.hypot(stR.navX || 0, stR.navY || 0);
             return {
               on: true, isJoyCon: true, side: 'L+R',
               steer: Math.abs(stL.steer) >= Math.abs(stR.steer) ? stL.steer : stR.steer,
-              thr: Math.max(stL.thr, stR.thr), brk: Math.max(stL.brk, stR.brk),
+              navX: pickL ? stL.navX : stR.navX,
+              navY: pickL ? stL.navY : stR.navY,
+              thr: Math.max(stL.thr, stR.thr), nos: stL.nos || stR.nos, brk: Math.max(stL.brk, stR.brk),
               hb: stL.hb || stR.hb, reset: stL.reset || stR.reset,
-              pause: stL.pause || stR.pause, cam: stL.cam || stR.cam, confirm: stL.confirm || stR.confirm,
+              pause: stL.pause || stR.pause, cam: stL.cam || stR.cam,
+              confirm: stL.confirm || stR.confirm, back: stL.back || stR.back,
+              alt: stL.alt || stR.alt, tabPrev: stL.tabPrev || stR.tabPrev, tabNext: stL.tabNext || stR.tabNext,
             };
           }
           return stL || stR;
@@ -11587,9 +11700,31 @@ const UI = (() => {
       ctx.restore();
     }
   }
-  function svCloseProfileCard() { cancelAnimationFrame(_pcRaf); const ov = $('sv-profile-ov'); if (ov) ov.hidden = true; }
+  let _svProfOpenerKey = '', _svStudioOpenerKey = '';
+  function svSpinProfileCard(delta) { _pcAngle += delta; }
+  function svCloseProfileCard() {
+    cancelAnimationFrame(_pcRaf);
+    const ov = $('sv-profile-ov'); if (ov) ov.hidden = true;
+    if (_svProfOpenerKey) {
+      const k = _svProfOpenerKey; _svProfOpenerKey = '';
+      setTimeout(() => {
+        const ui = $('ui'); if (!ui) return;
+        let t = null;
+        if (k[0] === '#') t = ui.querySelector(k);
+        else if (k.startsWith('a:')) {
+          const ps = k.slice(2).split('|');
+          for (const c of ui.querySelectorAll('[data-a="' + ps[0] + '"]')) {
+            if (((c.dataset && c.dataset.k) || '') === ps[1] && ((c.dataset && c.dataset.v) || '') === ps[2]) { t = c; break; }
+          }
+        }
+        if (t && _svPadActiveUI) svApplyPadFocus(t, true);
+      }, 0);
+    }
+    if (typeof svUpdatePadBar === 'function') svUpdatePadBar();
+  }
   function svOpenProfileCard(playerId) {
     const ov = $('sv-profile-ov'); if (!ov) return;
+    _svProfOpenerKey = svFocusKeyOf(document.querySelector('.sv-pad-focus') || document.activeElement);
     const p = svResolvePlayer(playerId), rk = svCredRank(p.cred), q = svQualificationStatus();
     const stCol = p.chaseState === 'chasing' ? '#ef4444' : (p.chaseState === 'evading' ? '#22d3ee' : (p.chaseState === 'escaped' ? '#facc15' : '#4ade80'));
     const stLbl = p.chaseState === 'chasing' ? ('CHASING ' + Math.max(1, Math.floor(p.liveHeat)) + '★') : p.chaseState.toUpperCase();
@@ -11624,6 +11759,8 @@ const UI = (() => {
       drag.onpointermove = (e) => { if (!_pcDrag) return; _pcAngle += (e.clientX - _pcLastX) * 0.02; _pcLastX = e.clientX; };
       drag.onpointerup = drag.onpointercancel = () => { _pcDrag = false; };
     }
+    if (_svPadActiveUI) { const firstB = ov.querySelector('[data-a="license_studio"]') || ov.querySelector('[data-a="profile_close"]'); if (firstB) svApplyPadFocus(firstB, false); }
+    if (typeof svUpdatePadBar === 'function') svUpdatePadBar();
     const tick = () => { if (ov.hidden || !cv) return; if (!_pcDrag) _pcAngle += 0.022; svDrawLicenseCardFrame(cv.getContext('2d'), p, _pcAngle, cv.width, cv.height); _pcRaf = requestAnimationFrame(tick); };
     tick();
   }
@@ -11674,9 +11811,16 @@ const UI = (() => {
     cancelAnimationFrame(_studioRaf);
     if (_studioCleanup) { try { _studioCleanup(); } catch (_) {} _studioCleanup = null; }
     const ov = $('sv-studio-ov'); if (ov) ov.hidden = true;
+    const prof = $('sv-profile-ov');
+    if (prof && !prof.hidden && _svPadActiveUI) {
+      const b = prof.querySelector('[data-a="license_studio"]') || prof.querySelector('[data-a="profile_close"]');
+      if (b) svApplyPadFocus(b, false);
+    }
+    if (typeof svUpdatePadBar === 'function') svUpdatePadBar();
   }
   async function svOpenLicenseStudio() {
     const ov = $('sv-studio-ov'); if (!ov) return;
+    _svStudioOpenerKey = svFocusKeyOf(document.querySelector('.sv-pad-focus') || document.activeElement);
     const q = svQualificationStatus(), lic = Save.d.license || {};
     const cfg = { name: lic.name || SpeedverseNet.state.name || 'RACER', tag: lic.tag || 'NLC-01', district: lic.district || 'DT', foil: lic.foil || 'cyan', carId: lic.carId || Save.d.car || 'pikku' };
     ov.hidden = false;
@@ -11692,6 +11836,8 @@ const UI = (() => {
       '</div>' +
       '<button class="btn go" id="st-bake" style="width:100%;margin-top:12px"' + (q.qualified ? '' : ' disabled') + '>' + (q.qualified ? '★ Apply &amp; Bake 24-Frame Sprite Sheet (Dispose Three.js)' : 'Complete Qualification Checklist to Apply') + '</button>' +
     '</div>';
+    if (_svPadActiveUI) { const fb = ov.querySelector('#st-nm') || ov.querySelector('[data-a="studio_close"]'); if (fb) svApplyPadFocus(fb, false); }
+    if (typeof svUpdatePadBar === 'function') svUpdatePadBar();
     const cv = $('sv-st-cv'), modeEl = $('sv-st-mode');
     const foilHex = { cyan: 0x38bdf8, gold: 0xfacc15, emerald: 0x34d399, crimson: 0xfb7185 };
     const THREE = await svLoadThreeOnce();
@@ -11785,6 +11931,7 @@ const UI = (() => {
           Save.d.set.padMap[actionKey] = i;
           Save.store();
           window._svRemapKey = null;
+          _svPadLockT = 0.32;
           toast('Mapped ' + actionKey.toUpperCase() + ' → Button ' + i);
           show('controls', window._svCtrlFrom || 'settings');
           return;
@@ -11794,37 +11941,409 @@ const UI = (() => {
     };
     window._svRemapRaf = requestAnimationFrame(tick);
   }
-  function pollPad() {
+  // ----- Universal Controller Menu Navigator (L-JC / R-JC / Xbox / Ally X / DualSense) -----
+  let _svPadActiveUI = false, _svPadLockT = 0, _svPadBarKey = '';
+  let _svNavState = { dir: '', heldT: 0, repT: 0 };
+  const SV_COLOR_PRESETS = ['#e2452b','#ff5a1f','#facc15','#22c55e','#06b6d4','#28b5f5','#3b82f6','#6366f1','#a855f7','#ec4899','#f8fafc','#94a3b8','#334155','#0f172a','#7c2d12','#b45309'];
+  function svUiScope() {
+    const splash = $('sv-splash');
+    if (splash && !splash.classList.contains('gone')) return { kind: 'splash', root: splash };
+    const stOv = $('sv-studio-ov');
+    if (stOv && !stOv.hidden) return { kind: 'studio', root: stOv };
+    const prOv = $('sv-profile-ov');
+    if (prOv && !prOv.hidden) return { kind: 'profile', root: prOv };
+    const ld = $('loading');
+    if (ld && !ld.hidden) return { kind: 'loading', root: null };
+    if (spvScreen) return { kind: 'screen', root: $('ui'), screen: spvScreen };
+    return null;
+  }
+  function svUpdatePadBar(forceCtrl) {
+    const bar = $('sv-pad-bar'); if (!bar) return;
+    const scope = svUiScope();
+    if (!scope || scope.kind === 'loading' || !_svPadActiveUI) { bar.hidden = true; _svPadBarKey = ''; return; }
+    const ctrl = forceCtrl || svResolveCtrl(1);
+    let dev = ctrl.toUpperCase(), mv = 'Stick/D-Pad', ok = 'A', bk = 'B', tb = 'LB/RB', pa = 'Menu', al = 'Y';
+    if (ctrl === 'jc_l') { dev = 'L-JOY-CON'; mv = 'Stick'; ok = 'Right'; bk = 'Bottom'; tb = 'SL/SR'; pa = '−'; al = 'Top'; }
+    else if (ctrl === 'jc_r') { dev = 'R-JOY-CON'; mv = 'Stick'; ok = 'X(Right)'; bk = 'A(Btm)'; tb = 'SL/SR'; pa = '+'; al = 'Y(Top)'; }
+    else if (ctrl === 'ds') { dev = 'PS5/DS'; mv = 'Stick/D-Pad'; ok = '×'; bk = '○'; tb = 'L1/R1'; pa = 'Opt'; al = '△'; }
+    else if (ctrl === 'ally') { dev = 'ALLY X'; }
+    else if (ctrl === 'xbox') { dev = 'XBOX'; }
+    let items = [];
+    if (scope.kind === 'splash') items = [['<b>' + ok + '</b> Start'], ['<b>' + pa + '</b> Start']];
+    else if (scope.kind === 'profile') items = [['<b>' + mv + '</b> Spin 3D'], ['<b>' + ok + '</b> Studio'], ['<b>' + bk + '</b> Close']];
+    else if (scope.kind === 'studio') items = [['<b>' + mv + '</b> Move/Edit'], ['<b>' + ok + '</b> Select'], ['<b>' + bk + '</b> Close']];
+    else {
+      items = [['<b>' + mv + '</b> Move'], ['<b>' + ok + '</b> Select']];
+      if (scope.screen !== 'title') items.push(['<b>' + bk + '</b> ' + (scope.screen === 'pause' ? 'Resume' : 'Back')]);
+      if (scope.screen === 'controls') items.push(['<b>' + tb + '</b> Tab']);
+      else if (scope.screen === 'garage') items.push(['<b>' + tb + '</b> Car']);
+      else if (scope.screen === 'pause') items.push(['<b>' + tb + '</b> Radio']);
+      else if (scope.screen === 'builder' || scope.screen === 'quickplay' || scope.screen === 'custom' || scope.screen === 'online') items.push(['<b>' + tb + '</b> Section']);
+      if (scope.screen === 'builder') items.push(['<b>' + al + '</b> Dice']);
+      else if (scope.screen === 'pause') items.push(['<b>' + al + '</b> Skip']);
+      else if (scope.screen === 'modes' || scope.screen === 'title') items.push(['<b>' + al + '</b> License']);
+      else if (scope.screen === 'garage') items.push(['<b>' + al + '</b> Builder']);
+      if (scope.screen === 'pause') items.push(['<b>' + pa + '</b> Resume']);
+      else if (scope.screen === 'title' || scope.screen === 'modes' || scope.screen === 'results' || scope.screen === 'help') items.push(['<b>' + pa + '</b> Go']);
+    }
+    const key = dev + '|' + scope.kind + '|' + (scope.screen || '') + '|' + items.length;
+    if (key !== _svPadBarKey) {
+      _svPadBarKey = key;
+      bar.innerHTML = '<span class="sp-dev">' + dev + '</span>' + items.map(x => '<span>' + x[0] + '</span>').join('<span class="sp-sep">·</span>');
+    }
+    bar.hidden = false;
+  }
+  function svGetFocusables(root) {
+    if (!root) return [];
+    const raw = root.querySelectorAll('button, a[href], select, input:not([type=hidden]):not([type=file]), summary, [data-a]');
+    const seen = new Set(), out = [];
+    for (const el of raw) {
+      if (seen.has(el)) continue;
+      seen.add(el);
+      if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
+      if (el.closest('[hidden]')) continue;
+      const det = el.closest('details:not([open])');
+      if (det && el.tagName !== 'SUMMARY') continue;
+      const st = window.getComputedStyle ? window.getComputedStyle(el) : null;
+      if (st && (st.display === 'none' || st.visibility === 'hidden' || st.pointerEvents === 'none')) continue;
+      const r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      if (!r || r.width < 2 || r.height < 2) continue;
+      out.push(el);
+    }
+    return out;
+  }
+  function svCurrentFocus(root, list) {
+    const f = root.querySelector('.sv-pad-focus');
+    if (f && list.includes(f)) return f;
+    if (document.activeElement && list.includes(document.activeElement)) return document.activeElement;
+    return null;
+  }
+  function svDefaultFocus(root, list) {
+    if (!root) return list[0] || null;
+    return root.querySelector('[data-a="resume"]') || root.querySelector('.mtile.hero') || root.querySelector('.btn.go') || list[0] || null;
+  }
+  function svSpatialMove(root, dx, dy) {
+    const list = svGetFocusables(root);
+    if (!list.length) return null;
+    const cur = svCurrentFocus(root, list);
+    if (!cur) { const df = svDefaultFocus(root, list); if (df) svApplyPadFocus(df, true); return df; }
+    const cr = cur.getBoundingClientRect();
+    const cx = cr.left + cr.width * 0.5, cy = cr.top + cr.height * 0.5;
+    let best = null, bestScore = Infinity;
+    for (const el of list) {
+      if (el === cur) continue;
+      const r = el.getBoundingClientRect();
+      const ex = r.left + r.width * 0.5, ey = r.top + r.height * 0.5;
+      const vx = ex - cx, vy = ey - cy;
+      if (dx > 0 && vx <= 4) continue;
+      if (dx < 0 && vx >= -4) continue;
+      if (dy > 0 && vy <= 4) continue;
+      if (dy < 0 && vy >= -4) continue;
+      const primary = dx !== 0 ? Math.abs(vx) : Math.abs(vy);
+      const ortho = dx !== 0 ? Math.abs(vy) : Math.abs(vx);
+      const overlap = dx !== 0 ? (r.top < cr.bottom - 2 && r.bottom > cr.top + 2) : (r.left < cr.right - 2 && r.right > cr.left + 2);
+      const score = primary + ortho * (overlap ? 1.1 : 2.9);
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    if (!best && dx !== 0) {
+      const idx = list.indexOf(cur);
+      const nxt = list[(idx + (dx > 0 ? 1 : -1) + list.length) % list.length];
+      if (nxt) best = nxt;
+    }
+    if (!best && dy !== 0) {
+      // Gently scroll container even if at edge
+      const sc = cur.closest('.scroll, .gta-grid, .dlg');
+      if (sc) sc.scrollTop += dy * 90;
+    }
+    if (best) {
+      svApplyPadFocus(best, true);
+      try { Audio2.click(); } catch (_) {}
+    }
+    return best;
+  }
+  function svAdjustControl(el, dir) {
+    if (!el || !el.tagName) return false;
+    const tag = el.tagName.toUpperCase();
+    if (tag === 'INPUT' && el.type === 'range') {
+      const mn = parseFloat(el.min) || 0, mx = parseFloat(el.max) || 1;
+      const st = parseFloat(el.step) || (mx - mn) / 20 || 0.05;
+      const nv = clamp(Math.round((parseFloat(el.value) + dir * st) / st) * st, mn, mx);
+      el.value = String(Number(nv.toFixed(4)));
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      try { Audio2.click(); } catch (_) {}
+      return true;
+    }
+    if (tag === 'SELECT' && el.options && el.options.length > 0) {
+      const ni = (el.selectedIndex + dir + el.options.length) % el.options.length;
+      el.selectedIndex = ni;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      try { Audio2.click(); } catch (_) {}
+      return true;
+    }
+    if (tag === 'INPUT' && el.type === 'color') {
+      const curHex = String(el.value || '').toLowerCase();
+      let ci = SV_COLOR_PRESETS.indexOf(curHex);
+      ci = ci < 0 ? 0 : (ci + dir + SV_COLOR_PRESETS.length) % SV_COLOR_PRESETS.length;
+      el.value = SV_COLOR_PRESETS[ci];
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      try { Audio2.click(); } catch (_) {}
+      return true;
+    }
+    return false;
+  }
+  function svActivateControl(el) {
+    if (!el || !el.tagName) return;
+    const tag = el.tagName.toUpperCase();
+    if (tag === 'INPUT' && el.type === 'checkbox') {
+      el.checked = !el.checked;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      try { Audio2.click(); } catch (_) {}
+      return;
+    }
+    if (tag === 'INPUT' && (el.type === 'text' || el.type === 'search')) {
+      el.focus();
+      toast('Type with keyboard · Press Back/Esc when done');
+      return;
+    }
+    if (svAdjustControl(el, 1)) return;
+    el.click();
+  }
+  function svJumpSection(root, dir) {
+    const secs = Array.from(root.querySelectorAll('.bsec, .panel, h3')).filter(s => {
+      const r = s.getBoundingClientRect ? s.getBoundingClientRect() : null;
+      return r && r.height > 8 && svGetFocusables(s.tagName === 'H3' ? (s.nextElementSibling || root) : s).length > 0;
+    });
+    if (!secs.length) { svSpatialMove(root, dir, 0); return; }
+    const list = svGetFocusables(root), cur = svCurrentFocus(root, list);
+    let curSec = -1;
+    if (cur) for (let i = 0; i < secs.length; i++) if (secs[i].contains(cur)) { curSec = i; break; }
+    const nextSec = secs[(curSec + dir + secs.length) % secs.length];
+    const items = svGetFocusables(nextSec.tagName === 'H3' ? (nextSec.nextElementSibling || root) : nextSec);
+    if (items.length) { svApplyPadFocus(items[0], true); try { Audio2.click(); } catch (_) {} }
+  }
+  function svHandleMenuBack(scope) {
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' && (ae.type === 'text' || ae.type === 'search') || ae.tagName === 'TEXTAREA')) {
+      ae.blur();
+      svApplyPadFocus(ae, false);
+      return;
+    }
+    if (scope.kind === 'studio') { Audio2.back(); svCloseLicenseStudio(); _svPadLockT = 0.2; return; }
+    if (scope.kind === 'profile') { Audio2.back(); svCloseProfileCard(); _svPadLockT = 0.2; return; }
+    if (scope.screen === 'pause') { resume(); _svPadLockT = 0.22; return; }
+    if (scope.screen === 'title') return;
+    if (scope.screen === 'help') { Audio2.back(); show('rally', curCountry); _svPadLockT = 0.2; return; }
+    const backBtn = scope.root && scope.root.querySelector('.back');
+    if (backBtn) { backBtn.click(); _svPadLockT = 0.2; }
+  }
+  function svHandleMenuTab(scope, dir) {
+    if (scope.kind === 'profile') { svSpinProfileCard(dir * 0.55); return; }
+    if (scope.kind !== 'screen') return;
+    const sc = scope.screen;
+    if (sc === 'controls') {
+      const order = ['joycon', 'ally', 'xbox', 'dualsense'];
+      const cur = order.indexOf(window._svCtrlTab || 'xbox');
+      const nxt = order[(cur + dir + order.length) % order.length];
+      act('ctrltab', nxt);
+      return;
+    }
+    if (sc === 'garage') { act(dir > 0 ? 'gnext' : 'gprev'); return; }
+    if (sc === 'pause') { act(dir > 0 ? 'radionext' : 'radioprev'); return; }
+    svJumpSection(scope.root, dir);
+  }
+  function svHandleMenuAlt(scope) {
+    if (scope.kind !== 'screen') return;
+    const sc = scope.screen;
+    if (sc === 'builder') { act('bdice'); return; }
+    if (sc === 'pause') { act('radiotrk'); return; }
+    if (sc === 'modes' || sc === 'title') { act('profile', 'me'); return; }
+    if (sc === 'garage') { act('builder', 'garage'); return; }
+  }
+  function svExtractUiPad(jc) {
+    if (jc.isJoyCon) {
+      const axX = jc.navX || 0, axY = jc.navY || 0;
+      return {
+        isJoyCon: true,
+        ctrl: jc.side === 'R' ? 'jc_r' : 'jc_l',
+        axX, axY,
+        dpad: false,
+        confirm: !!jc.confirm,
+        back: !!jc.back,
+        alt: !!jc.alt,
+        tabPrev: !!jc.tabPrev,
+        tabNext: !!jc.tabNext,
+        pause: !!jc.pause,
+      };
+    }
+    const gp = jc.raw;
+    const pr = (i) => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5));
+    const pm = svGetPadMap();
+    const dX = (pr(15) ? 1 : 0) - (pr(14) ? 1 : 0);
+    const dY = (pr(12) ? 1 : 0) - (pr(13) ? 1 : 0);
+    const axX = dX !== 0 ? dX : (gp.axes[0] || 0);
+    const axY = dY !== 0 ? dY : -(gp.axes[1] || 0);
+    const id = String(gp.id || '').toLowerCase();
+    const ctrl = (id.includes('dualsense') || id.includes('dualshock') || id.includes('054c') || id.includes('wireless controller')) ? 'ds' : (id.includes('ally') || id.includes('asus')) ? 'ally' : 'xbox';
+    return {
+      isJoyCon: false, ctrl,
+      axX, axY,
+      dpad: dX !== 0 || dY !== 0,
+      confirm: pr(0),
+      back: pr(1),
+      alt: pr(3),
+      tabPrev: pr(4),
+      tabNext: pr(5),
+      pause: pr(pm.pau) || (pm.pau === 9 && pr(8)),
+    };
+  }
+  function svStepMenuPad(uiPad, scope, dt) {
+    const edgeK = (k, now) => { const was = padPrev['ui_' + k]; padPrev['ui_' + k] = !!now; return !!now && !was; };
+    const eConfirm = edgeK('ok', uiPad.confirm);
+    const eBack = edgeK('bk', uiPad.back);
+    const eAlt = edgeK('al', uiPad.alt);
+    const eTabP = edgeK('tp', uiPad.tabPrev);
+    const eTabN = edgeK('tn', uiPad.tabNext);
+    const ePause = edgeK('pa', uiPad.pause);
+    if (_svPadLockT > 0) return;
+    const anyAct = eConfirm || eBack || eAlt || eTabP || eTabN || ePause || Math.abs(uiPad.axX) > 0.45 || Math.abs(uiPad.axY) > 0.45;
+    if (anyAct && !_svPadActiveUI) _svPadActiveUI = true;
+    if (_svPadActiveUI && scope.kind === 'screen' && scope.root && !scope.root.querySelector('.sv-pad-focus')) {
+      const list0 = svGetFocusables(scope.root);
+      const def0 = svCurrentFocus(scope.root, list0) || svDefaultFocus(scope.root, list0);
+      if (def0) svApplyPadFocus(def0, false);
+    }
+    svUpdatePadBar(uiPad.ctrl);
+    if (scope.kind === 'loading') return;
+    if (scope.kind === 'splash') {
+      if (eConfirm || ePause || eAlt) {
+        if (window._svGoSplash) window._svGoSplash();
+        _svPadLockT = 0.28;
+      }
+      return;
+    }
+    if (scope.kind === 'profile') {
+      if (Math.abs(uiPad.axX) > 0.2) svSpinProfileCard(uiPad.axX * dt * 3.8);
+      if (eTabP) svSpinProfileCard(-0.55);
+      if (eTabN) svSpinProfileCard(0.55);
+      if (eBack || ePause) { svHandleMenuBack(scope); return; }
+      if (eConfirm) {
+        const list = svGetFocusables(scope.root);
+        const cur = svCurrentFocus(scope.root, list) || scope.root.querySelector('[data-a="license_studio"]') || scope.root.querySelector('[data-a="profile_close"]');
+        if (cur) { Audio2.init(); svActivateControl(cur); _svPadLockT = 0.18; }
+      }
+      if (Math.abs(uiPad.axY) > 0.45) {
+        const dKey = uiPad.axY > 0 ? 'U' : 'D';
+        if (_svNavState.dir !== dKey) { _svNavState.dir = dKey; _svNavState.heldT = 0; _svNavState.repT = 0; svSpatialMove(scope.root, 0, uiPad.axY > 0 ? -1 : 1); }
+      } else if (_svNavState.dir === 'U' || _svNavState.dir === 'D') { _svNavState.dir = ''; }
+      return;
+    }
+    // Check if text input currently focused for typing
+    const ae = document.activeElement;
+    const typing = ae && ((ae.tagName === 'INPUT' && (ae.type === 'text' || ae.type === 'search')) || ae.tagName === 'TEXTAREA');
+    if (eBack) { Audio2.init(); svHandleMenuBack(scope); return; }
+    if (ePause) {
+      Audio2.init();
+      if (scope.kind === 'studio') { svCloseLicenseStudio(); _svPadLockT = 0.2; return; }
+      if (scope.screen === 'pause') { resume(); _svPadLockT = 0.22; return; }
+      if (scope.screen === 'settings' && settingsFrom === 'pause') { show('pause'); _svPadLockT = 0.2; return; }
+      if (scope.screen === 'controls' && window._svCtrlFrom === 'pause') { show('pause'); _svPadLockT = 0.2; return; }
+      if (scope.screen === 'title' || scope.screen === 'modes' || scope.screen === 'results' || scope.screen === 'help') {
+        const go = scope.root.querySelector('.btn.go');
+        if (go) { go.click(); _svPadLockT = 0.22; }
+      }
+      return;
+    }
+    if (typing) return;
+    // Directional stick / D-pad with dominant-axis lock & smooth auto-repeat
+    let dir = '';
+    const thr = 0.45;
+    if (Math.abs(uiPad.axX) > thr || Math.abs(uiPad.axY) > thr) {
+      if (Math.abs(uiPad.axX) >= Math.abs(uiPad.axY)) dir = uiPad.axX > 0 ? 'R' : 'L';
+      else dir = uiPad.axY > 0 ? 'U' : 'D';
+    }
+    const fireDir = (d) => {
+      const dx = d === 'R' ? 1 : (d === 'L' ? -1 : 0);
+      const dy = d === 'D' ? 1 : (d === 'U' ? -1 : 0);
+      const list = svGetFocusables(scope.root);
+      const cur = svCurrentFocus(scope.root, list);
+      if (dx !== 0 && cur && svAdjustControl(cur, dx)) return;
+      svSpatialMove(scope.root, dx, dy);
+    };
+    if (!dir) { _svNavState.dir = ''; _svNavState.heldT = 0; _svNavState.repT = 0; }
+    else if (dir !== _svNavState.dir) { _svNavState.dir = dir; _svNavState.heldT = 0; _svNavState.repT = 0; Audio2.init(); fireDir(dir); }
+    else {
+      _svNavState.heldT += dt;
+      if (_svNavState.heldT > 0.34) {
+        _svNavState.repT += dt;
+        if (_svNavState.repT >= 0.11) { _svNavState.repT = 0; fireDir(dir); }
+      }
+    }
+    if (eTabP) { Audio2.init(); svHandleMenuTab(scope, -1); }
+    if (eTabN) { Audio2.init(); svHandleMenuTab(scope, 1); }
+    if (eAlt) { Audio2.init(); svHandleMenuAlt(scope); }
+    if (eConfirm) {
+      Audio2.init();
+      const list = svGetFocusables(scope.root);
+      const cur = svCurrentFocus(scope.root, list) || scope.root.querySelector('.btn.go') || list[0];
+      if (cur) { svActivateControl(cur); _svPadLockT = 0.14; }
+    }
+  }
+  function pollPad(dt) {
+    dt = Math.min(0.1, dt || 0.016);
+    if (_svPadLockT > 0) _svPadLockT = Math.max(0, _svPadLockT - dt);
     pad.on = false;
     const srcMode = (Save.d && Save.d.set && Save.d.set.joyMode) || 'auto';
     const jc = JoyConSV.readActive(srcMode);
-    if (!jc) return;
+    if (!jc) {
+      const pb = $('sv-pad-bar'); if (pb && !pb.hidden) pb.hidden = true;
+      return;
+    }
     const edgeK = (k, now) => { const was = padPrev[k]; padPrev[k] = !!now; return !!now && !was; };
+    const scope = svUiScope();
+    // Suspend navigation while user is actively remapping a controller button
+    if (spvScreen === 'controls' && window._svRemapKey) {
+      const u = svExtractUiPad(jc);
+      padPrev.ui_ok = u.confirm; padPrev.ui_bk = u.back; padPrev.ui_al = u.alt;
+      padPrev.ui_tp = u.tabPrev; padPrev.ui_tn = u.tabNext; padPrev.ui_pa = u.pause;
+      return;
+    }
+    if (scope) {
+      pad.steer = 0; pad.thr = 0; pad.brk = 0; pad.hb = false; pad.nos = false;
+      const u = svExtractUiPad(jc);
+      padPrev.jc_pause = u.pause; padPrev.b9 = u.pause;
+      svStepMenuPad(u, scope, dt);
+      return;
+    }
+    // Active racing mode — hide menu bar & clear focus ring
+    const pb = $('sv-pad-bar'); if (pb && !pb.hidden) pb.hidden = true;
+    _svNavState.dir = '';
     if (jc.isJoyCon) {
       pad.on = true;
       pad.steer = jc.steer; pad.thr = jc.thr; pad.brk = jc.brk; pad.hb = jc.hb; pad.nos = !!jc.nos;
-      if (edgeK('jc_pause', jc.pause)) { if (G.state === 'race') pause(); else if (G.state === 'paused') resume(); }
+      padPrev.ui_ok = !!jc.confirm; padPrev.ui_bk = !!jc.back; padPrev.ui_al = !!jc.alt;
+      padPrev.ui_tp = !!jc.tabPrev; padPrev.ui_tn = !!jc.tabNext; padPrev.ui_pa = !!jc.pause;
+      if (edgeK('jc_pause', jc.pause)) { if (G.state === 'race') { _svPadActiveUI = true; _svPadLockT = 0.22; pause(); } }
       if (edgeK('jc_reset', jc.reset) && G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); }
       if (edgeK('jc_cam', jc.cam) && G.state === 'race') { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
-      if (edgeK('jc_confirm', jc.confirm) && spvScreen && spvScreen !== 'pause') { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement : $('ui').querySelector('.btn.go'); if (f) f.click(); }
       return;
     }
     const gp = jc.raw;
     if (!gp) return;
     const dz = (v) => Math.abs(v) < 0.14 ? 0 : (v - sign(v) * 0.14) / 0.86, b = (i) => gp.buttons[i] ? gp.buttons[i].value : 0, pr = (i) => gp.buttons[i] && gp.buttons[i].pressed;
     pad.on = true;
-    // Unified overhead layout for ROG Ally X / Xbox 360 / Xbox One / PowerA wired / DualShock 4 / DualSense
-    // Fully remappable via Controller Info screen; extra Right Stick is intentionally unused.
     const pm = svGetPadMap();
     pad.steer = dz(gp.axes[0] || 0) + (pr(15) ? 1 : 0) - (pr(14) ? 1 : 0);
     pad.thr = Math.max(b(7), pr(pm.gas) || pr(pm.nos) ? 1 : 0);
     pad.nos = !!pr(pm.nos);
     pad.brk = Math.max(b(6), pr(pm.brk) ? 1 : 0);
     pad.hb = !!(pr(pm.hb) || (pm.hb === 2 && pr(4)));
-    if (edgeK('b9', pr(pm.pau) || (pm.pau === 9 && pr(8)))) { if (G.state === 'race') pause(); else if (G.state === 'paused') resume(); }
+    padPrev.ui_ok = pr(0); padPrev.ui_bk = pr(1); padPrev.ui_al = pr(3);
+    padPrev.ui_tp = pr(4); padPrev.ui_tn = pr(5); padPrev.ui_pa = pr(pm.pau) || (pm.pau === 9 && pr(8));
+    if (edgeK('b9', pr(pm.pau) || (pm.pau === 9 && pr(8)))) { if (G.state === 'race') { _svPadActiveUI = true; _svPadLockT = 0.22; pause(); } }
     if (edgeK('b3', pr(pm.rst)) && G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); }
     if (edgeK('b10', pr(pm.cam)) && G.state === 'race') { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
-    if (edgeK('b0', pr(0) || pr(1)) && spvScreen && spvScreen !== 'pause' && spvScreen !== 'controls') { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement : $('ui').querySelector('.btn.go'); if (f) f.click(); }
   }
   U.readInput = (inp) => {
     const s = set(), auto = s.auto == null ? touchMode : !!s.auto;
@@ -11872,7 +12391,8 @@ const UI = (() => {
         else if (e.code === 'Escape') { chatIn.hidden = true; chatIn.blur(); }
         return;
       }
-      if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) pause(); else if (G.state === 'paused' && spvScreen === 'pause') resume(); else if (spvScreen && spvScreen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }
+      if (e.code === 'Escape' && spvScreen === 'controls' && window._svRemapKey) { window._svRemapKey = null; show('controls', window._svCtrlFrom || 'settings'); toast('Remap cancelled'); return; }
+      if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) pause(); else if (G.state === 'paused' && spvScreen === 'pause') resume(); else if (!$('sv-studio-ov').hidden) svCloseLicenseStudio(); else if (!$('sv-profile-ov').hidden) svCloseProfileCard(); else if (spvScreen && spvScreen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }
       else if (e.code === 'KeyR' && racing) { resetCar(G.run, 0); toast('Car reset & repaired'); }
       else if (e.code === 'KeyX' && racing && G.run && G.run.car) {
         const c = G.run.car;
@@ -11891,7 +12411,27 @@ const UI = (() => {
     window.addEventListener('blur', () => { for (const k in keys) if (k !== 'raw') keys[k] = false; keys.raw = {}; for (const k in tb) tb[k] = 0; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.state === 'race') pause(); Audio2.suspend(true); CustomMusic.suspend(true); try { RaceRadio.suspend(true); } catch (_) {} WelcomeIntro.suspend(true); } else { Audio2.suspend(false); CustomMusic.suspend(false); try { RaceRadio.suspend(false); } catch (_) {} WelcomeIntro.suspend(false); } });
     $('ui').addEventListener('click', (e) => { if (spvScreen === 'title') WelcomeIntro.unlockFromUser(); const el = e.target.closest('[data-a]'); if (el && !el.disabled) act(el.dataset.a, el.dataset.v, el); });
-    document.addEventListener('pointerdown', () => { try { Audio2.init(); if (typeof RaceRadio !== 'undefined' && RaceRadio.ensureAutoOnGesture) RaceRadio.ensureAutoOnGesture(); } catch (_) {} }, { passive: true });
+    document.addEventListener('pointerdown', () => { _svPadActiveUI = false; document.querySelectorAll('.sv-pad-focus').forEach(n => n.classList.remove('sv-pad-focus')); const pb = $('sv-pad-bar'); if (pb) pb.hidden = true; try { Audio2.init(); if (typeof RaceRadio !== 'undefined' && RaceRadio.ensureAutoOnGesture) RaceRadio.ensureAutoOnGesture(); } catch (_) {} }, { passive: true });
+    window.addEventListener('gamepadconnected', (e) => {
+      const gp = e.gamepad;
+      const nm = gp && gp.id ? gp.id.replace(/\s*\([^)]*\)\s*/g, ' ').trim().slice(0, 32) : 'Controller';
+      _svPadActiveUI = true;
+      toast('Controller ready: ' + nm);
+      const jcEl = $('jc-status'); if (jcEl) jcEl.textContent = JoyConSV.statusText(JoyConSV.status());
+      svUpdatePadBar();
+      const scope = svUiScope();
+      if (scope && scope.root && scope.kind !== 'splash' && scope.kind !== 'loading') {
+        const list = svGetFocusables(scope.root);
+        const cur = svCurrentFocus(scope.root, list) || scope.root.querySelector('.btn.go') || list[0];
+        if (cur) svApplyPadFocus(cur, false);
+      }
+    });
+    window.addEventListener('gamepaddisconnected', () => {
+      const jcEl = $('jc-status'); if (jcEl) jcEl.textContent = JoyConSV.statusText(JoyConSV.status());
+      const srcMode = (Save.d && Save.d.set && Save.d.set.joyMode) || 'auto';
+      if (!JoyConSV.readActive(srcMode)) { _svPadActiveUI = false; const pb = $('sv-pad-bar'); if (pb) pb.hidden = true; document.querySelectorAll('.sv-pad-focus').forEach(n => n.classList.remove('sv-pad-focus')); }
+      toast('Controller disconnected');
+    });
     $('h-pause').addEventListener('click', () => { Audio2.init(); pause(); });
     $('h-reset').addEventListener('click', () => { if (G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); } });
     const setTouch = () => { if (!touchMode) { touchMode = true; applySettings(); } };
@@ -11921,7 +12461,12 @@ const UI = (() => {
     applySettings();
     CustomMusic.initFromSave();
     try { RaceRadio.wireHud(); RaceRadio.load(); } catch (_) {}
+    try {
+      const initPad = JoyConSV.readActive((Save.d && Save.d.set && Save.d.set.joyMode) || 'auto');
+      if (initPad) _svPadActiveUI = true;
+    } catch (_) {}
     show('title');
+    svUpdatePadBar();
     Save.initCloud(() => { applySettings(); if (spvScreen !== 'title') toast('Progress loaded from your account'); });
     if (typeof SpeedverseNet !== 'undefined') SpeedverseNet.checkAutoJoin();
     const sBtn = $('sv-start-btn'), splash = $('sv-splash');
@@ -11935,7 +12480,15 @@ const UI = (() => {
         if (tEl) { tEl.classList.remove('sv-fly'); void tEl.offsetWidth; tEl.classList.add('sv-fly'); }
         // Fire Welcome to SpeedVerse MP3 immediately (100% unlocked by Start Game click!)
         try { WelcomeIntro.unlockFromUser(); } catch (_) {}
+        if (_svPadActiveUI && typeof svUpdatePadBar === 'function') {
+          setTimeout(() => {
+            const first = $('ui').querySelector('.btn.go') || $('ui').querySelector('button');
+            if (first) svApplyPadFocus(first, false);
+            svUpdatePadBar();
+          }, 40);
+        }
       };
+      window._svGoSplash = goSplash;
       // Live independent 3-card diagonal showcase renderer (runs only while splash is visible)
       let spRaf = 0;
       // Full-systems entry showcase: 3 independent, completely random, non-repeating
