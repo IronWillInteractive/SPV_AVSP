@@ -6771,8 +6771,10 @@ function stepRun(run, inp, fx) {
     if (typeof Audio2 !== 'undefined') Audio2.portal();
     // Cross-map linked portal jump (Custom Mode / Playlist)
     if (!isReverse && (pt.crossTrack || sharedRun.portalLinkMode === 'map') && typeof window.__svJumpNextPortalMap === 'function' && window.__svJumpNextPortalMap(prIdx, exitSpd, pt.id)) {
+      try { if (typeof RaceAnnouncer !== 'undefined') RaceAnnouncer.onPortalEnter(true); } catch (_) {}
       return true;
     }
+    try { if (typeof RaceAnnouncer !== 'undefined') RaceAnnouncer.onPortalEnter(false); } catch (_) {}
     // Instantaneous same-map warp + camera snap (zero fade delay, zero velocity loss, zero seam!)
     car.x = tp.x; car.y = tp.y; car.a = tp.a; car.fi = destFi;
     car.speed = exitSpd;
@@ -6904,8 +6906,10 @@ function stepRun(run, inp, fx) {
         if (run.trackLimits >= 3) {
           run.trackLimits = 0; run.penalty += 2;
           if (fx) fx.msg('TRACK LIMITS (3/3) · +2s PENALTY');
+          try { if (typeof RaceAnnouncer !== 'undefined') RaceAnnouncer.play('penalty_rift'); } catch (_) {}
         } else if (fx) {
           fx.msg('TRACK LIMITS WARNING (' + run.trackLimits + '/3)');
+          try { if (typeof RaceAnnouncer !== 'undefined') RaceAnnouncer.play('stewards_warn'); } catch (_) {}
         }
       }
     }
@@ -8623,7 +8627,8 @@ const CustomMusic = (() => {
   audio.preload = 'auto';
   let urls = [], blobUrls = [], idx = 0, enabled = false, gameVol = 0.8, wired = false;
   function status(msg) { const el = $('cust-music-status'); if (el) el.textContent = msg || ''; }
-  function applyVol() { audio.volume = clamp(enabled ? gameVol * 0.85 : 0, 0, 1); }
+  let duckMul = 1;
+  function applyVol() { audio.volume = clamp(enabled ? gameVol * 0.85 * duckMul : 0, 0, 1); }
   function setPlaying(on) {
     enabled = !!on;
     try { localStorage.setItem(LS_ENABLED, enabled ? '1' : '0'); } catch (_) {}
@@ -8702,8 +8707,9 @@ const CustomMusic = (() => {
   }
   function pauseForRace() { try { audio.pause(); } catch (_) {} }
   function setVol(v) { gameVol = v; applyVol(); }
+  function setDuck(m) { duckMul = clamp(m == null ? 1 : m, 0.15, 1); applyVol(); }
   function suspend(hidden) { if (hidden) audio.pause(); else if (enabled && audio.src && (typeof G === 'undefined' || G.state !== 'race')) audio.play().catch(() => {}); }
-  return { wireSettings, initFromSave, setVol, suspend, pauseForRace };
+  return { wireSettings, initFromSave, setVol, setDuck, suspend, pauseForRace };
 })();
 
 // Current menu/HUD screen id ('', 'title', 'pause', …). Not the browser `window.screen`.
@@ -9017,7 +9023,10 @@ const RaceRadio = (() => {
     } catch (_) {}
     return false;
   }
-  function setVol(v) { gameVol = v; try { if (!audio.paused && audio.src) audio.volume = clamp(gameVol * 0.85, 0, 1); } catch (_) {} }
+  let duckMul = 1;
+  function applyRadioVol() { try { if (!audio.paused && audio.src) audio.volume = clamp(gameVol * 0.85 * duckMul, 0, 1); } catch (_) {} }
+  function setVol(v) { gameVol = v; applyRadioVol(); }
+  function setDuck(m) { duckMul = clamp(m == null ? 1 : m, 0.15, 1); applyRadioVol(); }
   function suspend(hidden) {
     try {
       if (hidden) audio.pause();
@@ -9025,7 +9034,7 @@ const RaceRadio = (() => {
     } catch (_) {}
   }
   return {
-    load, wireHud, onRaceStart, onRaceEnd, ensureAutoOnGesture, pickAutoTrack, setVol, suspend, onKey, updateHud,
+    load, wireHud, onRaceStart, onRaceEnd, ensureAutoOnGesture, pickAutoTrack, setVol, setDuck, suspend, onKey, updateHud,
     playNextFromStation: () => { active = true; nextSong(); },
     listStations: () => stationOrder.map((id, idx) => ({ idx, id, name: stationMeta(id).name })),
     getPlaylist: (idx) => {
@@ -9531,6 +9540,211 @@ const UI = (() => {
     }
   }
 
+  // ----- Mode-Aware Broadcast Announcer (GP = Full 22 Clips · Rally = Natural Subset · City = Stunts/Portals) -----
+  const RaceAnnouncer = (() => {
+    const BASE = './audio/announcer/';
+    const CLIPS = {
+      grid_intro:       { f: '01_grid_intro.mp3',          prio: 2, cd: 999, once: 1, modes: { gp: 1 } },
+      lights_out:       { f: '02_lights_out.mp3',          prio: 3, cd: 999, once: 1, modes: { gp: 1 } },
+      overtake_dive:    { f: '03_overtake_dive.mp3',       prio: 1, cd: 22,           modes: { gp: 1 } },
+      overtake_exit:    { f: '04_overtake_exit_hold.mp3',  prio: 1, cd: 24,           modes: { gp: 1 } },
+      yellow_flag:      { f: '05_yellow_flag_s2.mp3',      prio: 2, cd: 26,           modes: { gp: 1 } },
+      collision_carbon: { f: '06_collision_carbon.mp3',    prio: 2, cd: 20,           modes: { gp: 1 } },
+      leader_blow:      { f: '07_leader_blow.mp3',         prio: 2, cd: 30,           modes: { gp: 1 } },
+      checkered_flag:   { f: '08_checkered_flag.mp3',      prio: 3, cd: 999, once: 1, modes: { gp: 1, rally: 1 } },
+      podium_win:       { f: '09_podium_win.mp3',          prio: 3, cd: 999, once: 1, modes: { gp: 1, rally: 1 } },
+      portal_warn:      { f: '10_portal_tearing_warn.mp3', prio: 2, cd: 36,           modes: { gp: 1, rally: 1, city: 1 } },
+      portal_open:      { f: '11_portal_open_apex.mp3',    prio: 2, cd: 36,           modes: { gp: 1, rally: 1, city: 1 } },
+      portal_enter:     { f: '12_portal_enter_rift.mp3',   prio: 3, cd: 9,            modes: { gp: 1, rally: 1, city: 1 } },
+      portal_telem:     { f: '13_portal_lost_telem.mp3',   prio: 2, cd: 12,           modes: { gp: 1, rally: 1, city: 1 } },
+      portal_exit:      { f: '14_portal_exit_boost.mp3',   prio: 3, cd: 9,            modes: { gp: 1, rally: 1, city: 1 } },
+      ramp_airborne:    { f: '15_ramp_airborne.mp3',       prio: 1, cd: 18,           modes: { gp: 1, rally: 1, city: 1 } },
+      air_flat_spin:    { f: '16_air_flat_spin.mp3',       prio: 1, cd: 20,           modes: { gp: 1, rally: 1, city: 1 } },
+      landing_boost:    { f: '17_landing_boost_fill.mp3',  prio: 1, cd: 18,           modes: { gp: 1, rally: 1, city: 1 } },
+      showmanship_200:  { f: '18_showmanship_200mph.mp3',  prio: 1, cd: 28,           modes: { gp: 1, rally: 1, city: 1 } },
+      pit_confirm:      { f: '19_pit_confirm_treads.mp3',  prio: 1, cd: 60,  once: 1, modes: { gp: 1 } },
+      box_box_box:      { f: '20_box_box_box.mp3',         prio: 2, cd: 45,  once: 1, modes: { gp: 1 } },
+      penalty_rift:     { f: '21_penalty_rift_push.mp3',   prio: 2, cd: 22,           modes: { gp: 1 } },
+      stewards_warn:    { f: '22_stewards_warning.mp3',    prio: 1, cd: 18,           modes: { gp: 1 } },
+    };
+    const cache = {};
+    let mode = 'rally', curAudio = null, curPrio = 0, curKey = '', lastEndAt = 0;
+    let lastCd = {}, firedOnce = {}, pendingExit = false;
+    let wasAir = false, airT = 0, airYaw = 0, prevCarA = null, crashAgo = 99;
+    let prevPos = null, lastPortalWarnT = 0, portalFlip = 0, incidentFlip = 0, overtakeFlip = 0;
+    let lastDmgStage = 0;
+
+    function modeOf(st) {
+      if (!st) return 'rally';
+      if ((st.country && st.country.id === 'gp') || st.spline) return 'gp';
+      if (st.city) return 'city';
+      return 'rally';
+    }
+    function setMusicDuck(on) {
+      const m = on ? 0.34 : 1.0;
+      try { if (typeof RaceRadio !== 'undefined' && RaceRadio.setDuck) RaceRadio.setDuck(m); } catch (_) {}
+      try { if (typeof CustomMusic !== 'undefined' && CustomMusic.setDuck) CustomMusic.setDuck(m); } catch (_) {}
+    }
+    function getEl(key) {
+      const c = CLIPS[key]; if (!c) return null;
+      if (!cache[key]) {
+        const a = new Audio(BASE + c.f);
+        a.preload = mode === 'gp' ? 'auto' : 'none';
+        cache[key] = a;
+      }
+      return cache[key];
+    }
+    function stop() {
+      if (curAudio) {
+        try { curAudio.pause(); curAudio.currentTime = 0; } catch (_) {}
+        curAudio = null; curPrio = 0; curKey = ''; lastEndAt = performance.now();
+      }
+      setMusicDuck(false);
+    }
+    function canPlay(key, forceMode) {
+      const c = CLIPS[key]; if (!c) return false;
+      const s = (typeof Save !== 'undefined' && Save.d && Save.d.set) ? Save.d.set : { voice: 1, vol: 0.85 };
+      if (!s.voice || (s.vol != null && s.vol <= 0.01)) return false;
+      const m = forceMode || mode;
+      if (!c.modes[m]) return false;
+      if (c.once && firedOnce[key]) return false;
+      const nowS = performance.now() / 1000;
+      const minCd = m === 'rally' && c.prio < 3 ? Math.max(c.cd, 24) : c.cd;
+      if (lastCd[key] != null && (nowS - lastCd[key]) < minCd) return false;
+      if (curAudio && c.prio <= curPrio) return false;
+      if (!curAudio && c.prio < 3 && (performance.now() - lastEndAt) < 1100) return false;
+      // In Rally, never talk over active co-driver pace notes
+      if (m === 'rally' && c.prio < 3) {
+        try { if (typeof window.speechSynthesis !== 'undefined' && window.speechSynthesis.speaking) return false; } catch (_) {}
+      }
+      return true;
+    }
+    function play(key, opts) {
+      opts = opts || {};
+      const c = CLIPS[key]; if (!c) return false;
+      if (opts.stage) mode = modeOf(opts.stage);
+      if (!canPlay(key, opts.mode)) return false;
+      if (curAudio && c.prio > curPrio) stop();
+      const a = getEl(key); if (!a) return false;
+      try {
+        a.currentTime = 0;
+        const vol = (typeof Save !== 'undefined' && Save.d && Save.d.set && Save.d.set.vol != null) ? Save.d.set.vol : 0.85;
+        a.volume = clamp(vol * 1.0, 0, 1);
+        const onDone = () => {
+          if (curAudio === a) { curAudio = null; curPrio = 0; curKey = ''; lastEndAt = performance.now(); setMusicDuck(false); }
+        };
+        a.onended = onDone;
+        a.onerror = onDone;
+        curAudio = a; curPrio = c.prio; curKey = key;
+        lastCd[key] = performance.now() / 1000;
+        if (c.once) firedOnce[key] = 1;
+        setMusicDuck(true);
+        const pr = a.play();
+        if (pr && pr.catch) pr.catch(() => { onDone(); });
+        return true;
+      } catch (_) { setMusicDuck(false); return false; }
+    }
+    function onStageStart(st, isPortalArrival) {
+      stop();
+      mode = modeOf(st);
+      lastCd = {}; firedOnce = {};
+      wasAir = false; airT = 0; airYaw = 0; prevCarA = null; crashAgo = 99;
+      prevPos = null; lastPortalWarnT = 0; lastDmgStage = 0;
+      if (mode === 'gp') {
+        Object.keys(CLIPS).forEach(k => { if (CLIPS[k].modes.gp) { const a = getEl(k); if (a) a.preload = 'auto'; } });
+      }
+      if (isPortalArrival || pendingExit) {
+        pendingExit = false;
+        setTimeout(() => play('portal_exit'), 140);
+      } else if (mode === 'gp') {
+        setTimeout(() => { if (G && G.run && G.run.state === 'count') play('grid_intro'); }, 180);
+      }
+    }
+    function onPortalEnter(isCrossTrack) {
+      play('portal_enter');
+      if (isCrossTrack) {
+        pendingExit = true;
+        setTimeout(() => { if (pendingExit) play('portal_telem'); }, 1600);
+      } else {
+        setTimeout(() => { if (G && G.state === 'race') play('portal_exit'); }, 2200);
+      }
+    }
+    function onCrash(imp) {
+      crashAgo = 0;
+      if (mode !== 'gp') return;
+      if (imp >= 140 && prevPos === 1) { play('leader_blow'); return; }
+      if (imp >= 85) {
+        const k = (incidentFlip++ % 2 === 0) ? 'collision_carbon' : 'yellow_flag';
+        play(k);
+      }
+    }
+    function onFinish(res) {
+      if (!res) return;
+      if (res.medal === 3 || res.stagePos === 1) {
+        if (play('checkered_flag')) return true;
+      }
+      return false;
+    }
+    function onResults(res, isChampWin) {
+      if (isChampWin || (res && (res.stagePos <= 3 || res.medal >= 2))) {
+        setTimeout(() => play('podium_win'), 550);
+      }
+    }
+    function tick(run, dt, playerRank) {
+      if (!run || !run.car || run.state !== 'run') return;
+      const car = run.car;
+      crashAgo += dt;
+      // Airborne & flat spin stunt cues (GP, Rally, City)
+      if (car.air) {
+        if (!wasAir) { airT = 0; airYaw = 0; }
+        airT += dt;
+        if (prevCarA != null) airYaw += Math.abs(angDiff(car.a, prevCarA));
+        if (airYaw > Math.PI * 0.92 && airT > 0.25) play('air_flat_spin');
+      } else if (wasAir) {
+        if (airT > 0.42 && crashAgo > 0.8) play('landing_boost');
+        airT = 0; airYaw = 0;
+      }
+      wasAir = !!car.air;
+      prevCarA = car.a;
+      // High-speed showmanship (~200 mph / NOS blast)
+      const kmh = (car.speed || 0) / 7.5 * 3.6;
+      if (car.nosOn && kmh >= 245) play('showmanship_200');
+      // Standing Verse Portal approach callout
+      if (run.portals && run.portals.length && (performance.now() - lastPortalWarnT) > 4000) {
+        for (let i = 0; i < run.portals.length; i++) {
+          const po = run.portals[i];
+          if (!po || po.active === false || !po.standing) continue;
+          const d = Math.hypot(po.x - car.x, po.y - car.y);
+          if (d < 310 && d > 75) {
+            lastPortalWarnT = performance.now();
+            play((portalFlip++ % 2 === 0) ? 'portal_warn' : 'portal_open');
+            break;
+          }
+        }
+      }
+      // GP-only race calls: overtakes & damage pit warnings
+      if (mode === 'gp') {
+        if (playerRank != null) {
+          if (prevPos != null && playerRank < prevPos && run.t > 2.5) {
+            play((overtakeFlip++ % 2 === 0) ? 'overtake_dive' : 'overtake_exit');
+          }
+          prevPos = playerRank;
+        }
+        const ds = car.dmgStage || 0;
+        if (ds > lastDmgStage) {
+          lastDmgStage = ds;
+          if (ds === 2 && (run.lap || 1) >= 1) play('pit_confirm');
+          else if (ds >= 3) play('box_box_box');
+        }
+      }
+    }
+    return {
+      modeOf, getMode: () => mode, isSpeaking: () => !!curAudio,
+      canPlay, play, stop, onStageStart, onPortalEnter, onCrash, onFinish, onResults, tick,
+      _clips: CLIPS,
+    };
+  })();
+
   // ----- screens -----
   let _svLastMouseX = null, _svLastMouseY = null, _svMouseIgnoreUntil = 0;
   function svSetHideCursor(hide) {
@@ -9589,6 +9803,8 @@ const UI = (() => {
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
     if (name === 'title') WelcomeIntro.onTitleShow();
+    if (name === 'results') { try { RaceAnnouncer.onResults(arg, false); } catch (_) {} }
+    if (name === 'champ') { try { RaceAnnouncer.onResults(null, seasonBoard().pos === 1); } catch (_) {} }
     let target = null;
     if (prevKey) {
       if (prevKey[0] === '#') target = ui.querySelector(prevKey);
@@ -9677,6 +9893,7 @@ const UI = (() => {
       applySettings();
       G.W.bakedAll = true;
       try { RaceRadio.onRaceStart(); } catch (_) {}
+      try { RaceAnnouncer.onStageStart(st, !!window.__svPendingExitPortal); } catch (_) {}
       // If we jumped here through a cross-map portal, ALWAYS spawn a matching EXIT portal right behind/around arrival!
       if (window.__svPendingExitPortal && G.run && G.run.car) {
         const pe = window.__svPendingExitPortal; window.__svPendingExitPortal = null;
@@ -10467,7 +10684,7 @@ const UI = (() => {
       case 'remapreset': Audio2.click(); window._svRemapKey = null; if (Save.d && Save.d.set) { Save.d.set.padMap = null; Save.store(); } toast('Full controller reset to default overhead layout'); show('controls', window._svCtrlFrom || 'settings'); break;
       case 'settings': Audio2.click(); confirmReset = false; show('settings', v || 'title'); break;
       case 'set': {
-        const k = el.dataset.k; set()[k] = isNaN(+v) ? v : +v; Save.store(); applySettings(); Audio2.click(); show('settings'); if (k === 'voice' && +v === 1) Audio2.call(['ready', 'crest', 'lhp']);
+        const k = el.dataset.k; set()[k] = isNaN(+v) ? v : +v; Save.store(); applySettings(); Audio2.click(); if (k === 'voice' && +v === 0) { try { RaceAnnouncer.stop(); } catch (_) {} } show('settings'); if (k === 'voice' && +v === 1) Audio2.call(['ready', 'crest', 'lhp']);
       } break;
       case 'askerase': confirmReset = true; show('settings'); break;
       case 'noerase': confirmReset = false; show('settings'); break;
@@ -10514,6 +10731,7 @@ const UI = (() => {
     const hs = $('h-split'); if (hs) hs.hidden = true;
     $('hud').hidden = true;
     try { RaceRadio.onRaceEnd(); } catch (_) {}
+    try { RaceAnnouncer.stop(); } catch (_) {}
   }
   function startStage(id) {
     const st = STAGE_BY_ID[id];
@@ -10537,6 +10755,7 @@ const UI = (() => {
       svSyncCursor(true);
       G.W.bakedAll = true;
       try { RaceRadio.onRaceStart(); } catch (_) {}
+      try { RaceAnnouncer.onStageStart(st, false); } catch (_) {}
     };
     loadStage(id, Save.d.car, Save.d.paint[Save.d.car] || 0, { ghost: g }).then(done);
   }
@@ -10594,6 +10813,23 @@ const UI = (() => {
     pollPad(dt);
     if (!G.run || $('hud').hidden) return;
     const run = G.run, car = run.car, tr = G.W.track;
+    if (run.state === 'run' && typeof RaceAnnouncer !== 'undefined') {
+      let _pRank = null;
+      if (G.twoP && G.run2 && G.run2.car) {
+        const _ll = Math.max(1, tr.finishI - tr.startI);
+        const _mp = ((run.lap || 1) - 1) * _ll + (car.fi || 0);
+        const _p2 = ((G.run2.lap || 1) - 1) * _ll + (G.run2.car.fi || 0);
+        _pRank = _mp >= _p2 ? 1 : 2;
+      } else if (typeof SpeedverseNet !== 'undefined' && SpeedverseNet.remotes && SpeedverseNet.remotes.size > 0) {
+        const _ll = Math.max(1, tr.finishI - tr.startI);
+        const _mp = ((run.lap || 1) - 1) * _ll + (car.fi || 0);
+        _pRank = 1;
+        for (const _rm of SpeedverseNet.remotes.values()) {
+          if (((_rm.lap || 1) - 1) * _ll + (_rm.fi || 0) > _mp) _pRank++;
+        }
+      }
+      RaceAnnouncer.tick(run, dt, _pRank);
+    }
     $('h-time').textContent = fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty);
     const kmh = car.speed / 7.5 * 3.6;
     $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
@@ -11035,6 +11271,9 @@ const UI = (() => {
     if (n === 3) {
       try { _cdAudio.currentTime = 0; _cdAudio.volume = clamp((set().vol != null ? set().vol : 0.85), 0, 1); const p = _cdAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
     }
+    if (n === 0) {
+      try { RaceAnnouncer.play('lights_out'); } catch (_) {}
+    }
   };
   U.split = (run, i) => {
     const best = Save.d.best[run.W.stage.id], e = $('h-delta'), t = run.splitT[i];
@@ -11042,7 +11281,12 @@ const UI = (() => {
     else { e.textContent = 'Split ' + (i + 1); e.className = 'neu'; }
     e.hidden = false; deltaT = 3.2;
   };
-  U.finish = (run) => { if (G.attract) return; results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
+  U.finish = (run) => {
+    if (G.attract) return;
+    results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish');
+    const annPlayed = (typeof RaceAnnouncer !== 'undefined') ? RaceAnnouncer.onFinish(results) : false;
+    if (!annPlayed) Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']);
+  };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 1.8; }
   U.toast = toast;
   U.haptic = (ms) => { if (set().vib && touchMode && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* no haptics */ } } };
@@ -13081,7 +13325,7 @@ const hasUI = typeof UI !== 'undefined';
 
 const FX = {
   land(car, v) { cam.shake = Math.min(1, cam.shake + v / 260); const col = dustCol(G.W, car.surf); for (let k = 0; k < 10; k++) { const a = Math.random() * TAU; spawnP(0, car.x + Math.cos(a) * 8, car.y + Math.sin(a) * 8, 1, Math.cos(a) * 50 + car.vx * 0.2, Math.sin(a) * 50 + car.vy * 0.2, 6, 0.6, 3, 8, col); } Audio2.thud(Math.min(1, v / 160)); if (G.run.car === car && hasUI) UI.haptic(20); },
-  jump(car) { Audio2.whoosh(); },
+  jump(car) { Audio2.whoosh(); try { if (!G.attract && typeof RaceAnnouncer !== 'undefined' && G.run && car === G.run.car) RaceAnnouncer.play('ramp_airborne'); } catch (_) {} },
   splash(car, big) { for (let k = 0; k < 26; k++) { const a = Math.random() * TAU, s = 30 + Math.random() * 90; spawnP(1, car.x, car.y, 2, Math.cos(a) * s, Math.sin(a) * s, 80 + Math.random() * 120, 0.7, Math.random() < 0.4 ? 2 : 1, 0, Math.random() < 0.5 ? '#eaf4fa' : cssCol(G.W.theme.water[2])); } Audio2.splash(); },
   knock(run, o, car) {
     const W = run.W, m = W.models[W.om[o]];
@@ -13096,6 +13340,7 @@ const FX = {
     const m = mi >= 0 ? G.W.models[mi] : null, leafy = m && /pine|spruce|birch|oak|sitka|cedar|sakura|maple|olive|cypress|acacia|palm|bush|hedge|poplar|bamboo/.test(m.name);
     for (let k = 0; k < 8; k++) { const a = Math.random() * TAU, s = 30 + Math.random() * 70; spawnP(1, x, y, 4 + Math.random() * 8, Math.cos(a) * s, Math.sin(a) * s, 60 + Math.random() * 60, 0.7, 1, 0, leafy ? (m.name.startsWith('sakura') ? '#f5b5cc' : m.name.startsWith('snow') ? '#ffffff' : '#4f8a45') : (k % 2 ? '#f6c62c' : '#d8d8d8')); }
     Audio2.crash(Math.min(1, imp / 180)); if (hasUI) UI.haptic(40);
+    try { if (!G.attract && typeof RaceAnnouncer !== 'undefined' && G.run && car === G.run.car) RaceAnnouncer.onCrash(imp); } catch (_) {}
   },
   beep(n) { if (G.attract) return; if (hasUI) UI.count(n); else Audio2.beep(n); },
   split(run, i) { if (G.attract) return; Audio2.chime(); if (hasUI) UI.split(run, i); },

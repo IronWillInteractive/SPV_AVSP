@@ -1,0 +1,248 @@
+{
+  "source": "uploaded_media_1798850232639.mp3",
+  "total_clips": 22,
+  "clips": [
+    {
+      "file": "01_grid_intro.mp3",
+      "path": "audio/announcer/01_grid_intro.mp3",
+      "category": "pre_race",
+      "start_sec": 0.73,
+      "end_sec": 8.86,
+      "duration_sec": 8.13,
+      "bytes": 131282,
+      "trigger": "Loading / pre-countdown camera flyover (1:1 GP & championship start)",
+      "text": "Welcome back to the grid! The engines are screaming, the tire blankets are off, and the tension here is absolutely electric!"
+    },
+    {
+      "file": "02_lights_out.mp3",
+      "path": "audio/announcer/02_lights_out.mp3",
+      "category": "start",
+      "start_sec": 9.21,
+      "end_sec": 11.4,
+      "duration_sec": 2.19,
+      "bytes": 35987,
+      "trigger": "5-red-lights-out / GO! (start gantry extinction)",
+      "text": "It's lights out and away we go!"
+    },
+    {
+      "file": "03_overtake_dive.mp3",
+      "path": "audio/announcer/03_overtake_dive.mp3",
+      "category": "overtake",
+      "start_sec": 11.76,
+      "end_sec": 18.06,
+      "duration_sec": 6.3,
+      "bytes": 102025,
+      "trigger": "Close pass / late-braking overtake approaching Turn 1 or rival car",
+      "text": "He's looking for the gap, he dives down the inside! That is a late, late move into turn one!"
+    },
+    {
+      "file": "04_overtake_exit_hold.mp3",
+      "path": "audio/announcer/04_overtake_exit_hold.mp3",
+      "category": "overtake",
+      "start_sec": 18.33,
+      "end_sec": 22.55,
+      "duration_sec": 4.22,
+      "bytes": 68588,
+      "trigger": "Follow-up after aggressive braking overtake / apex exit duel",
+      "text": "Absolute bravery on the brakes, but can he make it stick on the exit?"
+    },
+    {
+      "file": "05_yellow_flag_s2.mp3",
+      "path": "audio/announcer/05_yellow_flag_s2.mp3",
+      "category": "incident",
+      "start_sec": 22.9,
+      "end_sec": 26.14,
+      "duration_sec": 3.24,
+      "bytes": 53123,
+      "trigger": "Yellow flag / major crash / AI or cop pileup in mid-lap sector",
+      "text": "Yellow flag! Yellow flag in sector two!"
+    },
+    {
+      "file": "06_collision_carbon.mp3",
+      "path": "audio/announcer/06_collision_carbon.mp3",
+      "category": "incident",
+      "start_sec": 26.4,
+      "end_sec": 29.76,
+      "duration_sec": 3.36,
+      "bytes": 54795,
+      "trigger": "High-impulse car-to-car collision / debris shatter (imp > threshold)",
+      "text": "Oh, they've touched! There's carbon fiber everywhere!"
+    },
+    {
+      "file": "07_leader_blow.mp3",
+      "path": "audio/announcer/07_leader_blow.mp3",
+      "category": "incident",
+      "start_sec": 29.88,
+      "end_sec": 32.68,
+      "duration_sec": 2.8,
+      "bytes": 46018,
+      "trigger": "Leader/player crashes hard or loses P1 after contact",
+      "text": "That is a massive blow for the championship leader."
+    },
+    {
+      "file": "08_checkered_flag.mp3",
+      "path": "audio/announcer/08_checkered_flag.mp3",
+      "category": "finish",
+      "start_sec": 32.91,
+      "end_sec": 39.55,
+      "duration_sec": 6.64,
+      "bytes": 107458,
+      "trigger": "Crossing finish line P1 (or Gold medal / win)",
+      "text": "Across the line to take the checkered flag! A masterclass in racing, a performance for the history books!"
+    },
+    {
+      "file": "09_podium_win.mp3",
+      "path": "audio/announcer/09_podium_win.mp3",
+      "category": "results",
+      "start_sec": 39.97,
+      "end_sec": 45.72,
+      "duration_sec": 5.75,
+      "bytes": 93247,
+      "trigger": "Results / Championship screen (P1\u2013P3 podium finish)",
+      "text": "The podium awaits! Soak it in, because today, you were untouchable."
+    },
+    {
+      "file": "10_portal_tearing_warn.mp3",
+      "path": "audio/announcer/10_portal_tearing_warn.mp3",
+      "category": "verse_portal",
+      "start_sec": 46.21,
+      "end_sec": 50.28,
+      "duration_sec": 4.07,
+      "bytes": 66080,
+      "trigger": "Approaching a Blue Verse Portal (dist < ~260 px on GP circuits)",
+      "text": "Wait... the track is shimmering, the air is folding in on itself!"
+    },
+    {
+      "file": "11_portal_open_apex.mp3",
+      "path": "audio/announcer/11_portal_open_apex.mp3",
+      "category": "verse_portal",
+      "start_sec": 50.87,
+      "end_sec": 54.17,
+      "duration_sec": 3.3,
+      "bytes": 53959,
+      "trigger": "Blue Verse Portal enters view / spawns on track apex",
+      "text": "A Verse Portal is tearing open right on the apex!"
+    },
+    {
+      "file": "12_portal_enter_rift.mp3",
+      "path": "audio/announcer/12_portal_enter_rift.mp3",
+      "category": "verse_portal",
+      "start_sec": 54.44,
+      "end_sec": 56.96,
+      "duration_sec": 2.52,
+      "bytes": 41421,
+      "trigger": "Exact moment player enters Verse Portal / rift transition",
+      "text": "He's going through! He's entered the rift!"
+    },
+    {
+      "file": "13_portal_lost_telem.mp3",
+      "path": "audio/announcer/13_portal_lost_telem.mp3",
+      "category": "verse_portal",
+      "start_sec": 57.15,
+      "end_sec": 58.58,
+      "duration_sec": 1.43,
+      "bytes": 23866,
+      "trigger": "Optional mid-warp radio cue during cross-track swap",
+      "text": "We've lost the telemetry!"
+    },
+    {
+      "file": "14_portal_exit_boost.mp3",
+      "path": "audio/announcer/14_portal_exit_boost.mp3",
+      "category": "verse_portal",
+      "start_sec": 58.67,
+      "end_sec": 63.46,
+      "duration_sec": 4.79,
+      "bytes": 77783,
+      "trigger": "Exiting Verse Portal with preserved + boosted velocity on new track",
+      "text": "Wait, there he is! He's come out the other side with a massive speed boost!"
+    },
+    {
+      "file": "15_ramp_airborne.mp3",
+      "path": "audio/announcer/15_ramp_airborne.mp3",
+      "category": "stunt",
+      "start_sec": 63.89,
+      "end_sec": 66.06,
+      "duration_sec": 2.17,
+      "bytes": 35987,
+      "trigger": "Hitting a ramp / crest launch / Motocross Madness rim launch (airborne)",
+      "text": "He's hitting the ramp! He's airborne!"
+    },
+    {
+      "file": "16_air_flat_spin.mp3",
+      "path": "audio/announcer/16_air_flat_spin.mp3",
+      "category": "stunt",
+      "start_sec": 66.24,
+      "end_sec": 70.28,
+      "duration_sec": 4.04,
+      "bytes": 65662,
+      "trigger": "Airborne rotation > 180\u00b0 / high-angle jump spin",
+      "text": "A perfect flat spin in mid-air! Look at the rotation on that!"
+    },
+    {
+      "file": "17_landing_boost_fill.mp3",
+      "path": "audio/announcer/17_landing_boost_fill.mp3",
+      "category": "stunt",
+      "start_sec": 70.73,
+      "end_sec": 75.73,
+      "duration_sec": 5.0,
+      "bytes": 81127,
+      "trigger": "Clean landing from big jump + NOS refill bonus",
+      "text": "He catches the landing perfectly! That's going to fill the boost meter instantly!"
+    },
+    {
+      "file": "18_showmanship_200mph.mp3",
+      "path": "audio/announcer/18_showmanship_200mph.mp3",
+      "category": "hype",
+      "start_sec": 76.0,
+      "end_sec": 79.05,
+      "duration_sec": 3.05,
+      "bytes": 49780,
+      "trigger": "Top-speed NOS blast / clean stunt combo above 200 mph / high speed",
+      "text": "Pure showmanship at 200 miles per hour!"
+    },
+    {
+      "file": "19_pit_confirm_treads.mp3",
+      "path": "audio/announcer/19_pit_confirm_treads.mp3",
+      "category": "pit",
+      "start_sec": 79.55,
+      "end_sec": 85.5,
+      "duration_sec": 5.95,
+      "bytes": 96173,
+      "trigger": "Pit call / tire repair reminder / pre-lap damage warning (dmgStage >= 2)",
+      "text": "Pit confirm! Pit confirm! We need to swap to the Verse treads if we're going to survive this next lap."
+    },
+    {
+      "file": "20_box_box_box.mp3",
+      "path": "audio/announcer/20_box_box_box.mp3",
+      "category": "pit",
+      "start_sec": 85.79,
+      "end_sec": 88.07,
+      "duration_sec": 2.28,
+      "bytes": 37659,
+      "trigger": "Urgent final-sector pit / critical car damage / repair prompt",
+      "text": "Box! Box! Box!"
+    },
+    {
+      "file": "21_penalty_rift_push.mp3",
+      "path": "audio/announcer/21_penalty_rift_push.mp3",
+      "category": "penalty",
+      "start_sec": 88.44,
+      "end_sec": 92.2,
+      "duration_sec": 3.76,
+      "bytes": 61065,
+      "trigger": "Track-limits penalty (+2s) / aggressive ram / forced off-track near portal",
+      "text": "That's a penalty! He forced him off the track and right into the rift!"
+    },
+    {
+      "file": "22_stewards_warning.mp3",
+      "path": "audio/announcer/22_stewards_warning.mp3",
+      "category": "penalty",
+      "start_sec": 92.4,
+      "end_sec": 95.14,
+      "duration_sec": 2.74,
+      "bytes": 44764,
+      "trigger": "Follow-up steward warning / wrong-way / cut-course strike",
+      "text": "The stewards are not going to like that move one bit!"
+    }
+  ]
+}

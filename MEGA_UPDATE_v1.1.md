@@ -192,10 +192,20 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 15. v1.1.7 Mode-Aware Broadcast Race Announcer
+
+- **22 Split Motorsport Announcer Clips (`audio/announcer/`)** — Cleanly sliced broadcast announcer lines covering grid intros, lights out, overtakes, yellow flags, carbon-fiber collisions, checkered flag, podium wins, Blue Verse Portal sequences, mid-air flat spins, clean landing boost fills, 200 mph showmanship, pit confirm / Box Box Box, and track-limits penalties.
+- **Grand Prix (`gp`) Mode** — Full 22-clip commentator broadcast with preloaded audio, priority pre-emption (`Lights Out` cuts over `Grid Intro`), live overtake tracking, damage pit warnings, and track-limits/stewards calls.
+- **Rally Mode** — Intelligent filtering plays only fitting rally/stunt/portal lines (checkered flag, podium, portals, big jumps, flat spins, landing boost fill, high-speed showmanship), suppresses all F1 grid/pit/flag/stewards calls, and automatically yields to active co-driver pace notes.
+- **New Liberty City Mode** — Triggers only stunt, jump, high-speed, and portal cues while cruising.
+- **Automatic Music Ducking & Voice Toggle** — Smoothly ducks `RaceRadio` and `CustomMusic` to `34%` while speaking, restores full volume on completion, and respects the global Co-driver voice mute toggle.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.1.6** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.1.7** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.1.6 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.1.7 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
