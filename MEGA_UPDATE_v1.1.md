@@ -298,10 +298,18 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 27. v1.2.10 NOS Shift Brake Fix, Forward-Only Boost & Joy-Con Stick-Click NOS
+
+- **Fixed `Shift` NOS Brake Conflict** — Removed `ShiftLeft` / `ShiftRight` from `KEYMAP` handbrake (`hb`) and 2P `readInput2P` handbrake bindings so holding **`Shift` for NOS never applies the brakes** in 1P or 2P (`Space` / `F` / `/` own handbrake).
+- **Forward-Only Direction-Safe NOS** — `stepCar` now only engages `car.nosOn` while actively moving forward (`vf > 8`, `car.thr > 0.05`, not braking, and within forward slip cone), preventing accidental reverse, standstill, or sideways tank waste.
+- **Joy-Con 1-Button-Per-Action (`Stick Click` = Primary `NOS`)** — On Joy-Con (`jc_l` / `jc_r`), pushing the **joystick inward (`L-CLICK` / `R-CLICK`)** is now the **first-priority `NOS` button** while going forward, **Top Face (`L-TOP` / `R-Y`)** switches Camera, and **`SL / SR`** fire pickups (or reset/alt-NOS when empty). Updated on-screen `svHintKey` labels to match.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.2.9** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.2.10** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.2.9 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.2.10 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>

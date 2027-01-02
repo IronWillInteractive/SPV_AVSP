@@ -6441,7 +6441,7 @@ function stepCar(run, car, inp, dt, fx) {
   const ca = Math.cos(car.a), sa = Math.sin(car.a);
   let vf = car.vx * ca + car.vy * sa, vl = -car.vx * sa + car.vy * ca;
   car.poppedT = Math.max(0, (car.poppedT || 0) - dt);
-  if (inp.nos && car.nos > 0.02 && run.state === 'run') {
+  if (inp.nos && car.nos > 0.02 && run.state === 'run' && vf > 8 && car.thr > 0.05 && !(car.brk > 0.2) && Math.abs(vl) < vf * 1.6) {
     car.nosOn = true;
     car.nos = Math.max(0, car.nos - 0.34 * dt);
   } else {
@@ -6999,8 +6999,8 @@ function svHintKey(action, playerNum) {
   const ctrl = svResolveCtrl(playerNum || 1);
   const pm = (typeof svGetPadMap === 'function') ? svGetPadMap() : { gas: 1, brk: 0, hb: 2, nos: 5, rst: 3, cam: 10, pau: 9 };
   if (ctrl === 'touch') return ({ portal: 'USE', nos: 'NOS', reset: 'RESET', hb: 'DRIFT', pause: 'PAUSE', cam: 'CAM', chat: 'CHAT' })[action] || 'TAP';
-  if (ctrl === 'jc_l') return ({ portal: 'L-SL/SR', nos: 'L-SR', reset: 'L-SL', hb: 'L-↓', pause: 'L−', cam: 'L-STICK', chat: 'T' })[action] || 'L';
-  if (ctrl === 'jc_r') return ({ portal: 'R-SL/SR', nos: 'R-SR', reset: 'R-SL', hb: 'R-↓', pause: 'R+', cam: 'R-STICK', chat: 'T' })[action] || 'R';
+  if (ctrl === 'jc_l') return ({ portal: 'L-SL/SR', nos: 'L-CLICK', reset: 'L-SL', hb: 'L-↓', pause: 'L−', cam: 'L-TOP', chat: 'T' })[action] || 'L';
+  if (ctrl === 'jc_r') return ({ portal: 'R-SL/SR', nos: 'R-CLICK', reset: 'R-SL', hb: 'R-↓', pause: 'R+', cam: 'R-Y', chat: 'T' })[action] || 'R';
   if (ctrl === 'xbox' || ctrl === 'ally' || ctrl === 'ds') {
     const k = ({ portal: svBtnLabel(ctrl, pm.hb === 2 ? 4 : 2), nos: svBtnLabel(ctrl, pm.nos), reset: svBtnLabel(ctrl, pm.rst), hb: svBtnLabel(ctrl, pm.hb), pause: svBtnLabel(ctrl, pm.pau), cam: svBtnLabel(ctrl, pm.cam), chat: 'T' })[action];
     return k || svBtnLabel(ctrl, 0);
@@ -15702,13 +15702,15 @@ const UI = (() => {
     if (jc.isJoyCon) {
       pad.on = true;
       const hasP1Portal = !!(G && G.run && G.run.portalOwner === 'p1');
-      pad.steer = jc.steer; pad.thr = jc.thr; pad.brk = jc.brk; pad.hb = jc.hb; pad.nos = !hasP1Portal && !!jc.nos;
+      const _fwd = jc.thr > 0.1 || !!(G && G.run && G.run.car && (G.run.car.speed || 0) > 12);
+      pad.steer = jc.steer; pad.thr = jc.thr; pad.brk = jc.brk; pad.hb = jc.hb;
+      pad.nos = (!!jc.cam && _fwd) || (!hasP1Portal && !!jc.nos);
       pad.deployPortal = hasP1Portal && !!(jc.reset || jc.nos);
       padPrev.ui_ok = !!jc.confirm; padPrev.ui_bk = !!jc.back; padPrev.ui_al = !!jc.alt;
       padPrev.ui_tp = !!jc.tabPrev; padPrev.ui_tn = !!jc.tabNext; padPrev.ui_pa = !!jc.pause;
       if (edgeK('jc_pause', jc.pause)) { if (G.state === 'race') { _svPadActiveUI = true; _svPadLockT = 0.22; pause(); } }
       if (edgeK('jc_reset', jc.reset) && G.state === 'race' && !hasP1Portal) { resetCar(G.run, 0); toast('Car reset'); }
-      if (edgeK('jc_cam', jc.cam) && G.state === 'race') { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
+      if (edgeK('jc_cam', jc.alt) && G.state === 'race') { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
       return;
     }
     const gp = jc.raw;
@@ -15738,21 +15740,23 @@ const UI = (() => {
     if (pad.on) { if (Math.abs(pad.steer) > Math.abs(steer)) steer = clamp(pad.steer, -1, 1); thr = Math.max(thr, pad.thr); brk = Math.max(brk, pad.brk); hb = hb || pad.hb; }
     if (auto && !brk && !hb) thr = 1;
     if (auto && hb) thr = Math.max(thr, 0.6);
-    const rawK = keys.raw || {}; inp.nos = !!(rawK.KeyN || rawK.KeyE || rawK.ShiftLeft || rawK.ShiftRight || tb.nos || (pad && pad.nos)); inp.deployPortal = !!(rawK.KeyQ || rawK.KeyG || tb.portal || (pad && pad.deployPortal)); tb.portal = 0;
+    const rawK = keys.raw || {}; inp.nos = !!(rawK.KeyN || rawK.KeyE || rawK.ShiftLeft || rawK.ShiftRight || tb.nos || (pad && pad.nos)); if (inp.nos && !rawK.Space && !tb.hb && !(pad && pad.hb)) hb = false; inp.deployPortal = !!(rawK.KeyQ || rawK.KeyG || tb.portal || (pad && pad.deployPortal)); tb.portal = 0;
     inp.steer = steer; inp.thr = thr; inp.brk = brk; inp.hb = hb;
   };
-  const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb', KeyF: 'p1hb', Slash: 'p2hb' };
+  const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', KeyF: 'p1hb', Slash: 'p2hb' };
   U.readInput2P = (i1, i2) => {
     const sp = JoyConSV.readSplit();
     // P1: Left Joy-Con or WASD + F / LeftShift
     const k1 = keys.raw || {};
     i1.steer = (k1.KeyD ? 1 : 0) - (k1.KeyA ? 1 : 0);
-    i1.thr = k1.KeyW ? 1 : 0; i1.brk = k1.KeyS ? 1 : 0; i1.hb = !!(k1.KeyF || k1.ShiftLeft);
+    i1.thr = k1.KeyW ? 1 : 0; i1.brk = k1.KeyS ? 1 : 0; i1.hb = !!k1.KeyF;
     if (sp.p1) { if (Math.abs(sp.p1.steer) > Math.abs(i1.steer)) i1.steer = sp.p1.steer; i1.thr = Math.max(i1.thr, sp.p1.thr); i1.brk = Math.max(i1.brk, sp.p1.brk); i1.hb = i1.hb || sp.p1.hb; }
     // P2: Right Joy-Con or Arrows + Slash / RightShift
     i2.steer = (k1.ArrowRight ? 1 : 0) - (k1.ArrowLeft ? 1 : 0);
-    i1.deployPortal = !!(k1.KeyQ || (sp.p1 && (sp.p1.reset || sp.p1.nos) && G && G.run && G.run.portalOwner === 'p1')); i2.deployPortal = !!(k1.Period || k1.KeyM || (sp.p2 && (sp.p2.reset || sp.p2.nos) && G && G.run && G.run.portalOwner === 'p2'));
-    i2.thr = k1.ArrowUp ? 1 : 0; i2.brk = k1.ArrowDown ? 1 : 0; i2.hb = !!(k1.Slash || k1.ShiftRight);
+    const _p1H = !!(G && G.run && G.run.portalOwner === 'p1'), _p2H = !!(G && G.run && G.run.portalOwner === 'p2');
+    i1.nos = !!(k1.ShiftLeft || k1.KeyE || (sp.p1 && (sp.p1.cam || (!_p1H && sp.p1.nos)))); i2.nos = !!(k1.ShiftRight || k1.KeyN || (sp.p2 && (sp.p2.cam || (!_p2H && sp.p2.nos))));
+    i1.deployPortal = !!(k1.KeyQ || (sp.p1 && (sp.p1.reset || sp.p1.nos) && _p1H)); i2.deployPortal = !!(k1.Period || k1.KeyM || (sp.p2 && (sp.p2.reset || sp.p2.nos) && _p2H));
+    i2.thr = k1.ArrowUp ? 1 : 0; i2.brk = k1.ArrowDown ? 1 : 0; i2.hb = !!k1.Slash;
     if (sp.p2) { if (Math.abs(sp.p2.steer) > Math.abs(i2.steer)) i2.steer = sp.p2.steer; i2.thr = Math.max(i2.thr, sp.p2.thr); i2.brk = Math.max(i2.brk, sp.p2.brk); i2.hb = i2.hb || sp.p2.hb; }
   };
   function bindInput() {
