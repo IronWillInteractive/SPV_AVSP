@@ -219,10 +219,18 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 18. v1.2.0 Volumetric Stacked Puff Clouds & Curling Wisp Ribbons
+
+- **Replaced Flat Ellipse Fog & Canyon Bands** — Removed the flat stretched grey ovals in both `fog` weather and low-lying `CN` / `TN` canyon/tundra clouds.
+- **Cached 3-Layer Volumetric Puff Cloud Sprites (`svGetCloudSprite`)** — Generates 11–14 varied overlapping rounded puff lobes per seed with 3-tier sprite-stack depth shading (shadowed belly → mid body → bright crown), detached asymmetric crown domes, nearest-neighbor pixel stepping, and Bayer 4×4 underside feathering.
+- **Drifting S-Curve Wisp Ribbons (`drawWispRibbon`)** — Adds animated twin-strand tapered pixel-stepped vapor ribbons with detached gossamer trailing flecks drifting gracefully across fog streets and canyon rims.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.1.9** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.2.0** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.1.9 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.2.0 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>

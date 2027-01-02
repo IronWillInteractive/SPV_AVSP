@@ -7495,22 +7495,142 @@ function initWeather(kind) {
   wx.kind = kind; wx.n = kind === 'rain' ? 120 : kind === 'sleet' ? 135 : kind === 'snow' ? 130 : kind === 'sand' ? 75 : 0;
   for (let i = 0; i < wx.n; i++) { wx.x[i] = Math.random() * 1000; wx.y[i] = Math.random() * 1000; wx.s[i] = 0.5 + Math.random(); }
 }
+// ----- Volumetric Sprite-Stacked Puff Clouds & Curling Wisp Ribbons (cached pixel-art!) -----
+const _svCloudCache = {};
+function svGetCloudSprite(seed, isNight) {
+  const key = (seed % 6) + '_' + (isNight ? 'n' : 'd');
+  if (_svCloudCache[key]) return _svCloudCache[key];
+  const cw = 180, ch = 84;
+  const cv = makeCanvas(cw, ch), c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  // Deterministic PRNG per cloud archetype
+  let rng = (seed * 2654435761 + 1013904223) >>> 0;
+  const rnd = () => { rng = (rng * 1664525 + 1013904223) >>> 0; return (rng & 0xffff) / 65536; };
+  // Build 11-14 varied overlapping puffs (flattened bottom bank + rising cumulus domes + trailing side wisps)
+  const puffs = [];
+  const count = 11 + (seed % 4);
+  for (let i = 0; i < count; i++) {
+    const f = i / Math.max(1, count - 1); // 0..1 across cloud span
+    const env = Math.sin(f * Math.PI);    // fuller near center, wispy at tails
+    const px = 26 + f * (cw - 52) + (rnd() - 0.5) * 14;
+    const py = ch * 0.62 - env * (12 + rnd() * 14) + (rnd() - 0.5) * 8;
+    const rx = 11 + env * (14 + rnd() * 10);
+    const ry = 8 + env * (10 + rnd() * 9);
+    puffs.push({ px, py, rx, ry });
+  }
+  // Palette (deep cool volumetric cobalt at night, crisp sunlit slate-white by day)
+  const colBot = isNight ? [26, 39, 64] : [132, 152, 174];
+  const colMid = isNight ? [58, 82, 118] : [192, 210, 226];
+  const colTop = isNight ? [112, 144, 186] : [238, 246, 255];
+  const paintPuffs = (ox, oy, sc, col, al) => {
+    c.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + al + ')';
+    for (let i = 0; i < puffs.length; i++) {
+      const p = puffs[i];
+      c.beginPath();
+      c.ellipse(Math.round(p.px + ox), Math.round(p.py + oy), Math.max(3, Math.round(p.rx * sc)), Math.max(2, Math.round(p.ry * sc)), 0, 0, TAU);
+      c.fill();
+    }
+  };
+  // 3-layer volumetric stack (belly shadow -> main cluster body -> lifted bright crown)
+  paintPuffs(0, 7, 1.04, colBot, 0.85);
+  paintPuffs(-1, 2, 0.96, colMid, 0.92);
+  paintPuffs(-3, -4, 0.72, colTop, 0.82);
+  // Extra detached crown puff lobes for asymmetric organic silhouette
+  c.fillStyle = 'rgba(' + colTop[0] + ',' + colTop[1] + ',' + colTop[2] + ',0.78)';
+  for (let j = 0; j < 4; j++) {
+    const p = puffs[Math.floor(puffs.length * (0.28 + j * 0.14))];
+    if (!p) continue;
+    c.beginPath();
+    c.arc(Math.round(p.px + (j % 2 ? 6 : -5)), Math.round(p.py - p.ry * 0.55), Math.round(6 + rnd() * 5), 0, TAU);
+    c.fill();
+  }
+  // Pixel-step + subtle Bayer 4x4 ordered dither edge softening (matches Advance SP retro aesthetic!)
+  const lowW = 90, lowH = 42;
+  const low = makeCanvas(lowW, lowH), lx = low.getContext('2d');
+  lx.imageSmoothingEnabled = false;
+  lx.drawImage(cv, 0, 0, lowW, lowH);
+  const im = lx.getImageData(0, 0, lowW, lowH), d = im.data;
+  const B = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  for (let y = 0; y < lowH; y++) for (let x = 0; x < lowW; x++) {
+    const i = (y * lowW + x) * 4;
+    if (d[i + 3] < 10) continue;
+    // Feather underside gently + Bayer dither outer rim pixels
+    const thr = B[(y & 3) * 4 + (x & 3)] / 16;
+    const ny = y / lowH;
+    const soft = ny > 0.76 ? Math.max(0, 1 - (ny - 0.76) * 4.2) : 1;
+    const aNorm = (d[i + 3] / 255) * soft;
+    if (aNorm < thr * 0.65) { d[i + 3] = 0; continue; }
+    d[i + 3] = Math.round(clamp(aNorm, 0, 1) * 215);
+  }
+  lx.putImageData(im, 0, 0);
+  const out = makeCanvas(cw, ch), ox = out.getContext('2d');
+  ox.imageSmoothingEnabled = false;
+  ox.drawImage(low, 0, 0, cw, ch);
+  _svCloudCache[key] = out;
+  return out;
+}
+function drawWispRibbon(ctx, x, y, len, t, seed, isNight, alphaMul) {
+  // Tapered undulating pixel-stepped vapor ribbon + tiny trailing wisps
+  const col = isNight ? '138,172,218' : '226,238,248';
+  const steps = 20;
+  ctx.save();
+  for (let strand = 0; strand < 2; strand++) {
+    const syOff = (strand - 0.5) * 8;
+    const amp = 6 + (seed % 4) * 2 + strand * 2;
+    const freq = 0.045 + strand * 0.014;
+    const phase = t * (0.75 + strand * 0.25) + seed * 1.9;
+    const maxTh = strand === 0 ? 5 : 3;
+    for (let i = 0; i < steps; i++) {
+      const f = i / (steps - 1);
+      const env = Math.sin(f * Math.PI); // pinches to razor-thin wispy tails on both ends
+      if (env < 0.08) continue;
+      const sx = Math.round((x + (f - 0.5) * len) / 2) * 2;
+      const curl = Math.sin(sx * freq + phase) * amp + Math.cos(sx * freq * 0.45 - phase * 0.6) * (amp * 0.5);
+      const sy = Math.round((y + syOff + curl) / 2) * 2;
+      const w = Math.max(4, Math.round(len / steps) + 2);
+      const h = Math.max(2, Math.round(maxTh * env / 2) * 2);
+      ctx.fillStyle = 'rgba(' + col + ',' + ((alphaMul || 0.14) * env * (strand === 0 ? 1.0 : 0.68)).toFixed(3) + ')';
+      ctx.fillRect(sx, sy - (h >> 1), w, h);
+    }
+  }
+  // Detached trailing puff specks off each wispy tip
+  ctx.fillStyle = 'rgba(' + col + ',' + ((alphaMul || 0.14) * 0.75).toFixed(3) + ')';
+  for (let k = -1; k <= 1; k += 2) {
+    const tx = Math.round((x + k * (len * 0.52 + 8 + Math.sin(t + seed) * 4)) / 2) * 2;
+    const ty = Math.round((y + Math.sin(t * 1.2 + seed + k) * 5) / 2) * 2;
+    ctx.fillRect(tx, ty, 6, 2);
+    ctx.fillRect(tx + k * 10, ty - 2, 4, 2);
+  }
+  ctx.restore();
+}
 function drawWeather(ctx, dt, t, car) {
   const W = V.W, H = V.H, kind = wx.kind;
   const _dk = (typeof G !== 'undefined' && G.W && G.W.tod && G.W.tod.dark != null) ? G.W.tod.dark : ((typeof G !== 'undefined' && G.W && G.W.night) ? 0.9 : 0);
   if (kind === 'fog') {
-    // Rich moody fog bands (dark cobalt mist at night, coastal slate haze by day — NEVER 90% white washout!)
-    const _fg = _dk >= 0.35 ? '14,22,38' : '164,182,198';
-    const _fa = _dk >= 0.35 ? 0.32 : 0.34;
+    const isNight = _dk >= 0.35;
+    // Rich moody fog veil (dark cobalt mist at night, coastal slate haze by day — NEVER 90% white washout!)
+    const _fg = isNight ? '14,22,38' : '164,182,198';
+    const _fa = isNight ? 0.28 : 0.28;
     const g = ctx.createLinearGradient(0, 0, 0, V.ay);
-    g.addColorStop(0, 'rgba(' + _fg + ',' + _fa + ')'); g.addColorStop(0.55, 'rgba(' + _fg + ',' + (_fa * 0.42).toFixed(2) + ')'); g.addColorStop(1, 'rgba(' + _fg + ',0.03)');
+    g.addColorStop(0, 'rgba(' + _fg + ',' + _fa + ')'); g.addColorStop(0.55, 'rgba(' + _fg + ',' + (_fa * 0.38).toFixed(2) + ')'); g.addColorStop(1, 'rgba(' + _fg + ',0.02)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, V.ay);
-    // Low drifting stylized mist ribbons
-    ctx.fillStyle = 'rgba(' + (_dk >= 0.35 ? '72,98,136' : '212,226,238') + ',' + (_dk >= 0.35 ? '0.07' : '0.09') + ')';
-    for (let k = 0; k < 4; k++) {
-      const mx = ((t * (14 + k * 5) + k * 190) % (W + 260)) - 130;
-      const my = ((k * 78 + 34) % Math.max(80, H));
-      ctx.beginPath(); ctx.ellipse(mx, my, 120 + k * 18, 20 + k * 4, 0, 0, TAU); ctx.fill();
+    // Volumetric stacked puff clouds (cached retro sprite clusters — NOT flat ellipses!)
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    for (let k = 0; k < 3; k++) {
+      const sp = svGetCloudSprite(k + 1, isNight);
+      const sc = 0.85 + (k % 3) * 0.16;
+      const dw = Math.round(sp.width * sc), dh = Math.round(sp.height * sc);
+      const mx = ((t * (11 + k * 4) + k * 270) % (W + dw + 60)) - dw - 20;
+      const my = ((k * 108 + 26) % Math.max(90, Math.round(H * 0.72)));
+      ctx.globalAlpha = isNight ? 0.18 : 0.22;
+      ctx.drawImage(sp, mx | 0, my | 0, dw, dh);
+    }
+    ctx.restore();
+    // Graceful curling wisp ribbons drifting across streets
+    for (let w = 0; w < 4; w++) {
+      const rxp = ((t * (19 + w * 6) + w * 230) % (W + 220)) - 110;
+      const ryp = ((w * 92 + 54 + Math.sin(t * 0.35 + w) * 16) % Math.max(90, H));
+      drawWispRibbon(ctx, rxp, ryp, 118 + w * 22, t, w + 3, isNight, isNight ? 0.13 : 0.16);
     }
     return;
   }
@@ -8234,16 +8354,26 @@ function renderFrame(G, dt, opts) {
       }
     }
 
-    // 2. Low-lying drifting canyon clouds (CN / TN)
+    // 2. Low-lying volumetric stacked canyon clouds + curling wisp ribbons (CN / TN)
     const _cb = dlc ? dlc.getBiomeAtWorld(car.x, car.y).id : 'DT';
     if (_cb === 'CN' || _cb === 'TN') {
-      ctx.save(); ctx.fillStyle = 'rgba(235,244,255,0.12)';
-      for (let k = 0; k < 5; k++) {
-        const cxp = ((G.time * (14 + k * 4) + k * 210) % (W + 260)) - 130;
-        const cyp = (k * 137 + Math.sin(G.time * 0.4 + k) * 28) % H;
-        ctx.beginPath(); ctx.ellipse(cxp, cyp, 110 + k * 14, 34 + k * 5, 0, 0, TAU); ctx.fill();
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      const _cNight = !!world.night;
+      for (let k = 0; k < 4; k++) {
+        const sp = svGetCloudSprite(k + 2, _cNight);
+        const sc = 0.9 + (k % 2) * 0.22;
+        const dw = Math.round(sp.width * sc), dh = Math.round(sp.height * sc);
+        const cxp = ((G.time * (10 + k * 4) + k * 250) % (W + dw + 60)) - dw - 20;
+        const cyp = (k * 132 + Math.sin(G.time * 0.35 + k) * 22) % Math.max(90, H);
+        ctx.globalAlpha = _cNight ? 0.24 : 0.32;
+        ctx.drawImage(sp, cxp | 0, cyp | 0, dw, dh);
       }
       ctx.restore();
+      for (let w = 0; w < 3; w++) {
+        const rxp = ((G.time * (16 + w * 5) + w * 260) % (W + 220)) - 110;
+        const ryp = (w * 146 + 68 + Math.cos(G.time * 0.4 + w) * 18) % Math.max(90, H);
+        drawWispRibbon(ctx, rxp, ryp, 134 + w * 24, G.time, w + 7, _cNight, _cNight ? 0.14 : 0.18);
+      }
     }
     // 3. Glowing water star reflections + occasional shooting stars at night
     if (world.night && (_cb === 'HB' || _cb === 'WL' || _cb === 'TN' || _cb === 'OG')) {
