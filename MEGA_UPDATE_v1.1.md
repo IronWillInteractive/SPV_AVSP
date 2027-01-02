@@ -284,10 +284,18 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 25. v1.2.8 AAA Master UI Zero-Overlap Pass, 12-Hour Clock Default & 360° Verse Portal Overhaul
+
+- **Zero-Overlap UI Verified Across 18 Desktop (`1280×720`) & Mobile (`844×390`) Screens** — Locked `#sv-clock` cleanly into its own reserved right header slot on Modes/Stats/Goals/Rallies/Garage/Settings/Controls (zero overlap with `CRED` pill or titles), stacked Settings `Language` buttons cleanly (zero squished copy), locked desktop Race HUD vertical column (`#h-tl` → `#h-pursuit` → `#h-race-pill`) and parked race chronometer neatly between timer and pace notes, hid the title-screen reel ticker during racing, built a responsive landscape phone title screen (`max-height: 500px`), and hid mobile race HUD clutter cleanly behind Pause.
+- **12-Hour AM/PM Clock Default (Optional 24-Hour Military Time)** — `SvClock` now displays **12-hour AM/PM** by default across `LOCAL`, `WORLD (UTC)`, and `GAME` modes, with a live **`Clock Time Format` (`12-Hour` / `24-Hour`)** toggle in **Settings**.
+- **360° Camera-Facing Volumetric Verse Portals & Consistent Transitions** — Upgraded portal rendering to a **6-layer camera-facing spherical-billboard vortex** (counter-rotating plasma arcs, 6 recessed spiraling depth rings shifted cleanly along the camera vector, 4 glowing spiral arms, hot `sparks` singularity core, pulsing ground contact ring) so portals **never turn flat from any 360° angle**. Hardened `doPortalWarp` (`destFi` / `tp` sanitization across City, Rally, GP, Custom & Online) and reset `car._px` / `car._py` immediately on warp & cross-map arrival so swept collision segments can never stretch across the map.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.2.7** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.2.8** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.2.7 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.2.8 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
