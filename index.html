@@ -7412,7 +7412,7 @@ function resetCar(run, penalty, targetFi) {
   let fi = targetFi != null ? clamp(targetFi, tr.startI - 9, tr.finishI + 60) : clamp(car.fi - 3, tr.startI - 9, tr.finishI + 60);
   // do not put the car in a ford or on a crest
   placeCar(run.W, car, fi);
-  car.offT = 0; car.offStartFi = null;
+  car.offT = 0; car.offStartFi = null; car.portalAssistT = 0;
   if (car._dmgCloned) { car.model = carModel(car.spec.id, Save.d.paint[car.spec.id] || 0); car._dmgCloned = false; }
   car.shield = car.maxShield || 25; car.dmgHits = 0; car.dmgPull = 0; car.dmgWobble = 0; car.dmgDrag = 0;
   run.resets++;
@@ -7438,7 +7438,37 @@ function stepRun(run, inp, fx) {
     spawnP(hx, hy, 7, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, 22, 0.55, car.dmgStage >= 3 ? 0x1e1e24 : 0x64748b, 3.2);
     if (car.dmgStage >= 3 && Math.random() < 0.35) spawnP(hx, hy, 6, (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18, 28, 0.28, 0xff7a1f, 2.6);
   }
+  if (car.portalAssistT > 0 && inp) {
+    const _aw = Math.pow(clamp(car.portalAssistT, 0, 1), 1.35);
+    inp = { steer: (inp.steer || 0) * (1 - 0.58 * _aw), thr: inp.thr, brk: inp.brk, hb: false, nos: inp.nos, deployPortal: inp.deployPortal };
+  }
   stepCar(run, car, inp, dt, fx);
+  // 1.0s loose Verse Portal spline guide (deployer going in & coming out stays straight off walls, then regains full control fast!)
+  if (car.portalAssistT > 0) {
+    if (run.state === 'run' && !(run.W && run.W.isCity) && tr && tr.n > 10) {
+      const _w = Math.pow(clamp(car.portalAssistT, 0, 1), 1.35);
+      const _fi = clamp((car.fi | 0) + 8, tr.startI || 0, Math.max(0, tr.n - 2));
+      const _tp = trackPoint(tr, _fi, 0, {});
+      if (_tp && Number.isFinite(_tp.x) && Number.isFinite(_tp.a)) {
+        const _da = angDiff(_tp.a, car.a);
+        car.a += _da * _w * Math.min(1, dt * 6.5);
+        const _spd = Math.max(Math.hypot(car.vx || 0, car.vy || 0), car.speed || 0);
+        if (_spd > 15) {
+          const _vb = Math.min(1, _w * dt * 6.0);
+          car.vx += (Math.cos(_tp.a) * _spd - car.vx) * _vb;
+          car.vy += (Math.sin(_tp.a) * _spd - car.vy) * _vb;
+          car.speed = _spd;
+        }
+        const _lat = car.d || 0;
+        if (Math.abs(_lat) > 4) {
+          const _nx = -Math.sin(_tp.a), _ny = Math.cos(_tp.a);
+          const _pull = -_lat * Math.min(0.65, _w * dt * 3.8);
+          car.x += _nx * _pull; car.y += _ny * _pull;
+        }
+      }
+    }
+    car.portalAssistT = Math.max(0, car.portalAssistT - dt);
+  }
   if (run.mode === 'tutorial' && typeof SvTutorial !== 'undefined') SvTutorial.tick(run, inp, dt);
   stepPursuit(run, dt, fx);
   stepTraffic(run, dt, fx);
@@ -7488,6 +7518,7 @@ function stepRun(run, inp, fx) {
     try { if (typeof RaceAnnouncer !== 'undefined') RaceAnnouncer.onPortalEnter(false); } catch (_) {}
     // Instantaneous same-map warp + camera snap (zero fade delay, zero velocity loss, zero seam!)
     car.x = tp.x; car.y = tp.y; car._px = tp.x; car._py = tp.y; car.a = tp.a; car.fi = destFi;
+    if (isDeployer || pt.id === 'verse') car.portalAssistT = 1.0;
     car.speed = exitSpd;
     car.vx = Math.cos(tp.a) * exitSpd;
     car.vy = Math.sin(tp.a) * exitSpd;
@@ -12622,6 +12653,7 @@ const UI = (() => {
         spawnExitPortal(G.run, c.x, c.y, c.a, c.fi, pe.presetIdx, pt.id, null);
         const _exS = pe.speed != null ? pe.speed : (c.speed || 220);
         c._px = c.x; c._py = c.y;
+        if (pt.id === 'verse' || pe.deployer !== false) c.portalAssistT = 1.0;
         c.speed = _exS;
         c.vx = Math.cos(c.a) * _exS;
         c.vy = Math.sin(c.a) * _exS;
@@ -13597,6 +13629,7 @@ const UI = (() => {
         spawnExitPortal(G.run, c.x, c.y, c.a, c.fi, pe.presetIdx, pt.id, null);
         const _exS = pe.speed != null ? pe.speed : (c.speed || 220);
         c._px = c.x; c._py = c.y;
+        if (pt.id === 'verse' || pe.deployer !== false) c.portalAssistT = 1.0;
         c.speed = _exS; c.vx = Math.cos(c.a) * _exS; c.vy = Math.sin(c.a) * _exS;
         if (typeof cam !== 'undefined' && cam) { cam.x = c.x; cam.y = c.y; }
         c.nos = 1.0;

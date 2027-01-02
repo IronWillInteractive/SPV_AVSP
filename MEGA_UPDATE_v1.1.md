@@ -292,10 +292,16 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 26. v1.2.9 Verse Portal 1.0s Loose Spline Exit & Entry Assist
+
+- **1.0s Loose Spline Track Guide (`car.portalAssistT`)** — When deploying or exiting a Verse Portal (same-map or cross-map across `cmLaunch` and `startStage`), the driver briefly rides a smooth, fading loose spline (`w = pow(portalAssistT, 1.35)`) for **1.0 second** — easing steering input, preserving **100% of momentum**, aligning heading and velocity down the racing line, and gently centering off the walls before returning crisp full manual control immediately. Cleared automatically on `resetCar`.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.2.8** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.2.9** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.2.8 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.2.9 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
