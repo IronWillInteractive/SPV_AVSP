@@ -322,7 +322,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-nos .nb{height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
 #h-nos .nb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#0ea5e9,#38bdf8,#fef08a);transition:width .08s linear}
 #h-nos.active{border-color:#fde047;box-shadow:0 0 16px rgba(56,189,248,.65)}
-#portal-flash{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.96) 0%,var(--pcol,rgba(46,196,255,.82)) 38%,rgba(12,6,32,.72) 100%);transition:opacity .32s ease-out;overflow:hidden}#portal-flash::before{content:'';position:absolute;left:50%;top:50%;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.28) 0deg 14deg,transparent 14deg 36deg);animation:svPortalSpin .9s linear infinite;opacity:.65}#portal-flash.open{opacity:.95!important;transition:opacity .08s ease-in}@keyframes svPortalSpin{from{transform:rotate(0deg) scale(.85)}to{transform:rotate(360deg) scale(1.18)}}
+#portal-flash{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;box-shadow:inset 0 0 88px 18px var(--pcol,rgba(46,196,255,.78)),inset 0 0 18px 2px rgba(255,255,255,.85);background:transparent;transition:opacity .11s ease-out;overflow:hidden}#portal-flash.open{opacity:.92!important;transition:none!important}
 #nos-fx{display:none!important;position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;box-shadow:inset 0 0 90px rgba(46,196,255,.75),inset 0 0 36px rgba(254,240,138,.45);background:repeating-radial-gradient(circle at 50% 50%,transparent 0 40%,rgba(46,196,255,.045) 42% 45%);transition:opacity .12s ease}
 #nos-fx.on{opacity:1;animation:svNosPulse .2s infinite alternate}
 @keyframes svNosPulse{0%{filter:brightness(1)}100%{filter:brightness(1.35)}}
@@ -1830,40 +1830,51 @@ const PORTAL_PRESETS = [
   { id: 'gold_astral', name: 'Gold Astral', core: 0x291a03, mid: 0x71470b, outer: 0xd97706, bright: 0xfbbf24, sparks: 0xfef08a, glow: 0xf59e0b },
 ];
 function buildPortalVox(preset, phase) {
+  // True sculpted 3D spiraling vortex funnel/cone (wide glowing lip receding into a deep twisted throat!)
   const cCore = preset.core, cMid = preset.mid, cOuter = preset.outer, cBright = preset.bright, cSpark = preset.sparks;
-  const ry = 10, rz = 14, rx = 4;
-  const sx = 12, sy = 26, sz = 34;
+  const sx = 24, sy = 28, sz = 34;
   const v = new Vox(sx, sy, sz);
   const cx = (sx - 1) / 2, cy = (sy - 1) / 2, cz = (sz - 1) / 2;
-  const arms = 4, twist = 2.8, flare = 1.4, coreR = 0.36;
-  for (let z = 0; z < sz; z++) {
-    const dz = (z + 0.5 - cz) / rz; if (Math.abs(dz) > 1.25) continue;
-    for (let y = 0; y < sy; y++) {
-      const dy = (y + 0.5 - cy) / ry; if (Math.abs(dy) > 1.28) continue;
-      const r = Math.hypot(dy, dz); if (r > 1.22) continue;
-      const ang = Math.atan2(dz, dy);
-      const armWave = Math.sin(ang * arms + r * twist * 2.1 - phase);
-      const armPeak = Math.pow(Math.max(0, armWave), 2.4);
-      const outerEdge = 0.96 + 0.14 * armWave + (r > 0.85 ? flare * 0.08 * armPeak : 0);
-      if (r > outerEdge) continue;
-      const halfThick = Math.max(1, rx * 0.5 * Math.max(0.28, 1 - Math.pow(r / 1.15, 1.8)));
+  const ry = 10.5, rz = 13.5, arms = 4, depth = 15.0;
+  // Walk depth slices along X: t=0 is deep narrow cone throat (back), t=1 is flared wide glowing mouth (front)
+  const slices = 44;
+  for (let s = 0; s <= slices; s++) {
+    const t = s / slices;
+    const xPos = (cx - 8.5) + t * depth;
+    const coneR = 0.22 + Math.pow(t, 0.78) * 0.94;          // crisp flared vortex cone profile!
+    const wallThick = 0.20 + (1 - t) * 0.14;
+    const stepsA = Math.max(36, Math.round(88 * coneR));
+    for (let ai = 0; ai < stepsA; ai++) {
+      const ang = (ai / stepsA) * TAU;
+      // 4 helical spiral arms twisting tightly as they dive down into the cone throat!
+      const spiral = Math.sin(ang * arms + (1 - t) * 7.8 - phase * 1.0);
+      const ridge = Math.pow(Math.max(0, spiral), 1.9);
+      const rRad = coneR + ridge * (0.06 + t * 0.14);
+      const y = cy + Math.cos(ang) * ry * rRad;
+      const z = cz + Math.sin(ang) * rz * rRad;
       let col, fl = 1;
-      if (r < coreR * 0.55) col = cCore;
-      else if (r < coreR) col = mixCol(cCore, cMid, 0.45);
-      else if (r < 0.68) col = (Math.sin(r * 14 - phase * 1.4 + ang * arms) * 0.5 + 0.5) > 0.62 ? mixCol(cMid, cOuter, 0.6) : cMid;
-      else if (r < 0.88) { col = armPeak > 0.45 ? mixCol(cOuter, cBright, 0.65) : cOuter; if (armPeak > 0.72) fl = 2; }
-      else { if (armPeak > 0.28 || r > 0.92) { col = armPeak > 0.6 ? cBright : mixCol(cOuter, cBright, 0.5); fl = 2; } else continue; }
-      for (let x = Math.floor(cx - halfThick); x <= Math.ceil(cx + halfThick); x++) {
-        const dx = (x + 0.5 - cx) / Math.max(1, halfThick);
-        if (r < coreR * 0.65 && Math.abs(dx) > 0.45) continue;
-        v.set(x, y, z, col, fl);
-      }
+      if (t < 0.22) col = ridge > 0.55 ? mixCol(cCore, cMid, 0.65) : cCore;
+      else if (t < 0.58) col = ridge > 0.45 ? mixCol(cMid, cOuter, 0.78) : mixCol(cCore, cMid, 0.7);
+      else if (t < 0.86) { col = ridge > 0.42 ? mixCol(cOuter, cBright, 0.72) : cOuter; if (ridge > 0.68) fl = 2; }
+      else { col = ridge > 0.35 ? cSpark : mixCol(cBright, cOuter, 0.4); fl = 2; }
+      const ix = Math.floor(xPos + 0.5), iy = Math.floor(y + 0.5), iz = Math.floor(z + 0.5);
+      v.set(ix, iy, iz, col, fl);
+      if (Math.abs(iz - cz) <= 1.2) v.set(ix, iy, Math.round(cz), col, fl);
+      if (wallThick > 0.22) v.set(ix, Math.floor(cy + Math.cos(ang) * ry * (rRad - 0.10) + 0.5), Math.floor(cz + Math.sin(ang) * rz * (rRad - 0.10) + 0.5), mixCol(col, cCore, 0.35), fl);
     }
   }
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * TAU + phase * (0.7 + (i % 3) * 0.2);
-    const rOff = 1.06 + hashf(i * 13, 7, 41) * 0.2;
-    v.set(cx + (hashf(i * 29, 11, 53) - 0.5) * rx, cy + Math.cos(a) * ry * rOff, cz + Math.sin(a) * rz * rOff, i % 2 ? cSpark : cBright, 2);
+  // Dark event-horizon vortex core plug inside the deep throat
+  for (let y = Math.floor(cy - 3); y <= Math.ceil(cy + 3); y++) {
+    for (let z = Math.floor(cz - 3); z <= Math.ceil(cz + 3); z++) {
+      if (Math.hypot(y - cy, z - cz) <= 3.0) v.set(Math.round(cx - 8), y, z, cCore, 1);
+    }
+  }
+  // Floating helical energy sparks spiraling forward out of the flared lip
+  for (let i = 0; i < 16; i++) {
+    const t = i / 16, a = t * TAU * 2.0 + phase;
+    const rad = 1.04 + (i % 3) * 0.10;
+    const px = cx + 4.5 + (i % 4) * 1.4;
+    v.set(Math.round(px), Math.round(cy + Math.cos(a) * ry * rad), Math.round(cz + Math.sin(a) * rz * rad), i % 2 ? cSpark : cBright, 2);
   }
   return v;
 }
@@ -1878,8 +1889,8 @@ function portalModel(presetIdx, frameIdx) {
 }
 // Typed portals with rarity weights (80% default One-Way & Two-Way!)
 const PORTAL_TYPES = {
-  oneway:    { id: 'oneway',    name: 'One-Way Portal',  presetIdx: 0, weight: 45, life: 10.0, exitLife: 5.5,  jumpFrac: 0.09, speedMul: 1.28, badge: 'ONE-WAY' },
-  twoway:    { id: 'twoway',    name: 'Two-Way Portal',  presetIdx: 2, weight: 35, life: 12.0, exitLife: 12.0, jumpFrac: 0.09, speedMul: 1.24, badge: 'TWO-WAY', twoWay: true },
+  oneway:    { id: 'oneway',    name: 'One-Way Portal',  presetIdx: 0, weight: 45, life: 10.0, exitLife: 5.5,  jumpFrac: 0.09, speedMul: 1.06, badge: 'ONE-WAY' },
+  twoway:    { id: 'twoway',    name: 'Two-Way Portal',  presetIdx: 2, weight: 35, life: 12.0, exitLife: 12.0, jumpFrac: 0.09, speedMul: 1.06, badge: 'TWO-WAY', twoWay: true },
   wormhole:  { id: 'wormhole',  name: 'Stable Wormhole', presetIdx: 5, weight: 10, life: 22.0, exitLife: 14.0, jumpFrac: 0.15, speedMul: 1.38, badge: 'WORMHOLE' },
   unstable:  { id: 'unstable',  name: 'Unstable Rift',   presetIdx: 3, weight: 7,  life: 4.5,  exitLife: 3.5,  jumpFrac: 0.10, speedMul: 1.30, badge: 'UNSTABLE', misroute: 0.55 },
   blackhole: { id: 'blackhole', name: 'Black Hole',      presetIdx: 1, weight: 3,  life: 7.5,  exitLife: 5.0,  jumpFrac: 0.18, speedMul: 1.42, badge: 'BLACK HOLE', pull: 115 },
@@ -1902,7 +1913,7 @@ function triggerPortalFlash(presetIdx, holdMs) {
   pf.style.setProperty('--pcol', cssCol(preset.bright) + 'cc');
   pf.classList.add('open');
   clearTimeout(triggerPortalFlash._t);
-  triggerPortalFlash._t = setTimeout(() => { pf.classList.remove('open'); }, holdMs || 260);
+  triggerPortalFlash._t = setTimeout(() => { pf.classList.remove('open'); }, Math.min(95, holdMs || 65));
 }
 function spawnExitPortal(sharedRun, x, y, a, fi, presetIdx, pTypeId, linkTarget) {
   if (!sharedRun || !sharedRun.portals) return;
@@ -6669,18 +6680,22 @@ function stepRun(run, inp, fx) {
     const tp = isReverse && po.linkX != null
       ? { x: po.linkX, y: po.linkY, a: po.linkA != null ? po.linkA : car.a }
       : trackPoint(tr, destFi, latOff, {});
-    const exitSpd = Math.max(220, car.speed * (pt.speedMul || 1.28));
-    run.portalCd = 1.8;
-    triggerPortalFlash(prIdx, pt.id === 'blackhole' ? 420 : 280);
+    const entrySpd = Math.max(Math.hypot(car.vx || 0, car.vy || 0), car.speed || 0);
+    const boostMul = pt.id === 'blackhole' ? 1.18 : (pt.id === 'wormhole' ? 1.12 : 1.06);
+    const exitSpd = Math.max(entrySpd, entrySpd * boostMul); // exact momentum preserved + subtle exit kick!
+    run.portalCd = 1.2;
+    triggerPortalFlash(prIdx, 68);
     if (typeof Audio2 !== 'undefined') Audio2.portal();
     // Cross-map linked portal jump (Custom Mode / Playlist)
     if (!isReverse && sharedRun.portalLinkMode === 'map' && typeof window.__svJumpNextPortalMap === 'function' && window.__svJumpNextPortalMap(prIdx, exitSpd, pt.id)) {
       return true;
     }
-    // Same-map warp: ALWAYS spawn a matching EXIT portal right where the driver emerges!
+    // Instantaneous same-map warp + camera snap (zero fade delay, zero velocity loss, zero seam!)
     car.x = tp.x; car.y = tp.y; car.a = tp.a; car.fi = destFi;
+    car.speed = exitSpd;
     car.vx = Math.cos(tp.a) * exitSpd;
     car.vy = Math.sin(tp.a) * exitSpd;
+    if (typeof cam !== 'undefined' && cam) { cam.x = car.x; cam.y = car.y; }
     car.nos = 1.0;
     if (!isReverse) {
       const backLink = pt.twoWay ? { x: po.x, y: po.y, a: po.a, fi: po.fi } : null;
@@ -6727,7 +6742,7 @@ function stepRun(run, inp, fx) {
           sharedRun.portalPresetIdx = po.presetIdx;
           sharedRun.portalType = pt.id;
           if (typeof Audio2 !== 'undefined') Audio2.chime();
-          if (fx) fx.msg((driverId === 'p2' ? 'P2' : 'YOU') + ' GOT ' + pt.name.toUpperCase() + '! [' + (driverId === 'p2' ? '.' : 'Q') + ']');
+          if (fx) fx.msg((driverId === 'p2' ? 'P2' : 'YOU') + ' GOT ' + pt.name.toUpperCase() + '! [' + svHintKey('portal', driverId === 'p2' ? 2 : 1) + ']');
           break;
         }
       }
@@ -9472,10 +9487,13 @@ const UI = (() => {
         const pt = portalTypeOf(pe.pType);
         G.run.portalCd = 2.0;
         spawnExitPortal(G.run, c.x, c.y, c.a, c.fi, pe.presetIdx, pt.id, null);
-        c.vx = Math.cos(c.a) * (pe.speed || 220);
-        c.vy = Math.sin(c.a) * (pe.speed || 220);
+        const _exS = pe.speed != null ? pe.speed : (c.speed || 220);
+        c.speed = _exS;
+        c.vx = Math.cos(c.a) * _exS;
+        c.vy = Math.sin(c.a) * _exS;
+        if (typeof cam !== 'undefined' && cam) { cam.x = c.x; cam.y = c.y; }
         c.nos = 1.0;
-        triggerPortalFlash(pe.presetIdx, 360);
+        triggerPortalFlash(pe.presetIdx, 65);
         if (typeof Audio2 !== 'undefined') Audio2.portal();
         toast('EMERGED FROM ' + pt.badge + '! +NOS');
       } else if (cfg.portalMode === 'map' && activePlaylist.length > 1) {
@@ -9490,7 +9508,7 @@ const UI = (() => {
       ? Math.floor(Math.random() * activePlaylist.length)
       : (G.playlistIdx + 1) % activePlaylist.length;
     window.__svPendingExitPortal = { presetIdx: presetIdx || 0, speed: exitSpd || 220, pType: pt.id };
-    triggerPortalFlash(presetIdx || 0, 900);
+    triggerPortalFlash(presetIdx || 0, 75);
     toast(pt.badge + ' JUMP → ' + (STAGE_BY_ID[activePlaylist[nextIdx]] ? STAGE_BY_ID[activePlaylist[nextIdx]].name : 'Next Map'));
     cmLaunch(G.customCfg, nextIdx);
     return true;
