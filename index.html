@@ -1612,10 +1612,14 @@ function drawStackShadowLive(ctx, m, sx, sy, ang, lift) {
   }
   const c = Math.cos(ang), s = Math.sin(ang);
   lift = lift || 0;
+  const _prevShA = ctx.globalAlpha;
+  const _hFade = clamp(1.0 - lift / 78, 0.22, 1.0); // higher up = lighter, ground = darker!
+  ctx.globalAlpha = _prevShA * _hFade;
   for (let k = 0; k < n; k += 2) {
     ctx.setTransform(c, s * SQ, -s, c * SQ, Math.round(sx + (k + lift) * SH_DX), Math.round(sy + (k + lift) * SH_DY));
     ctx.drawImage(m.sil, k * sw, 0, sw, sh, -sw / 2, -sh / 2, sw, sh);
   }
+  ctx.globalAlpha = _prevShA;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -7405,11 +7409,12 @@ function renderFrame(G, dt, opts) {
       if (world.isCity && (sm.n >= 16 || sm.sw >= 20)) drawStackShadowLive(sx2, sm, _dx[i], _dy[i], world.orot[o] + cam.phi, 0);
       else drawBakedShadow(sx2, sm, _dx[i], _dy[i], world.orot[o] + cam.phi);
     }
-    for (let i = 0; i < debris.length; i++) { const d = debris[i]; drawBakedShadow(sx2, d.m, scrX(d.x, d.y) + d.z * SH_DX, scrY(d.x, d.y) + d.z * SH_DY, d.rot + cam.phi); }
+    for (let i = 0; i < debris.length; i++) { const d = debris[i]; sx2.globalAlpha = clamp(1.0 - (d.z || 0) / 72, 0.22, 1.0); drawBakedShadow(sx2, d.m, scrX(d.x, d.y) + d.z * SH_DX, scrY(d.x, d.y) + d.z * SH_DY, d.rot + cam.phi); }
+    sx2.globalAlpha = 1;
     for (let i = 0; i < cops.length; i++) { const cp = cops[i]; if (cp.sink < 0.2) drawStackShadowLive(sx2, cp.model, scrX(cp.x, cp.y), scrY(cp.x, cp.y), cp.a + cam.phi, cp.z); }
-    if (otherCar && otherCar.sink < 0.2) drawStackShadowLive(sx2, otherCar.model, scrX(otherCar.x, otherCar.y), scrY(otherCar.x, otherCar.y), otherCar.a + cam.phi, otherCar.z);
+    if (otherCar && otherCar.sink < 0.2) drawStackShadowLive(sx2, otherCar.model, scrX(otherCar.x, otherCar.y), scrY(otherCar.x, otherCar.y), otherCar.a + cam.phi, otherCar.z + ((otherCar.spec && otherCar.spec.mode === 'heli') ? 18 : 0));
     if (run.pursuit && run.pursuit.heli) { const h = run.pursuit.heli; drawStackShadowLive(sx2, h.model, scrX(h.x, h.y), scrY(h.x, h.y), h.a + cam.phi, h.z * 0.7); }
-    if (car.sink < 0.2) drawStackShadowLive(sx2, car.model, csx, csy, car.a + cam.phi, car.z);
+    if (car.sink < 0.2) drawStackShadowLive(sx2, car.model, csx, csy, car.a + cam.phi, car.z + ((car.spec && car.spec.mode === 'heli') ? 18 : 0));
     ctx.globalAlpha = dark ? 0.16 : (world.stage.weather === 'fog' || world.stage.weather === 'rain' ? 0.2 : 0.3);
     ctx.drawImage(V.sh, 0, 0);
     ctx.globalAlpha = 1;
