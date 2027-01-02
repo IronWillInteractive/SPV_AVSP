@@ -1967,16 +1967,116 @@ const PORTAL_TYPES = {
   speedrift:  { id: 'speedrift',  name: 'Crimson Rift',    presetIdx: 4, weight: 10, size: 0.94, life: 8.5,  exitLife: 5.0,  jumpFrac: 0.11, speedMul: 1.18, badge: 'SPEED RIFT' },
   unstable:   { id: 'unstable',   name: 'Unstable Rift',   presetIdx: 3, weight: 7,  size: 0.88, life: 9999, exitLife: 4.0,  jumpFrac: 0.12, speedMul: 1.10, badge: 'UNSTABLE', misroute: 0.55, singleUse: true, standing: true },
   blackhole:  { id: 'blackhole',  name: 'Black Hole',      presetIdx: 1, weight: 4,  size: 1.38, life: 9.0,  exitLife: 5.5,  jumpFrac: 0.20, speedMul: 1.18, badge: 'BLACK HOLE', pull: 125 },
+  missile:    { id: 'missile',    name: 'Heat-Seeking Missile', presetIdx: 4, weight: 0, size: 1.00, life: 8.0, exitLife: 0, jumpFrac: 0, speedMul: 1.0, badge: 'HEAT-SEEKER', isWeapon: true, missile: true },
 };
 const PORTAL_TYPE_LIST = Object.values(PORTAL_TYPES);
-function rollPortalType() {
-  const total = PORTAL_TYPE_LIST.reduce((s, t) => s + t.weight, 0);
+function svRaceStandings(sharedRun, tr) {
+  const _tr = tr || (sharedRun && sharedRun.W && sharedRun.W.track);
+  const startI = (_tr && _tr.startI) || 0;
+  const lapLen = Math.max(1, _tr ? (_tr.finishI - _tr.startI) : 100);
+  const totalLaps = (sharedRun && sharedRun.totalLaps) || ((_tr && _tr.cyclic) ? 3 : 1);
+  const list = [];
+  if (sharedRun && sharedRun.car) {
+    const c1 = sharedRun.car;
+    const lap1 = sharedRun.lap || 1;
+    list.push({ id: 'p1', name: 'YOU', lap: lap1, fi: c1.fi || 0, x: c1.x || 0, y: c1.y || 0, prog: (lap1 - 1) * lapLen + Math.max(0, (c1.fi || 0) - startI), isRemote: false });
+  }
+  if (typeof G !== 'undefined' && G.twoP && G.run2 && G.run2.car) {
+    const c2 = G.run2.car;
+    const lap2 = G.run2.lap || 1;
+    list.push({ id: 'p2', name: 'P2', lap: lap2, fi: c2.fi || 0, x: c2.x || 0, y: c2.y || 0, prog: (lap2 - 1) * lapLen + Math.max(0, (c2.fi || 0) - startI), isRemote: false });
+  }
+  if (typeof SpeedverseNet !== 'undefined' && SpeedverseNet.remotes && SpeedverseNet.remotes.size) {
+    for (const [rid, rm] of SpeedverseNet.remotes.entries()) {
+      let rfi = rm.fi;
+      if (rfi == null && _tr && typeof trackQuery === 'function' && rm.x != null) {
+        const q = trackQuery(_tr, rm.x, rm.y, {});
+        rfi = q && q.fi != null ? q.fi : startI;
+      }
+      const rlap = rm.lap || 1;
+      list.push({ id: rid, name: String(rm.name || 'RACER').slice(0, 8).toUpperCase(), lap: rlap, fi: rfi || 0, x: rm.x || 0, y: rm.y || 0, prog: (rlap - 1) * lapLen + Math.max(0, (rfi || 0) - startI), isRemote: true, remoteId: rid });
+    }
+  }
+  list.sort((a, b) => b.prog - a.prog);
+  const byId = {};
+  for (let i = 0; i < list.length; i++) { list[i].rank = i + 1; byId[list[i].id] = list[i]; }
+  const leader = list[0] || null;
+  const leaderProg = leader ? leader.prog : 0;
+  const raceFrac = clamp(leaderProg / Math.max(1, lapLen * totalLaps), 0, 1);
+  return { list, byId, leader, leaderProg, lapLen, totalLaps, raceFrac, total: list.length };
+}
+function svVerseEligibility(sharedRun, driverId, tr) {
+  const st = svRaceStandings(sharedRun, tr);
+  if (st.total <= 1) return { rank: 1, allowed: true, odds: 1.0, gap: 0, gapFrac: 0, physDist: 0, reason: 'solo', standings: st };
+  const me = st.byId[driverId || 'p1'];
+  if (!me || !st.leader) return { rank: st.total, allowed: false, odds: 0, gap: 999, gapFrac: 1, physDist: 9999, reason: 'unknown', standings: st };
+  if (me.rank === 1) {
+    // Leader gets heavily weighted Verse Portal odds, strongest early in the race!
+    const odds = st.raceFrac < 0.35 ? 0.92 : (st.raceFrac < 0.70 ? 0.80 : 0.72);
+    return { rank: 1, allowed: true, odds, gap: 0, gapFrac: 0, physDist: 0, reason: 'leader', standings: st };
+  }
+  if (me.rank === 2) {
+    const gap = Math.max(0, st.leader.prog - me.prog);
+    const gapFrac = gap / st.lapLen;
+    const physDist = (me.lap === st.leader.lap) ? Math.hypot(st.leader.x - me.x, st.leader.y - me.y) : 1e9;
+    // "Liable to overtake 1st": tight track-progress gap OR within slipstream/drafting distance on the same lap
+    const maxOvertakeIdx = Math.min(48, Math.max(14, st.lapLen * 0.12));
+    const closeEnough = (gap <= maxOvertakeIdx) || (physDist <= 340);
+    if (!closeEnough) {
+      return { rank: 2, allowed: false, odds: 0, gap, gapFrac, physDist, reason: 'too_far', standings: st };
+    }
+    const closeness = clamp(1 - Math.min(gap / Math.max(1, maxOvertakeIdx), physDist / 340), 0, 1);
+    const baseCap = st.raceFrac < 0.35 ? 0.30 : (st.raceFrac < 0.70 ? 0.48 : 0.56);
+    const odds = 0.18 + closeness * Math.max(0.05, baseCap - 0.18);
+    return { rank: 2, allowed: true, odds, gap, gapFrac, physDist, reason: 'close_2nd', standings: st };
+  }
+  return { rank: me.rank, allowed: false, odds: 0, gap: Math.max(0, st.leader.prog - me.prog), gapFrac: Math.max(0, st.leader.prog - me.prog) / st.lapLen, physDist: Math.hypot(st.leader.x - me.x, st.leader.y - me.y), reason: 'rank', standings: st };
+}
+function svPickMissileTarget(sharedRun, shooterId, tr) {
+  const st = svRaceStandings(sharedRun, tr);
+  // Target ONLY 1st or 2nd place (excluding the shooter themselves!) — smart random choice between them!
+  const cands = st.list.filter(d => d.rank <= 2 && d.id !== shooterId);
+  if (cands.length >= 2) return cands[Math.floor(Math.random() * 2)];
+  if (cands.length === 1) return cands[0];
+  return null;
+}
+function svRollWeighted(pairs) {
+  let total = 0;
+  for (const [, w] of pairs) if (w > 0) total += w;
+  if (total <= 0) return PORTAL_TYPES.oneway;
   let r = Math.random() * total;
-  for (const t of PORTAL_TYPE_LIST) {
-    r -= t.weight;
-    if (r <= 0) return t;
+  for (const [id, w] of pairs) {
+    if (w <= 0) continue;
+    r -= w;
+    if (r <= 0) return PORTAL_TYPES[id] || PORTAL_TYPES.oneway;
   }
   return PORTAL_TYPES.oneway;
+}
+function rollPortalType(sharedRun, forDriverId, tr) {
+  if (!sharedRun) {
+    return svRollWeighted(PORTAL_TYPE_LIST.filter(t => t.id !== 'missile').map(t => [t.id, t.weight]));
+  }
+  const elig = svVerseEligibility(sharedRun, forDriverId || 'p1', tr);
+  const st = elig.standings;
+  if (st.total <= 1) {
+    return svRollWeighted([['verse', 10], ['oneway', 28], ['twoway', 25], ['speedrift', 12], ['blackhole', 5], ['fasttravel', 10], ['wormhole', 10]]);
+  }
+  if (elig.rank === 1) {
+    // P1 gets heavy Verse Portal odds (strongest early race), NEVER gets catch-up missile
+    const vw = st.raceFrac < 0.35 ? 24 : (st.raceFrac < 0.70 ? 16 : 13);
+    return svRollWeighted([['verse', vw], ['oneway', 28], ['twoway', 24], ['speedrift', 10], ['blackhole', 4], ['fasttravel', 10], ['wormhole', 10]]);
+  }
+  if (elig.rank === 2) {
+    if (elig.allowed) {
+      // Close 2nd liable to overtake 1st: reduced Verse chance scaled by closeness + modest missile chance (locks 1st!)
+      const vw = Math.max(2, Math.round(11 * elig.odds));
+      return svRollWeighted([['verse', vw], ['missile', 12], ['oneway', 26], ['twoway', 22], ['speedrift', 16], ['blackhole', 6], ['wormhole', 8]]);
+    }
+    // Far-behind 2nd: ZERO Verse Portal chance — catch-up pack tools instead!
+    return svRollWeighted([['missile', 32], ['speedrift', 24], ['blackhole', 12], ['oneway', 18], ['twoway', 14]]);
+  }
+  // 3rd place or further back: ZERO Verse Portal chance — heavy Heat-Seeking Missile & catch-up arsenal!
+  return svRollWeighted([['missile', 44], ['speedrift', 26], ['blackhole', 14], ['oneway', 10], ['twoway', 6]]);
 }
 function portalTypeOf(id) { return PORTAL_TYPES[id] || PORTAL_TYPES.oneway; }
 function triggerPortalFlash(presetIdx, holdMs) {
@@ -5578,7 +5678,7 @@ function placeScenery(W) {
   const arch = (name, i) => {
     at(i, 0); const idx = add(name, P.x, P.y, P.a, { force: 1, col: 0 });
     if (idx >= 0) { mIdx(name); W.models[W.modelIdx[name]]._isArch = true; }
-    for (const sd of [-1, 1]) { at(i, sd * 34.5); add(null, P.x, P.y, 0, { force: 1, col: 3.2 }); }
+    // Start/finish gantries have ZERO invisible collision posts across the road or curbs
   };
   const crowd = (i0, i1, side, deep) => {
     for (let i = i0; i < i1; i += 4) {
@@ -6478,8 +6578,8 @@ function svBtnLabel(ctrl, btnIdx) {
 function svHintKey(action, playerNum) {
   const ctrl = svResolveCtrl(playerNum || 1);
   const pm = (typeof svGetPadMap === 'function') ? svGetPadMap() : { gas: 1, brk: 0, hb: 2, nos: 5, rst: 3, cam: 10, pau: 9 };
-  if (ctrl === 'jc_l') return ({ portal: 'L-X', nos: 'L-SR', reset: 'L-SL', hb: 'L-↓', pause: 'L−', cam: 'L-STICK', chat: 'T' })[action] || 'L';
-  if (ctrl === 'jc_r') return ({ portal: 'R-X', nos: 'R-SR', reset: 'R-SL', hb: 'R-↓', pause: 'R+', cam: 'R-STICK', chat: 'T' })[action] || 'R';
+  if (ctrl === 'jc_l') return ({ portal: 'L-TOP', nos: 'L-SR', reset: 'L-SL', hb: 'L-↓', pause: 'L−', cam: 'L-STICK', chat: 'T' })[action] || 'L';
+  if (ctrl === 'jc_r') return ({ portal: 'R-Y', nos: 'R-SR', reset: 'R-SL', hb: 'R-↓', pause: 'R+', cam: 'R-STICK', chat: 'T' })[action] || 'R';
   if (ctrl === 'xbox' || ctrl === 'ally' || ctrl === 'ds') {
     const k = ({ portal: svBtnLabel(ctrl, pm.hb === 2 ? 4 : 2), nos: svBtnLabel(ctrl, pm.nos), reset: svBtnLabel(ctrl, pm.rst), hb: svBtnLabel(ctrl, pm.hb), pause: svBtnLabel(ctrl, pm.pau), cam: svBtnLabel(ctrl, pm.cam), chat: 'T' })[action];
     return k || svBtnLabel(ctrl, 0);
@@ -6874,6 +6974,7 @@ function makeRun(W, carId, paint, mode) {
     portals: isAttract ? [] : makePortals(W),
     portalOwner: null,
     portalCd: 0,
+    missiles: [],
   };
   placeCar(W, run.car, W.track.startI - 9);
   return run;
@@ -6978,7 +7079,16 @@ function stepRun(run, inp, fx) {
     }
     return true;
   };
-  if (sharedRun.portals && sharedRun.portals.length && !car.air) {
+  if (sharedRun.portals && sharedRun.portals.length) {
+    // Swept point-to-segment distance so high-speed cars can NEVER tunnel past a portal!
+    const pxPrev = car._px != null ? car._px : (car.x - (car.vx || 0) * dt);
+    const pyPrev = car._py != null ? car._py : (car.y - (car.vy || 0) * dt);
+    const hitPortalDist = (qx, qy) => {
+      const sx = car.x - pxPrev, sy = car.y - pyPrev, l2 = sx * sx + sy * sy;
+      if (l2 < 1e-4) return Math.hypot(car.x - qx, car.y - qy);
+      const u = clamp(((qx - pxPrev) * sx + (qy - pyPrev) * sy) / l2, 0, 1);
+      return Math.hypot(pxPrev + sx * u - qx, pyPrev + sy * u - qy);
+    };
     // Tick pickup cooldowns & deployed portal lifetimes (once per frame on p1)
     if (driverId === 'p1') {
       for (let i = sharedRun.portals.length - 1; i >= 0; i--) {
@@ -6987,9 +7097,12 @@ function stepRun(run, inp, fx) {
         if (po.pickup && !po.active) {
           po.cd = Math.max(0, (po.cd || 0) - dt);
           if (po.cd <= 0 && !sharedRun.portalOwner) {
-            const np = rollPortalType();
+            const _st = svRaceStandings(sharedRun, tr);
+            // Roll for a random active driver slot so both leader Verse gates and pack missiles appear naturally
+            const _pickD = _st.list.length ? _st.list[Math.floor(Math.random() * _st.list.length)].id : 'p1';
+            const np = rollPortalType(sharedRun, _pickD, tr);
             po.pType = np.id; po.presetIdx = np.presetIdx; po.preset = PORTAL_PRESETS[np.presetIdx];
-            po.active = true;
+            po.size = np.size || 1.0; po.active = true;
           }
         } else if (!po.pickup && !po.standing) {
           po.life -= dt;
@@ -6997,72 +7110,243 @@ function stepRun(run, inp, fx) {
         }
       }
     }
-    for (const po of sharedRun.portals) {
-      // Grabbing an active exclusive pickup (max ONE driver holds a portal at a time!)
-      if (po.pickup && po.active && !sharedRun.portalOwner) {
-        if (Math.hypot(car.x - po.x, car.y - po.y) < 42) {
-          const pt = portalTypeOf(po.pType);
-          po.active = false;
-          po.cd = 10.0;
-          sharedRun.portalOwner = driverId;
-          sharedRun.portalPresetIdx = po.presetIdx;
-          sharedRun.portalType = pt.id;
-          if (typeof Audio2 !== 'undefined') Audio2.chime();
-          if (fx) fx.msg((driverId === 'p2' ? 'P2' : 'YOU') + ' GOT ' + pt.name.toUpperCase() + '! [' + svHintKey('portal', driverId === 'p2' ? 2 : 1) + ']');
-          break;
-        }
-      }
-      // Black hole gravitational pull on nearby cars!
-      if (!po.pickup && po.active && po.pType === 'blackhole' && run.portalCd <= 0) {
-        const dx = po.x - car.x, dy = po.y - car.y, d = Math.hypot(dx, dy);
-        if (d > 8 && d < 115) {
-          const pull = (1 - d / 115) * 260 * dt;
-          car.vx += (dx / d) * pull; car.vy += (dy / d) * pull;
-        }
-      }
-      // Other drivers behind can chase through open ENTRY portals — or go back through TWO-WAY exits!
-      const isEnterableExit = po.kind === 'twoway_exit';
-      if (!po.pickup && (po.kind !== 'exit' || isEnterableExit) && po.active && run.portalCd <= 0) {
-        if (!po.enteredBy) po.enteredBy = new Set();
-        const hit = Math.hypot(car.x - po.x, car.y - po.y) < 38;
-        if (hit && (isEnterableExit || !po.enteredBy.has(driverId))) {
-          if (!po.standing || po.singleUse) po.enteredBy.add(driverId);
-          doPortalWarp(po, false, isEnterableExit);
-          // Single-use Unstable Rift collapses immediately and relocates somewhere else on the map!
-          if (po.singleUse) {
-            if (run.W && run.W.isCity) {
-              const rA = Math.random() * TAU, rD = 600 + Math.random() * 1400;
-              const spot = (typeof cityNearestRoad === 'function') ? cityNearestRoad(car.x + Math.cos(rA) * rD, car.y + Math.sin(rA) * rD, 400) : null;
-              po.x = spot ? spot.x : car.x + Math.cos(rA) * rD;
-              po.y = spot ? spot.y : car.y + Math.sin(rA) * rD;
-            } else {
-              const nf = clamp(Math.round(run.W.track.startI + Math.max(40, run.W.track.finishI - run.W.track.startI) * (0.12 + Math.random() * 0.72)), run.W.track.startI + 10, run.W.track.finishI - 14);
-              const np = trackPoint(run.W.track, nf, (Math.random() - 0.5) * 20, {});
-              po.x = np.x; po.y = np.y; po.fi = nf;
+    const lowEnough = !car.air || (car.z || 0) < 22;
+    if (lowEnough) {
+      for (const po of sharedRun.portals) {
+        // Grabbing an active exclusive pickup (max ONE driver holds a portal at a time!)
+        if (po.pickup && po.active && !sharedRun.portalOwner) {
+          if (hitPortalDist(po.x, po.y) < 46) {
+            const _elig = svVerseEligibility(sharedRun, driverId, tr);
+            let pt = portalTypeOf(po.pType);
+            // Never let 3rd+ (or far-behind 2nd) hold a Verse Portal — swap into a pack catch-up item!
+            if (pt.id === 'verse' && !_elig.allowed) {
+              pt = (_elig.standings.total >= 2 && _elig.rank >= 2) ? PORTAL_TYPES.missile : PORTAL_TYPES.speedrift;
             }
-            po.age = 0; po.enteredBy.clear();
+            // Leaders & solo racers don't get stuck with a self-less missile — swap to Verse/One-Way!
+            if (pt.missile && (_elig.rank === 1 || _elig.standings.total <= 1)) {
+              pt = (Math.random() < _elig.odds && _elig.allowed) ? PORTAL_TYPES.verse : PORTAL_TYPES.speedrift;
+            }
+            po.active = false;
+            po.cd = 10.0;
+            sharedRun.portalOwner = driverId;
+            sharedRun.portalPresetIdx = pt.presetIdx;
+            sharedRun.portalType = pt.id;
+            if (typeof Audio2 !== 'undefined') Audio2.chime();
+            if (fx) fx.msg((driverId === 'p2' ? 'P2' : 'YOU') + ' GOT ' + pt.name.toUpperCase() + '! [' + svHintKey('portal', driverId === 'p2' ? 2 : 1) + ']');
+            break;
           }
-          break;
+        }
+        // Subtle vortex pull on Black Hole (strong) and Verse Portals (gentle funnel inside commit zone!)
+        if (!po.pickup && po.active && run.portalCd <= 0 && (po.pType === 'blackhole' || po.pType === 'verse')) {
+          const dx = po.x - car.x, dy = po.y - car.y, d = Math.hypot(dx, dy);
+          const pullR = po.pType === 'blackhole' ? 125 : 88;
+          const pullF = po.pType === 'blackhole' ? 280 : 140;
+          if (d > 8 && d < pullR) {
+            const pull = (1 - d / pullR) * pullF * dt;
+            car.vx += (dx / d) * pull; car.vy += (dy / d) * pull;
+          }
+        }
+        // Entry check (generous radius scaled by portal size, swept segment check!)
+        const isEnterableExit = po.kind === 'twoway_exit';
+        if (!po.pickup && (po.kind !== 'exit' || isEnterableExit) && po.active && run.portalCd <= 0) {
+          if (!po.enteredBy) po.enteredBy = new Set();
+          const enterR = Math.round(40 * Math.max(1.0, po.size || (portalTypeOf(po.pType).size || 1.0)));
+          const hit = hitPortalDist(po.x, po.y) < enterR;
+          if (hit && (isEnterableExit || !po.enteredBy.has(driverId))) {
+            if (!isEnterableExit && po.pType === 'verse') {
+              const _ve = svVerseEligibility(sharedRun, driverId, tr);
+              if (!_ve.allowed) {
+                run.portalCd = 1.0;
+                if (fx) fx.msg(_ve.rank === 2 ? 'VERSE GATE: CLOSE GAP TO 1ST!' : 'VERSE GATE: 1ST / CLOSE 2ND ONLY!');
+                break;
+              }
+            }
+            if (!po.standing || po.singleUse) po.enteredBy.add(driverId);
+            doPortalWarp(po, false, isEnterableExit);
+            // Single-use Unstable Rift collapses immediately and relocates somewhere else on the map!
+            if (po.singleUse) {
+              if (run.W && run.W.isCity) {
+                const rA = Math.random() * TAU, rD = 600 + Math.random() * 1400;
+                const spot = (typeof cityNearestRoad === 'function') ? cityNearestRoad(car.x + Math.cos(rA) * rD, car.y + Math.sin(rA) * rD, 400) : null;
+                po.x = spot ? spot.x : car.x + Math.cos(rA) * rD;
+                po.y = spot ? spot.y : car.y + Math.sin(rA) * rD;
+              } else {
+                const nf = clamp(Math.round(run.W.track.startI + Math.max(40, run.W.track.finishI - run.W.track.startI) * (0.12 + Math.random() * 0.72)), run.W.track.startI + 10, run.W.track.finishI - 14);
+                const np = trackPoint(run.W.track, nf, (Math.random() - 0.5) * 20, {});
+                po.x = np.x; po.y = np.y; po.fi = nf;
+              }
+              po.age = 0; po.enteredBy.clear();
+            }
+            break;
+          }
         }
       }
     }
-    // Deploy held portal RIGHT in front of the driver & IMMEDIATELY warp the deployer through it!
+    // Deploy held portal directly in front of the driver's nose & IMMEDIATELY suck the deployer straight into it!
+    // (Other players who did NOT deploy it must physically drive through entryPo!)
     if (inp.deployPortal && sharedRun.portalOwner === driverId) {
       const pt = portalTypeOf(sharedRun.portalType);
-      const prIdx = (sharedRun.portalPresetIdx != null ? sharedRun.portalPresetIdx : pt.presetIdx) % PORTAL_PRESETS.length;
-      const preset = PORTAL_PRESETS[prIdx];
-      const deployX = car.x + Math.cos(car.a) * 28;
-      const deployY = car.y + Math.sin(car.a) * 28;
-      const targetFi = clamp(Math.round(car.fi + Math.max(24, (tr.finishI - tr.startI) * pt.jumpFrac)), tr.startI + 10, tr.finishI - 10);
-      const entryPo = {
-        x: deployX, y: deployY, a: car.a, fi: car.fi, targetFi,
-        presetIdx: prIdx, preset, pType: pt.id, pickup: false, kind: 'entry',
-        active: true, life: pt.life, maxLife: pt.life, age: 0, cd: 0,
-        enteredBy: new Set([driverId])
-      };
-      sharedRun.portals.push(entryPo);
-      sharedRun.portalOwner = null;
-      doPortalWarp(entryPo, true, false);
+      if (pt.missile) {
+        if (!sharedRun.missiles) sharedRun.missiles = [];
+        const tgt = svPickMissileTarget(sharedRun, driverId, tr);
+        const mid = 'm_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 9999);
+        const mSpd = Math.max(460, Math.hypot(car.vx || 0, car.vy || 0) * 1.45);
+        const ms = {
+          id: mid, owner: driverId,
+          targetId: tgt ? tgt.id : null,
+          targetName: tgt ? tgt.name : 'BOGEY',
+          targetRank: tgt ? tgt.rank : 0,
+          x: car.x + Math.cos(car.a) * 26, y: car.y + Math.sin(car.a) * 26,
+          px: car.x + Math.cos(car.a) * 26, py: car.y + Math.sin(car.a) * 26,
+          a: car.a, speed: mSpd, maxSpeed: 640, turnRate: 6.2,
+          life: 7.5, age: 0, armT: 0.22, fromNet: false
+        };
+        sharedRun.missiles.push(ms);
+        sharedRun.portalOwner = null;
+        if (typeof Audio2 !== 'undefined' && Audio2.missile) Audio2.missile();
+        if (fx) fx.msg(tgt ? ('MISSILE LOCKED → ' + tgt.name + ' (P' + tgt.rank + ')!') : 'HEAT-SEEKER LAUNCHED!');
+        if (typeof SpeedverseNet !== 'undefined' && SpeedverseNet.sendMissile) SpeedverseNet.sendMissile(ms);
+      } else {
+        if (pt.id === 'verse') {
+          const _ve = svVerseEligibility(sharedRun, driverId, tr);
+          if (!_ve.allowed) {
+            if (fx) fx.msg(_ve.rank === 2 ? 'VERSE PORTAL LOCKED — CLOSE GAP TO 1ST!' : 'VERSE PORTAL LOCKED — 1ST / CLOSE 2ND ONLY!');
+            run.portalCd = Math.max(run.portalCd || 0, 0.45);
+          } else {
+            const prIdx = (sharedRun.portalPresetIdx != null ? sharedRun.portalPresetIdx : pt.presetIdx) % PORTAL_PRESETS.length;
+            const preset = PORTAL_PRESETS[prIdx];
+            const deployX = car.x + Math.cos(car.a) * 24;
+            const deployY = car.y + Math.sin(car.a) * 24;
+            const targetFi = clamp(Math.round(car.fi + Math.max(24, (tr.finishI - tr.startI) * pt.jumpFrac)), tr.startI + 10, tr.finishI - 10);
+            const entryPo = {
+              x: deployX, y: deployY, a: car.a, fi: car.fi, targetFi,
+              presetIdx: prIdx, preset, pType: pt.id, size: pt.size || 1.0,
+              pickup: false, kind: 'entry', owner: driverId,
+              active: true, life: pt.life, maxLife: pt.life, age: 0, cd: 0,
+              enteredBy: new Set([driverId])
+            };
+            sharedRun.portals.push(entryPo);
+            sharedRun.portalOwner = null;
+            car.air = 0; car.z = 0; car.vz = 0;
+            doPortalWarp(entryPo, true, false);
+          }
+        } else {
+          const prIdx = (sharedRun.portalPresetIdx != null ? sharedRun.portalPresetIdx : pt.presetIdx) % PORTAL_PRESETS.length;
+          const preset = PORTAL_PRESETS[prIdx];
+          const deployX = car.x + Math.cos(car.a) * 24;
+          const deployY = car.y + Math.sin(car.a) * 24;
+          const targetFi = clamp(Math.round(car.fi + Math.max(24, (tr.finishI - tr.startI) * pt.jumpFrac)), tr.startI + 10, tr.finishI - 10);
+          const entryPo = {
+            x: deployX, y: deployY, a: car.a, fi: car.fi, targetFi,
+            presetIdx: prIdx, preset, pType: pt.id, size: pt.size || 1.0,
+            pickup: false, kind: 'entry', owner: driverId,
+            active: true, life: pt.life, maxLife: pt.life, age: 0, cd: 0,
+            enteredBy: new Set([driverId])
+          };
+          sharedRun.portals.push(entryPo);
+          sharedRun.portalOwner = null;
+          car.air = 0; car.z = 0; car.vz = 0;
+          doPortalWarp(entryPo, true, false);
+        }
+      }
+    }
+  }
+  // Tick active Heat-Seeking Missiles (once per frame on p1) — homes intelligently onto P1 or P2!
+  if (driverId === 'p1' && sharedRun.missiles && sharedRun.missiles.length) {
+    const _applyMissileHit = (tRun, tFx, mObj) => {
+      if (!tRun || !tRun.car) return;
+      const tc = tRun.car;
+      if (tc.shield != null && tc.shield > 0) {
+        tc.shield = Math.max(0, tc.shield - 4);
+        tc.speed *= 0.58; tc.vx *= 0.58; tc.vy *= 0.58;
+        tc.w = (tc.w || 0) + (Math.random() < 0.5 ? -1 : 1) * 2.8;
+        if (tFx) tFx.msg('MISSILE HIT! SHIELD -4');
+      } else {
+        tc.speed *= 0.42; tc.vx *= 0.42; tc.vy *= 0.42;
+        tc.w = (tc.w || 0) + (Math.random() < 0.5 ? -1 : 1) * 4.2;
+        tc.dmgHits = (tc.dmgHits || 0) + 2;
+        if (tFx) tFx.msg('HIT BY HEAT-SEEKER!');
+      }
+      if (typeof cam !== 'undefined' && cam) cam.shake = Math.min(1, cam.shake + 0.90);
+      if (typeof Audio2 !== 'undefined' && Audio2.boom) Audio2.boom();
+      for (let k = 0; k < 18; k++) {
+        const ea = Math.random() * TAU, es = 35 + Math.random() * 110;
+        spawnP(k % 3 === 0 ? 0 : 1, mObj.x, mObj.y, 4 + Math.random() * 8, Math.cos(ea) * es, Math.sin(ea) * es, 40 + Math.random() * 90, 0.35 + Math.random() * 0.4, 3.2 + Math.random() * 3, 8, k % 3 === 0 ? '#334155' : (k % 2 === 0 ? '#ff4500' : '#facc15'));
+      }
+    };
+    const _resolveTargetPos = (tid) => {
+      if (tid === 'p1' && sharedRun.car) return { x: sharedRun.car.x, y: sharedRun.car.y, run: sharedRun, isLocal: true };
+      if (tid === 'p2' && typeof G !== 'undefined' && G.twoP && G.run2 && G.run2.car) return { x: G.run2.car.x, y: G.run2.car.y, run: G.run2, isLocal: true };
+      if (tid && typeof SpeedverseNet !== 'undefined' && SpeedverseNet.remotes && SpeedverseNet.remotes.has(tid)) {
+        const rm = SpeedverseNet.remotes.get(tid);
+        return { x: rm.x, y: rm.y, remote: rm, isLocal: false };
+      }
+      return null;
+    };
+    for (let i = sharedRun.missiles.length - 1; i >= 0; i--) {
+      const m = sharedRun.missiles[i];
+      m.age = (m.age || 0) + dt;
+      m.life -= dt;
+      m.px = m.x; m.py = m.y;
+      if (m.life <= 0) { sharedRun.missiles.splice(i, 1); continue; }
+      let tp = _resolveTargetPos(m.targetId);
+      if (!tp && m.targetId) {
+        const nt = svPickMissileTarget(sharedRun, m.owner, tr);
+        if (nt) { m.targetId = nt.id; m.targetName = nt.name; m.targetRank = nt.rank; tp = _resolveTargetPos(m.targetId); }
+      }
+      if (tp) {
+        const desired = Math.atan2(tp.y - m.y, tp.x - m.x);
+        const da = angDiff(desired, m.a);
+        m.a += clamp(da, -m.turnRate * dt, m.turnRate * dt);
+      }
+      m.speed = Math.min(m.maxSpeed || 640, m.speed + 240 * dt);
+      m.x += Math.cos(m.a) * m.speed * dt;
+      m.y += Math.sin(m.a) * m.speed * dt;
+      // Exhaust smoke + ember trail
+      if (Math.random() < 0.72) {
+        spawnP(0, m.x - Math.cos(m.a) * 10, m.y - Math.sin(m.a) * 10, 5, (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18, 12, 0.36, 2.2, 7.5, '#cbd5e1');
+        spawnP(1, m.x - Math.cos(m.a) * 8, m.y - Math.sin(m.a) * 8, 5, -Math.cos(m.a) * 60 + (Math.random() - 0.5) * 24, -Math.sin(m.a) * 60 + (Math.random() - 0.5) * 24, 15, 0.14, 1.8, 0, Math.random() < 0.5 ? '#ff6b00' : '#fef08a');
+      }
+      // Swept proximity hit check against locked target
+      if (tp && m.age >= (m.armT || 0.22)) {
+        const sx = m.x - m.px, sy = m.y - m.py, l2 = sx * sx + sy * sy;
+        const u = l2 < 1e-4 ? 1 : clamp(((tp.x - m.px) * sx + (tp.y - m.py) * sy) / l2, 0, 1);
+        const d = Math.hypot(m.px + sx * u - tp.x, m.py + sy * u - tp.y);
+        if (d < 28) {
+          if (tp.isLocal) {
+            _applyMissileHit(tp.run, tp.run === sharedRun ? fx : null, m);
+          } else {
+            if (typeof Audio2 !== 'undefined' && Audio2.boom) Audio2.boom();
+            for (let k = 0; k < 14; k++) {
+              const ea = Math.random() * TAU, es = 30 + Math.random() * 95;
+              spawnP(k % 3 === 0 ? 0 : 1, m.x, m.y, 4, Math.cos(ea) * es, Math.sin(ea) * es, 35 + Math.random() * 80, 0.38, 3.0, 7, k % 2 === 0 ? '#ff4500' : '#facc15');
+            }
+            if (fx) fx.msg('DIRECT HIT ON ' + (m.targetName || 'TARGET') + '!');
+            if (!m.fromNet && typeof SpeedverseNet !== 'undefined' && SpeedverseNet.sendMissileHit) {
+              SpeedverseNet.sendMissileHit({ id: m.id, target: m.targetId, owner: m.owner, x: m.x, y: m.y });
+            }
+          }
+          sharedRun.missiles.splice(i, 1);
+          continue;
+        }
+      }
+      // Dumbfire fallback hits active traffic if no racer target exists
+      if (!tp && m.age >= (m.armT || 0.22) && sharedRun.traffic && sharedRun.traffic.cars) {
+        let hitCar = false;
+        for (const tc of sharedRun.traffic.cars) {
+          if (Math.hypot(tc.x - m.x, tc.y - m.y) < 24) {
+            tc.vx = (tc.vx || 0) + Math.cos(m.a) * 180; tc.vy = (tc.vy || 0) + Math.sin(m.a) * 180;
+            if (typeof Audio2 !== 'undefined' && Audio2.boom) Audio2.boom();
+            for (let k = 0; k < 14; k++) {
+              const ea = Math.random() * TAU, es = 35 + Math.random() * 100;
+              spawnP(k % 2 === 0 ? 1 : 0, m.x, m.y, 4, Math.cos(ea) * es, Math.sin(ea) * es, 45, 0.35, 3.0, 7, '#ff5a1f');
+            }
+            if (fx) fx.msg('HEAT-SEEKER IMPACT!');
+            sharedRun.missiles.splice(i, 1); hitCar = true; break;
+          }
+        }
+        if (hitCar) continue;
+      }
     }
   }
   if (run.state === 'run') {
@@ -7903,6 +8187,53 @@ function renderFrame(G, dt, opts) {
       drawStackLive(ctx, portalModel(po.presetIdx, pFrame), px, py - bob, faceAng, { scale: scaleMul, outline: false });
     }
   }
+  // --- active Heat-Seeking Missiles & pulsing Target Lock-On Reticles ---
+  if (_sharedP.missiles && _sharedP.missiles.length) {
+    for (const m of _sharedP.missiles) {
+      // Draw pulsing crimson lock-on reticle on targeted car!
+      let tx = null, ty = null;
+      if (m.targetId === 'p1' && _sharedP.car) { tx = _sharedP.car.x; ty = _sharedP.car.y; }
+      else if (m.targetId === 'p2' && G && G.run2 && G.run2.car) { tx = G.run2.car.x; ty = G.run2.car.y; }
+      else if (m.targetId && typeof SpeedverseNet !== 'undefined' && SpeedverseNet.remotes && SpeedverseNet.remotes.has(m.targetId)) {
+        const rm = SpeedverseNet.remotes.get(m.targetId); tx = rm.x; ty = rm.y;
+      }
+      if (tx != null) {
+        const lpx = scrX(tx, ty), lpy = scrY(tx, ty);
+        const pulse = 18 + Math.sin(G.time * 18) * 3.5;
+        ctx.save();
+        ctx.translate(lpx, lpy - 6);
+        ctx.rotate(G.time * 3.2);
+        ctx.strokeStyle = '#ff2a2a';
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.9;
+        ctx.strokeRect(-pulse * 0.7, -pulse * 0.7, pulse * 1.4, pulse * 1.4);
+        ctx.fillStyle = '#fef08a';
+        for (const [cx, cy] of [[-pulse, 0], [pulse, 0], [0, -pulse], [0, pulse]]) ctx.fillRect(cx - 2, cy - 2, 4, 4);
+        ctx.restore();
+      }
+      // Draw sleek retro top-down missile sprite + glowing flame cone
+      const mx = scrX(m.x, m.y), my = scrY(m.x, m.y);
+      if (mx < -40 || mx > W + 40 || my < -40 || my > H + 40) continue;
+      ctx.save();
+      ctx.translate(mx, my - 7);
+      ctx.rotate(m.a + cam.phi);
+      // Afterburner glow
+      const fl = 9 + Math.sin(G.time * 42) * 3;
+      ctx.fillStyle = '#ff5a1f';
+      ctx.beginPath(); ctx.moveTo(-7, -3); ctx.lineTo(-7 - fl, 0); ctx.lineTo(-7, 3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-10, -1.5, 4, 3);
+      // Stabilizer fins
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(-7, -5, 4, 10);
+      // Missile body + bright crimson warhead nose
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-6, -2.5, 11, 5);
+      ctx.fillStyle = '#ff1e2a';
+      ctx.beginPath(); ctx.moveTo(5, -2.5); ctx.lineTo(11, 0); ctx.lineTo(5, 2.5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
   // --- online multiplayer remote players ---
   if (typeof SpeedverseNet !== 'undefined' && SpeedverseNet.remotes && SpeedverseNet.remotes.size) {
     for (const r of SpeedverseNet.remotes.values()) {
@@ -8644,6 +8975,8 @@ const Audio2 = (() => {
   A.splash = () => { if (ready) burst(ac.currentTime, 0.5, 0.3, 'bandpass', 2600, 0.7, 700); };
   A.whoosh = () => { if (ready) burst(ac.currentTime, 0.35, 0.1, 'bandpass', 500, 1.5, 1600); };
   A.portal = () => { if (!ready) return; const t = ac.currentTime; tone(220, t, 0.38, 'sine', 0.16, 880); tone(440, t + 0.06, 0.36, 'triangle', 0.12, 1320); burst(t, 0.45, 0.14, 'bandpass', 1800, 1.8, 420); };
+  A.missile = () => { if (!ready) return; const t = ac.currentTime; tone(520, t, 0.10, 'square', 0.09, 1040); tone(1040, t + 0.10, 0.12, 'square', 0.09, 1280); burst(t + 0.04, 0.55, 0.18, 'bandpass', 900, 1.1, 320); };
+  A.boom = () => { if (!ready) return; const t = ac.currentTime; tone(140, t, 0.45, 'sawtooth', 0.24, 34); tone(78, t, 0.52, 'sine', 0.32, 26); burst(t, 0.55, 0.36, 'lowpass', 1800, 0.9, 180); };
   A.spike = () => { if (!ready) return; const t = ac.currentTime; burst(t, 0.28, 0.28, 'highpass', 1600, 1.0, 500); tone(190, t, 0.22, 'sawtooth', 0.12, 75); };
   let crowdNear = 0;
   A.update = (run, dt, G) => {
@@ -10268,20 +10601,34 @@ const UI = (() => {
     });
   }
   window.__svJumpNextPortalMap = (presetIdx, exitSpd, pTypeId) => {
-    if (!G.customCfg || !activePlaylist || activePlaylist.length < 2) return false;
     const pt = portalTypeOf(pTypeId);
-    const nextIdx = (pt.misroute && Math.random() < pt.misroute)
-      ? Math.floor(Math.random() * activePlaylist.length)
-      : (G.playlistIdx + 1) % activePlaylist.length;
-    const nextSid = activePlaylist[nextIdx];
-    window.__svPendingExitPortal = { presetIdx: presetIdx || 0, speed: exitSpd || 220, pType: pt.id };
-    triggerPortalFlash(presetIdx || 0, 75);
-    toast(pt.badge + ' → ' + (STAGE_BY_ID[nextSid] ? STAGE_BY_ID[nextSid].name : 'Next Track') + '!');
-    // Seamlessly pull ALL online PeerJS drivers through the Blue Verse Portal to the next GP track together!
-    if (pt.crossTrack && typeof SpeedverseNet !== 'undefined' && SpeedverseNet.sendVerseJump) {
-      SpeedverseNet.sendVerseJump(nextSid, presetIdx || 0, exitSpd || 220, pt.id);
+    const curSid = (G.W && G.W.stage && G.W.stage.id) || '';
+    const isCurGP = !!(G.W && G.W.stage && G.W.stage.country && G.W.stage.country.id === 'gp');
+    let nextSid = null, usePlaylistIdx = -1;
+    // 1) Custom / Playlist mode with 2+ tracks: follow playlist lineup (or random on Unstable misroute)
+    if (G.customCfg && activePlaylist && activePlaylist.length >= 2) {
+      usePlaylistIdx = (pt.misroute && Math.random() < pt.misroute)
+        ? Math.floor(Math.random() * activePlaylist.length)
+        : ((G.playlistIdx || 0) + 1) % activePlaylist.length;
+      if (activePlaylist[usePlaylistIdx] === curSid) usePlaylistIdx = (usePlaylistIdx + 1) % activePlaylist.length;
+      nextSid = activePlaylist[usePlaylistIdx];
+    } else {
+      // 2) Story / Quick Play / Single GP / Free Play / Online: ALWAYS pick a random DIFFERENT track!
+      const gpPool = STAGES.filter(s => s.country && s.country.id === 'gp' && s.id !== curSid);
+      const anyPool = STAGES.filter(s => s.id !== curSid);
+      const pool = (pt.id === 'verse' && isCurGP && gpPool.length) ? gpPool : (pt.id === 'verse' && gpPool.length && Math.random() < 0.72 ? gpPool : anyPool);
+      if (!pool.length) return false;
+      nextSid = pool[Math.floor(Math.random() * pool.length)].id;
     }
-    cmLaunch(G.customCfg, nextIdx);
+    window.__svPendingExitPortal = { presetIdx: presetIdx != null ? presetIdx : pt.presetIdx, speed: exitSpd || 220, pType: pt.id };
+    triggerPortalFlash(presetIdx != null ? presetIdx : pt.presetIdx, 75);
+    toast(pt.badge + ' → ' + (STAGE_BY_ID[nextSid] ? STAGE_BY_ID[nextSid].name : 'Next Track') + '!');
+    // Seamlessly pull ALL online PeerJS drivers through the Blue Verse Portal together!
+    if (pt.crossTrack && typeof SpeedverseNet !== 'undefined' && SpeedverseNet.sendVerseJump) {
+      SpeedverseNet.sendVerseJump(nextSid, presetIdx != null ? presetIdx : pt.presetIdx, exitSpd || 220, pt.id);
+    }
+    if (usePlaylistIdx >= 0 && G.customCfg) cmLaunch(G.customCfg, usePlaylistIdx);
+    else startStage(nextSid);
     return true;
   };
   let builderFrom = 'garage';
@@ -11190,7 +11537,20 @@ const UI = (() => {
       svSyncCursor(true);
       G.W.bakedAll = true;
       try { RaceRadio.onRaceStart(); } catch (_) {}
-      try { RaceAnnouncer.onStageStart(st, false); } catch (_) {}
+      try { RaceAnnouncer.onStageStart(st, !!window.__svPendingExitPortal); } catch (_) {}
+      if (window.__svPendingExitPortal && G.run && G.run.car) {
+        const pe = window.__svPendingExitPortal; window.__svPendingExitPortal = null;
+        const c = G.run.car, pt = portalTypeOf(pe.pType);
+        G.run.portalCd = 2.0;
+        spawnExitPortal(G.run, c.x, c.y, c.a, c.fi, pe.presetIdx, pt.id, null);
+        const _exS = pe.speed != null ? pe.speed : (c.speed || 220);
+        c.speed = _exS; c.vx = Math.cos(c.a) * _exS; c.vy = Math.sin(c.a) * _exS;
+        if (typeof cam !== 'undefined' && cam) { cam.x = c.x; cam.y = c.y; }
+        c.nos = 1.0;
+        triggerPortalFlash(pe.presetIdx, 65);
+        if (typeof Audio2 !== 'undefined') Audio2.portal();
+        toast('EMERGED FROM ' + pt.badge + '! +NOS');
+      }
     };
     loadStage(id, Save.d.car, Save.d.paint[Save.d.car] || 0, { ghost: g }).then(done);
   }
@@ -11329,13 +11689,20 @@ const UI = (() => {
     }
     const poEl = $('h-portal');
     if (poEl) {
+      const _inc = run.missiles && run.missiles.some(m => m.targetId === 'p1');
       const own = run.portalOwner;
-      poEl.hidden = !(own && run.state === 'run');
-      if (own) {
+      poEl.hidden = !((own || _inc) && run.state === 'run');
+      if (_inc) {
+        poEl.style.borderColor = '#ff2a2a';
+        poEl.style.boxShadow = '0 0 18px rgba(255,42,42,.85)';
+        poEl.style.background = 'rgba(69,10,10,.90)';
+        poEl.textContent = '⚠ INCOMING MISSILE!';
+      } else if (own) {
         const _pt = portalTypeOf(run.portalType);
-        const _pcol = cssCol(PORTAL_PRESETS[_pt.presetIdx].bright);
+        const _pcol = _pt.missile ? '#ff3d00' : cssCol(PORTAL_PRESETS[_pt.presetIdx].bright);
         poEl.style.borderColor = _pcol;
         poEl.style.boxShadow = '0 0 14px ' + _pcol + '88';
+        poEl.style.background = _pt.missile ? 'rgba(54,14,10,.90)' : 'rgba(11,30,54,.88)';
         if (own === 'p2') poEl.textContent = 'P2 ' + _pt.badge + ' [' + svHintKey('portal', 2) + ']';
         else poEl.textContent = _pt.badge + ' [' + svHintKey('portal', 1) + ']';
       }
@@ -12132,11 +12499,11 @@ const UI = (() => {
       let r = S.remotes.get(id);
       if (!r) {
         const cid = CAR_BY_ID[p.c] ? p.c : 'kestrel';
-        r = { id, name: p.n || 'Racer', carId: cid, model: carModel(cid, p.pi || 0), x: p.s[0], y: p.s[1], a: p.s[2], tx: p.s[0], ty: p.s[1], ta: p.s[2], vx: p.s[3] || 0, vy: p.s[4] || 0, at: now, nosOn: !!p.no, paused: !!p.pa, afk: !!p.ak, z: 0, roll: 0, pitch: 0, cr: p.cr || 0, ht: p.ht || 0, es: p.es || 0, hs: p.hs || 0, cs: p.cs || 'calm', lic: p.lic || null };
+        r = { id, name: p.n || 'Racer', carId: cid, model: carModel(cid, p.pi || 0), x: p.s[0], y: p.s[1], a: p.s[2], tx: p.s[0], ty: p.s[1], ta: p.s[2], vx: p.s[3] || 0, vy: p.s[4] || 0, fi: p.fi != null ? p.fi : null, lap: p.lp || 1, at: now, nosOn: !!p.no, paused: !!p.pa, afk: !!p.ak, z: 0, roll: 0, pitch: 0, cr: p.cr || 0, ht: p.ht || 0, es: p.es || 0, hs: p.hs || 0, cs: p.cs || 'calm', lic: p.lic || null };
         S.remotes.set(id, r);
       } else {
         if (p.c && p.c !== r.carId && CAR_BY_ID[p.c]) { r.carId = p.c; r.model = carModel(p.c, p.pi || 0); }
-        r.name = p.n || r.name; r.tx = p.s[0]; r.ty = p.s[1]; r.ta = p.s[2]; r.vx = p.s[3] || 0; r.vy = p.s[4] || 0; r.at = now; r.nosOn = !!p.no; r.paused = !!p.pa; r.afk = !!p.ak;
+        r.name = p.n || r.name; r.tx = p.s[0]; r.ty = p.s[1]; r.ta = p.s[2]; r.vx = p.s[3] || 0; r.vy = p.s[4] || 0; if (p.fi != null) r.fi = p.fi; if (p.lp != null) r.lap = p.lp; r.at = now; r.nosOn = !!p.no; r.paused = !!p.pa; r.afk = !!p.ak;
         if (p.cr != null) r.cr = p.cr; if (p.ht != null) r.ht = p.ht; if (p.es != null) r.es = p.es; if (p.hs != null) r.hs = p.hs; if (p.cs) r.cs = p.cs; if (p.lic) r.lic = p.lic;
       }
     };
@@ -12167,6 +12534,24 @@ const UI = (() => {
               const ix = activePlaylist.indexOf(m.sid);
               cmLaunch(G.customCfg, ix >= 0 ? ix : 0);
             } else startStage(m.sid);
+          }
+        } else if (m.t === 'missile' && m.m) {
+          broadcast(m, c.peer);
+          if (G && G.run) {
+            if (!G.run.missiles) G.run.missiles = [];
+            const nm = Object.assign({}, m.m, { fromNet: true, targetId: m.m.targetId === S.me ? 'p1' : m.m.targetId });
+            G.run.missiles.push(nm);
+            if (nm.targetId === 'p1') toast('⚠ INCOMING HEAT-SEEKER FROM ' + (nm.ownerName || 'RIVAL') + '!');
+            if (typeof Audio2 !== 'undefined' && Audio2.missile) Audio2.missile();
+          }
+        } else if (m.t === 'missile_hit') {
+          broadcast(m, c.peer);
+          if (m.target === S.me && G && G.run && G.run.car) {
+            const tc = G.run.car;
+            if (tc.shield != null && tc.shield > 0) { tc.shield = Math.max(0, tc.shield - 4); tc.speed *= 0.58; tc.vx *= 0.58; tc.vy *= 0.58; tc.w = (tc.w || 0) + 2.8; toast('MISSILE HIT! SHIELD -4'); }
+            else { tc.speed *= 0.42; tc.vx *= 0.42; tc.vy *= 0.42; tc.w = (tc.w || 0) + 4.2; tc.dmgHits = (tc.dmgHits || 0) + 2; toast('HIT BY HEAT-SEEKER!'); }
+            if (typeof Audio2 !== 'undefined' && Audio2.boom) Audio2.boom();
+            if (typeof cam !== 'undefined' && cam) cam.shake = Math.min(1, cam.shake + 0.9);
           }
         } else if (m.t === 'cred') {
           const pl = S.players.get(c.peer);
@@ -12209,6 +12594,22 @@ const UI = (() => {
             const ix = activePlaylist.indexOf(m.sid);
             cmLaunch(G.customCfg, ix >= 0 ? ix : 0);
           } else startStage(m.sid);
+        }
+      } else if (m.t === 'missile' && m.m) {
+        if (G && G.run) {
+          if (!G.run.missiles) G.run.missiles = [];
+          const nm = Object.assign({}, m.m, { fromNet: true, targetId: m.m.targetId === S.me ? 'p1' : m.m.targetId });
+          G.run.missiles.push(nm);
+          if (nm.targetId === 'p1') toast('⚠ INCOMING HEAT-SEEKER!');
+          if (typeof Audio2 !== 'undefined' && Audio2.missile) Audio2.missile();
+        }
+      } else if (m.t === 'missile_hit') {
+        if (m.target === S.me && G && G.run && G.run.car) {
+          const tc = G.run.car;
+          if (tc.shield != null && tc.shield > 0) { tc.shield = Math.max(0, tc.shield - 4); tc.speed *= 0.58; tc.vx *= 0.58; tc.vy *= 0.58; tc.w = (tc.w || 0) + 2.8; toast('MISSILE HIT! SHIELD -4'); }
+          else { tc.speed *= 0.42; tc.vx *= 0.42; tc.vy *= 0.42; tc.w = (tc.w || 0) + 4.2; tc.dmgHits = (tc.dmgHits || 0) + 2; toast('HIT BY HEAT-SEEKER!'); }
+          if (typeof Audio2 !== 'undefined' && Audio2.boom) Audio2.boom();
+          if (typeof cam !== 'undefined' && cam) cam.shake = Math.min(1, cam.shake + 0.9);
         }
       } else if (m.t === 'cred') {
         const pl = S.players.get(m.id); if (pl) { pl.cr = +m.cr || 0; pl.ht = +m.ht || 0; pl.es = +m.es || 0; if (m.lic) pl.lic = m.lic; }
@@ -12295,7 +12696,7 @@ const UI = (() => {
         const isPaused = (spvScreen === 'pause' && S.role !== 'off');
         const isAfk = (!isPaused && S.lastInpT && (now - S.lastInpT > 12000));
         const _pu = run.pursuit, _lic = Save.d.license || {};
-        const p = { n: S.name, c: c.spec.id, pi: Save.d.paint[c.spec.id] || 0, no: c.nosOn ? 1 : 0, pa: isPaused ? 1 : 0, ak: isAfk ? 1 : 0, cr: Save.d.streetCred || 0, ht: Save.d.heatTier || 0, es: Save.d.escapes || 0, hs: _pu ? Math.round(_pu.heat * 10) / 10 : 0, cs: _pu ? (_pu.chaseState || 'calm') : 'calm', lic: { nm: _lic.name || S.name, tag: _lic.tag || 'NLC-01', dist: _lic.district || 'DT', q: !!_lic.issued }, s: [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, Math.round(c.a * 100) / 100, Math.round(c.vx), Math.round(c.vy)] };
+        const p = { n: S.name, c: c.spec.id, pi: Save.d.paint[c.spec.id] || 0, fi: Math.round((c.fi || 0) * 10) / 10, lp: run.lap || 1, no: c.nosOn ? 1 : 0, pa: isPaused ? 1 : 0, ak: isAfk ? 1 : 0, cr: Save.d.streetCred || 0, ht: Save.d.heatTier || 0, es: Save.d.escapes || 0, hs: _pu ? Math.round(_pu.heat * 10) / 10 : 0, cs: _pu ? (_pu.chaseState || 'calm') : 'calm', lic: { nm: _lic.name || S.name, tag: _lic.tag || 'NLC-01', dist: _lic.district || 'DT', q: !!_lic.issued }, s: [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, Math.round(c.a * 100) / 100, Math.round(c.vx), Math.round(c.vy)] };
         if (S.role === 'host') broadcast({ t: 'p', id: S.me, p });
         else if (S.role === 'client') sendToHost({ t: 'p', p });
       },
@@ -12308,6 +12709,18 @@ const UI = (() => {
       },
       sendVerseJump(sid, pr, spd, pt) {
         const msg = { t: 'verse', sid, pr, spd, pt };
+        if (S.role === 'host') broadcast(msg);
+        else if (S.role === 'client') sendToHost(msg);
+      },
+      sendMissile(ms) {
+        if (S.role === 'off' || !ms) return;
+        const msg = { t: 'missile', m: { id: ms.id, owner: S.me, ownerName: S.name, targetId: ms.targetId, targetName: ms.targetName, targetRank: ms.targetRank, x: ms.x, y: ms.y, a: ms.a, speed: ms.speed, maxSpeed: ms.maxSpeed, turnRate: ms.turnRate, life: ms.life, age: 0, armT: ms.armT } };
+        if (S.role === 'host') broadcast(msg);
+        else if (S.role === 'client') sendToHost(msg);
+      },
+      sendMissileHit(ev) {
+        if (S.role === 'off' || !ev) return;
+        const msg = Object.assign({ t: 'missile_hit' }, ev);
         if (S.role === 'host') broadcast(msg);
         else if (S.role === 'client') sendToHost(msg);
       },
@@ -13170,11 +13583,13 @@ const UI = (() => {
     if (G.state === 'race' && !touchMode) svSetHideCursor(true);
     if (jc.isJoyCon) {
       pad.on = true;
+      const hasP1Portal = !!(G && G.run && G.run.portalOwner === 'p1');
       pad.steer = jc.steer; pad.thr = jc.thr; pad.brk = jc.brk; pad.hb = jc.hb; pad.nos = !!jc.nos;
+      pad.deployPortal = hasP1Portal && !!(jc.alt || jc.reset);
       padPrev.ui_ok = !!jc.confirm; padPrev.ui_bk = !!jc.back; padPrev.ui_al = !!jc.alt;
       padPrev.ui_tp = !!jc.tabPrev; padPrev.ui_tn = !!jc.tabNext; padPrev.ui_pa = !!jc.pause;
       if (edgeK('jc_pause', jc.pause)) { if (G.state === 'race') { _svPadActiveUI = true; _svPadLockT = 0.22; pause(); } }
-      if (edgeK('jc_reset', jc.reset) && G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); }
+      if (edgeK('jc_reset', jc.reset) && G.state === 'race' && !hasP1Portal) { resetCar(G.run, 0); toast('Car reset'); }
       if (edgeK('jc_cam', jc.cam) && G.state === 'race') { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
       return;
     }
@@ -13186,8 +13601,11 @@ const UI = (() => {
     pad.steer = dz(gp.axes[0] || 0) + (pr(15) ? 1 : 0) - (pr(14) ? 1 : 0);
     pad.thr = Math.max(b(7), pr(pm.gas) || pr(pm.nos) ? 1 : 0);
     pad.nos = !!pr(pm.nos);
+    const hasP1Portal = !!(G && G.run && G.run.portalOwner === 'p1');
+    const portalBtn = pm.hb === 2 ? 4 : 2;
+    pad.deployPortal = hasP1Portal && !!pr(portalBtn);
     pad.brk = Math.max(b(6), pr(pm.brk) ? 1 : 0);
-    pad.hb = !!(pr(pm.hb) || (pm.hb === 2 && pr(4)));
+    pad.hb = !!(pr(pm.hb) || (!hasP1Portal && pm.hb === 2 && pr(4)));
     padPrev.ui_ok = pr(0); padPrev.ui_bk = pr(1); padPrev.ui_al = pr(3);
     padPrev.ui_tp = pr(4); padPrev.ui_tn = pr(5); padPrev.ui_pa = pr(pm.pau) || (pm.pau === 9 && pr(8));
     if (edgeK('b9', pr(pm.pau) || (pm.pau === 9 && pr(8)))) { if (G.state === 'race') { _svPadActiveUI = true; _svPadLockT = 0.22; pause(); } }
@@ -13201,7 +13619,7 @@ const UI = (() => {
     if (pad.on) { if (Math.abs(pad.steer) > Math.abs(steer)) steer = clamp(pad.steer, -1, 1); thr = Math.max(thr, pad.thr); brk = Math.max(brk, pad.brk); hb = hb || pad.hb; }
     if (auto && !brk && !hb) thr = 1;
     if (auto && hb) thr = Math.max(thr, 0.6);
-    const rawK = keys.raw || {}; inp.nos = !!(rawK.KeyN || rawK.KeyE || rawK.ShiftLeft || rawK.ShiftRight || (pad && pad.nos)); inp.deployPortal = !!(rawK.KeyQ || rawK.KeyG);
+    const rawK = keys.raw || {}; inp.nos = !!(rawK.KeyN || rawK.KeyE || rawK.ShiftLeft || rawK.ShiftRight || (pad && pad.nos)); inp.deployPortal = !!(rawK.KeyQ || rawK.KeyG || (pad && pad.deployPortal));
     inp.steer = steer; inp.thr = thr; inp.brk = brk; inp.hb = hb;
   };
   const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb', KeyF: 'p1hb', Slash: 'p2hb' };
@@ -13214,7 +13632,7 @@ const UI = (() => {
     if (sp.p1) { if (Math.abs(sp.p1.steer) > Math.abs(i1.steer)) i1.steer = sp.p1.steer; i1.thr = Math.max(i1.thr, sp.p1.thr); i1.brk = Math.max(i1.brk, sp.p1.brk); i1.hb = i1.hb || sp.p1.hb; }
     // P2: Right Joy-Con or Arrows + Slash / RightShift
     i2.steer = (k1.ArrowRight ? 1 : 0) - (k1.ArrowLeft ? 1 : 0);
-    i1.deployPortal = !!k1.KeyQ; i2.deployPortal = !!(k1.Period || k1.KeyM);
+    i1.deployPortal = !!(k1.KeyQ || (sp.p1 && sp.p1.alt && G && G.run && G.run.portalOwner === 'p1')); i2.deployPortal = !!(k1.Period || k1.KeyM || (sp.p2 && sp.p2.alt && G && G.run && G.run.portalOwner === 'p2'));
     i2.thr = k1.ArrowUp ? 1 : 0; i2.brk = k1.ArrowDown ? 1 : 0; i2.hb = !!(k1.Slash || k1.ShiftRight);
     if (sp.p2) { if (Math.abs(sp.p2.steer) > Math.abs(i2.steer)) i2.steer = sp.p2.steer; i2.thr = Math.max(i2.thr, sp.p2.thr); i2.brk = Math.max(i2.brk, sp.p2.brk); i2.hb = i2.hb || sp.p2.hb; }
   };

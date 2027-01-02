@@ -227,10 +227,19 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 19. v1.2.1 Portal Fixes, Verse Leader Odds & Heat-Seeking Missiles
+
+- **Start & Finish Invisible Wall Fix** — Removed the hidden roadside gantry collision posts (`add(null, ...)`) inside `arch()` so high-speed launches and finishes never snag on an invisible wall.
+- **Portals Work Everywhere & Never Tunnel** — `window.__svJumpNextPortalMap` now transitions to a random different track (preferring GP circuits on Verse Portals) in Story, Quick Play, GP, Free Play, and Online modes when no custom playlist is active, and `startStage()` consumes `window.__svPendingExitPortal` to spawn the matching exit gate at full speed. Added swept segment hit checks (`hitPortalDist`), air-safe instant deploy-in-front (`24 px`) + immediate deployer suck-in (others must physically drive through), and controller `deployPortal` wiring (`LB`/`L1`, Joy-Con `L-TOP`/`R-Y`).
+- **Verse Portal Leader & Close-2nd Eligibility (`svVerseEligibility`)** — Drivers in 3rd place or lower (or 2nd place outside overtake distance) can **never** receive or deploy a Verse Portal. Odds strongly favor 1st place (highest early in the race), while a close 2nd place within overtake range earns a scaled fighting chance.
+- **Pack Catch-Up Pickups & Heat-Seeking Missiles (`svPickMissileTarget`)** — Drivers further back roll aggressive catch-up gear highlighted by the **Heat-Seeking Missile (`HEAT-SEEKER`)**, which intelligently locks onto **1st or 2nd place at random** (never just the nearest bumper!) with homing steering, exhaust embers, pulsing crimson target lock-on reticle, `INCOMING MISSILE!` HUD alert, shield-aware spinout blast, Web Audio launch/boom SFX, and PeerJS multiplayer relay (`fi`/`lap`, `missile`, `missile_hit`).
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.2.0** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.2.1** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.2.0 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.2.1 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
