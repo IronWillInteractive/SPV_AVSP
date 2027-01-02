@@ -255,6 +255,7 @@ body.sv-touch #h-portal:not(.sv-warn){display:none!important}
 body.sv-touch #h-portal.sv-warn{right:auto!important;left:50%!important;top:calc(var(--st) + 64px)!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:22}
 
 /* Top-Left Radio Pill + Now Playing + Minimap */
+body.sv-touch #h-radio[hidden],body.sv-touch #h-map[hidden]{display:none!important}
 body.sv-touch #h-radio{left:var(--gl)!important;right:auto!important;top:calc(var(--st) + 8px)!important;bottom:auto!important;min-width:0!important;max-width:210px!important;padding:0!important;background:none!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;z-index:19!important}
 body.sv-touch #h-radio .rbtns{display:flex!important;align-items:center!important;gap:2px!important;padding:4px 10px!important;border-radius:999px!important;background:linear-gradient(180deg,rgba(71,85,105,.62),rgba(15,23,42,.84))!important;border:1.5px solid rgba(255,255,255,.28)!important;box-shadow:0 4px 16px rgba(0,0,0,.48),inset 0 1px 1px rgba(255,255,255,.25)!important;backdrop-filter:blur(8px)!important;order:-1!important}
 body.sv-touch #h-radio .rbtns button{background:none!important;border:none!important;color:#f1f5f9!important;font-size:14px!important;padding:4px 8px!important;min-width:30px!important;box-shadow:none!important;text-shadow:0 1px 3px rgba(0,0,0,.6)!important}
@@ -10870,8 +10871,9 @@ const UI = (() => {
     }
     function renderHud() {
       const el = $('sv-tut-hud'); if (!el) return;
-      el.hidden = !active;
-      if (!active) return;
+      const inRace = (typeof G === 'undefined' || G.state === 'race') && (typeof spvScreen === 'undefined' || spvScreen === '');
+      el.hidden = !(active && inRace);
+      if (!active || el.hidden) return;
       const dots = $('tut-dots'), st = STEPS[Math.min(step, STEPS.length - 1)];
       if (dots) dots.innerHTML = STEPS.map((_, i) => '<i class="' + (i < step ? 'done' : (i === step ? 'on' : '')) + '"></i>').join('');
       const lbl = $('tut-step-lbl'); if (lbl) lbl.textContent = 'TUTORIAL ' + (Math.min(step, STEPS.length - 1) + 1) + '/' + STEPS.length;
@@ -10901,6 +10903,8 @@ const UI = (() => {
       if (bk) bk.onclick = () => { Audio2.back(); closeModal(); skipFromPrompt(); };
     }
     function showCompleteModal() {
+      if (typeof G !== 'undefined' && G) { G.state = 'paused'; }
+      try { if (typeof Audio2 !== 'undefined' && Audio2.silence) Audio2.silence(); } catch (_) {}
       const m = $('sv-tut-modal'); if (!m) return;
       const q = svQualificationStatus();
       m.hidden = false;
@@ -10929,6 +10933,8 @@ const UI = (() => {
     function skipActive() {
       active = false;
       renderHud();
+      try { if (typeof Audio2 !== 'undefined' && Audio2.silence) Audio2.silence(); } catch (_) {}
+      if (typeof G !== 'undefined' && G) G.state = 'menu';
       if (Save && Save.d) { Save.d.tutorialSkipped = true; Save.store(); }
       window._svModesTab = 'goals';
       show('modes');
@@ -13818,6 +13824,8 @@ const UI = (() => {
   function svUiScope() {
     const splash = $('sv-splash');
     if (splash && !splash.classList.contains('gone')) return { kind: 'splash', root: splash };
+    const tutOv = $('sv-tut-modal');
+    if (tutOv && !tutOv.hidden) return { kind: 'tutorial', root: tutOv };
     const stOv = $('sv-studio-ov');
     if (stOv && !stOv.hidden) return { kind: 'studio', root: stOv };
     const prOv = $('sv-profile-ov');
@@ -14285,7 +14293,7 @@ const UI = (() => {
         Audio2.click(); show('modes'); return;
       }
       if (e.code === 'Escape' && spvScreen === 'controls' && window._svRemapKey) { window._svRemapKey = null; show('controls', window._svCtrlFrom || 'settings'); toast('Remap cancelled'); return; }
-      if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) { _svPadActiveUI = false; pause(); } else if (G.state === 'paused' && spvScreen === 'pause') resume(); else if (!$('sv-studio-ov').hidden) svCloseLicenseStudio(); else if (!$('sv-profile-ov').hidden) svCloseProfileCard(); else if (spvScreen && spvScreen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }
+      if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) { _svPadActiveUI = false; pause(); } else if (G.state === 'paused' && spvScreen === 'pause') resume(); else if ($('sv-tut-modal') && !$('sv-tut-modal').hidden) { if (typeof SvTutorial !== 'undefined' && !Save.d.tutorialDone) SvTutorial.skipFromPrompt(); else $('sv-tut-modal').hidden = true; } else if (!$('sv-studio-ov').hidden) svCloseLicenseStudio(); else if (!$('sv-profile-ov').hidden) svCloseProfileCard(); else if (spvScreen && spvScreen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }
       else if (e.code === 'KeyR' && racing) { resetCar(G.run, 0); toast('Car reset & repaired'); }
       else if (e.code === 'KeyX' && racing && G.run && G.run.car) {
         const c = G.run.car;
