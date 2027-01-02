@@ -270,7 +270,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-pbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#4ade80)}
 .sv-ov{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,16,.78);backdrop-filter:blur(8px)}
 .sv-ov[hidden]{display:none!important}
-.sv-pc{width:min(520px,96vw);border-radius:16px;padding:18px;background:linear-gradient(160deg,#0f172a 0%,#080d18 100%);border:1px solid rgba(56,189,248,.42);box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);color:#f1f5f9;font-family:inherit;max-height:92vh;overflow-y:auto}
+.sv-pc{width:min(520px,96vw);border-radius:16px;padding:18px;background:linear-gradient(160deg,#0f172a 0%,#080d18 100%);border:1px solid rgba(56,189,248,.42);box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);color:#f1f5f9;font-family:inherit;max-height:92vh;overflow-y:auto;max-height:calc(100dvh - 28px);overflow-y:auto}
 .sv-pc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .sv-pc-cardbox{position:relative;display:flex;justify-content:center;align-items:center;padding:10px;border-radius:12px;background:radial-gradient(circle at 50% 50%,rgba(56,189,248,.18),rgba(4,8,18,.95) 75%);border:1px solid rgba(56,189,248,.22);cursor:grab;user-select:none;touch-action:none}
 .sv-pc-cardbox canvas{width:336px;max-width:100%;height:auto;image-rendering:pixelated}
@@ -399,6 +399,39 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #sv-reel-pill.climax{border-color:rgba(255,42,75,.72);background:linear-gradient(90deg,rgba(46,10,20,.9),rgba(10,16,32,.86));box-shadow:0 0 22px rgba(255,42,75,.36),0 8px 24px rgba(0,0,0,.5)}
 #sv-reel-pill.climax i{background:#ff1e2a;box-shadow:0 0 12px #ff1e2a}
 .modes-wrap{max-width:1200px!important;height:100%;display:flex;flex-direction:column;justify-content:center}
+.sv-htabs{display:flex;align-items:center;gap:6px;margin-left:8px;flex-wrap:nowrap}
+.sv-htab{padding:6px 13px;border-radius:8px;border:1.5px solid rgba(255,255,255,.16);background:rgba(14,20,34,.82);color:#cbd5e1;font-family:var(--disp);font-weight:800;font-size:18px;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:all .12s ease}
+.sv-htab:hover{border-color:rgba(255,210,63,.55);color:#fff}
+.sv-htab.on{background:linear-gradient(135deg,#ff7a1f 0%,#ff4b1f 100%);border-color:#ffd23f;color:#140d08;box-shadow:0 0 14px rgba(255,90,31,.45)}
+.sv-htab small{font-family:var(--pix);font-size:8px;padding:1px 5px;border-radius:999px;background:rgba(0,0,0,.32);color:#ffd23f}
+.sv-htab.on small{background:rgba(0,0,0,.22);color:#140d08}
+@media(max-width:720px){.sv-htab{font-size:14px;padding:5px 8px}.bar h2{font-size:24px}}
+.sv-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+@media(max-width:860px){.sv-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sv-scard{padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(145deg,rgba(22,29,46,.94),rgba(10,14,24,.96));display:flex;flex-direction:column;gap:3px;position:relative;overflow:hidden}
+.sv-scard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--sc,#38bdf8)}
+.sv-scard span{font-family:var(--pix);font-size:8.5px;color:#94a3b8;letter-spacing:.06em;text-transform:uppercase}
+.sv-scard b{font-family:var(--disp);font-size:32px;font-weight:900;line-height:1;color:#f8fafc;font-variant-numeric:tabular-nums}
+.sv-scard em{font-style:normal;font-size:10.5px;color:#cbd5e1}
+.sv-tier-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+@media(max-width:820px){.sv-tier-row{grid-template-columns:1fr}}
+.sv-tcard{padding:14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.16);background:linear-gradient(145deg,rgba(22,29,46,.95),rgba(10,14,24,.97));display:flex;flex-direction:column;gap:7px;position:relative}
+.sv-tcard.done{border-color:#22c55e;box-shadow:0 0 18px rgba(34,197,94,.2)}
+.sv-tcard.cur{border-color:#facc15;box-shadow:0 0 18px rgba(250,204,21,.2)}
+.sv-tcard-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sv-tcard-top b{font-family:var(--disp);font-size:22px;text-transform:uppercase;letter-spacing:.03em;color:#f8fafc}
+.sv-tbadge{font-family:var(--pix);font-size:8px;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.1);color:#cbd5e1}
+.sv-tcard.done .sv-tbadge{background:rgba(34,197,94,.22);color:#4ade80}
+.sv-tcard.cur .sv-tbadge{background:rgba(250,204,21,.2);color:#fde047}
+.sv-gbar{height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.sv-gbar i{display:block;height:100%;border-radius:999px;background:var(--gc,#38bdf8)}
+.sv-goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+@media(max-width:860px){.sv-goal-grid{grid-template-columns:1fr}}
+.sv-gcard{padding:11px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.13);background:rgba(15,21,36,.92);display:flex;flex-direction:column;gap:6px}
+.sv-gcard.done{border-color:rgba(34,197,94,.55)}
+.sv-gcard .gh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#f8fafc}
+.sv-gcard small{font-size:10.5px;color:#94a3b8}
+.sv-lic-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:12px;border:1.5px solid rgba(56,189,248,.45);background:linear-gradient(90deg,rgba(12,34,58,.92),rgba(18,22,38,.94));flex-wrap:wrap}
 .mhub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(clamp(112px,20.5vh,166px),auto);gap:clamp(8px,1.2vh,12px);margin-top:2px;width:100%;align-items:stretch}
 @media(max-width:980px){.modes-wrap{justify-content:flex-start;height:auto}.mhub{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(118px,auto)}.mtile.hero{grid-column:1/-1;grid-row:auto!important;min-height:142px}}
 @media(max-width:560px){.mhub{grid-template-columns:1fr}.mtile.builder-wide{grid-column:auto!important}}
@@ -6246,17 +6279,162 @@ function svCredCrestSvg(col, stars, sz) {
     '<path d="M12 5.4L17.8 7.8V12C17.8 15.2 15.3 17.7 12 18.8C8.7 17.7 6.2 15.2 6.2 12V7.8L12 5.4Z" fill="' + col + '" opacity="0.22"/>' +
     '<text x="12" y="14.5" text-anchor="middle" font-size="8" font-weight="900" fill="' + col + '">' + (pips > 0 ? pips + '★' : 'SV') + '</text></svg>';
 }
+const SV_COUNTRIES = [
+  ['USA','United States'],['PAK','Pakistan'],['GBR','United Kingdom'],['CAN','Canada'],['MEX','Mexico'],
+  ['BRA','Brazil'],['JPN','Japan'],['DEU','Germany'],['FRA','France'],['ITA','Italy'],
+  ['ESP','Spain'],['FIN','Finland'],['SWE','Sweden'],['NOR','Norway'],['IND','India'],
+  ['AUS','Australia'],['SAU','Saudi Arabia'],['ARE','UAE'],['KOR','South Korea'],['CHN','China'],
+  ['ARG','Argentina'],['NLD','Netherlands'],['BEL','Belgium'],['PRT','Portugal'],['POL','Poland'],
+  ['TUR','Turkey'],['NGA','Nigeria'],['ZAF','South Africa'],['EGY','Egypt'],['NZL','New Zealand'],
+  ['IRL','Ireland'],['COL','Colombia'],['CHL','Chile'],['CHE','Switzerland'],['AUT','Austria'],
+  ['UKR','Ukraine'],['GRC','Greece'],['PHL','Philippines'],['IDN','Indonesia'],['THA','Thailand'],
+  ['VNM','Vietnam'],['MAR','Morocco'],['KEN','Kenya'],['PRI','Puerto Rico'],
+];
+const SV_FLAG_DEFS = {
+  USA: { t:'usa' }, PAK: { t:'pak' }, GBR: { t:'uk' }, CAN: { t:'v3', c:['#d80621','#ffffff','#d80621'], sym:'leaf' },
+  MEX: { t:'v3', c:['#006847','#ffffff','#ce1126'], sym:'dot', sc:'#7c5a18' },
+  BRA: { t:'bra' }, JPN: { t:'sun', bg:'#ffffff', fg:'#bc002d' },
+  DEU: { t:'h3', c:['#111111','#dd0000','#ffce00'] }, FRA: { t:'v3', c:['#0055a4','#ffffff','#ef4135'] },
+  ITA: { t:'v3', c:['#009246','#ffffff','#ce2b37'] }, ESP: { t:'h3', c:['#aa151b','#f1bf00','#aa151b'], w:[1,2,1] },
+  FIN: { t:'nord', bg:'#ffffff', fg:'#003580' }, SWE: { t:'nord', bg:'#006aa7', fg:'#fecc00' },
+  NOR: { t:'nord', bg:'#ba0c2f', fg:'#00205b', rim:'#ffffff' },
+  IND: { t:'h3', c:['#ff9933','#ffffff','#138808'], sym:'dot', sc:'#000080' },
+  AUS: { t:'cant', bg:'#00008b', fg:'#ffffff' }, SAU: { t:'sau' },
+  ARE: { t:'uae' }, KOR: { t:'kor' }, CHN: { t:'chn' },
+  ARG: { t:'h3', c:['#74acdf','#ffffff','#74acdf'], sym:'dot', sc:'#f6b40e' },
+  NLD: { t:'h3', c:['#ae1c28','#ffffff','#21468b'] }, BEL: { t:'v3', c:['#111111','#fdda24','#ef3340'] },
+  PRT: { t:'v3', c:['#006600','#ff0000','#ff0000'], sym:'dot', sc:'#facc15' },
+  POL: { t:'h2', c:['#ffffff','#dc143c'] }, TUR: { t:'cres', bg:'#e30a17', fg:'#ffffff' },
+  NGA: { t:'v3', c:['#008751','#ffffff','#008751'] }, ZAF: { t:'zaf' },
+  EGY: { t:'h3', c:['#ce1126','#ffffff','#111111'], sym:'dot', sc:'#c09300' },
+  NZL: { t:'cant', bg:'#00247d', fg:'#cc142b' }, IRL: { t:'v3', c:['#169b62','#ffffff','#ff883e'] },
+  COL: { t:'h3', c:['#fcd116','#003893','#ce1126'], w:[2,1,1] },
+  CHL: { t:'chl' }, CHE: { t:'che' }, AUT: { t:'h3', c:['#ed2939','#ffffff','#ed2939'] },
+  UKR: { t:'h2', c:['#005bbb','#ffd500'] }, GRC: { t:'grc' },
+  PHL: { t:'phl' }, IDN: { t:'h2', c:['#ce1126','#ffffff'] },
+  THA: { t:'h3', c:['#a51931','#00247d','#a51931'], w:[1,1.4,1] },
+  VNM: { t:'sun', bg:'#da251d', fg:'#ffff00', star:1 },
+  MAR: { t:'sun', bg:'#c1272d', fg:'#006233', star:1 },
+  KEN: { t:'h3', c:['#111111','#bb0000','#006600'], rim:'#ffffff' },
+  PRI: { t:'pri' },
+};
+function svCountryName(code) {
+  const c = String(code || 'USA').toUpperCase();
+  const f = SV_COUNTRIES.find(x => x[0] === c);
+  return f ? f[1] : c;
+}
+function svDrawFlag(ctx, code, x, y, w, h) {
+  const c = String(code || 'USA').toUpperCase();
+  const d = SV_FLAG_DEFS[c] || SV_FLAG_DEFS.USA;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const r = (fx, fy, fw, fh, col) => { ctx.fillStyle = col; ctx.fillRect(x + fx*w, y + fy*h, fw*w, fh*h); };
+  const circ = (cx, cy, cr, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + cx*w, y + cy*h, cr*h, 0, TAU); ctx.fill(); };
+  if (d.t === 'usa') {
+    for (let i = 0; i < 13; i++) r(0, i/13, 1, 1/13 + 0.005, i % 2 === 0 ? '#b22234' : '#ffffff');
+    r(0, 0, 0.44, 7/13, '#3c3b6e');
+    for (let sy = 0; sy < 3; sy++) for (let sx = 0; sx < 4; sx++) circ(0.06 + sx*0.1, 0.1 + sy*0.15, 0.032, '#ffffff');
+  } else if (d.t === 'pak') {
+    r(0, 0, 1, 1, '#01411c'); r(0, 0, 0.27, 1, '#ffffff');
+    circ(0.62, 0.5, 0.28, '#ffffff'); circ(0.68, 0.44, 0.25, '#01411c');
+    circ(0.75, 0.36, 0.075, '#ffffff');
+  } else if (d.t === 'uk') {
+    r(0, 0, 1, 1, '#012169');
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = h * 0.2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+w, y+h); ctx.moveTo(x+w, y); ctx.lineTo(x, y+h); ctx.stroke();
+    ctx.strokeStyle = '#c8102e'; ctx.lineWidth = h * 0.09;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+w, y+h); ctx.moveTo(x+w, y); ctx.lineTo(x, y+h); ctx.stroke();
+    r(0.4, 0, 0.2, 1, '#ffffff'); r(0, 0.36, 1, 0.28, '#ffffff');
+    r(0.44, 0, 0.12, 1, '#c8102e'); r(0, 0.42, 1, 0.16, '#c8102e');
+  } else if (d.t === 'bra') {
+    r(0, 0, 1, 1, '#009c3b');
+    ctx.fillStyle = '#ffdf00'; ctx.beginPath();
+    ctx.moveTo(x+0.5*w, y+0.12*h); ctx.lineTo(x+0.88*w, y+0.5*h); ctx.lineTo(x+0.5*w, y+0.88*h); ctx.lineTo(x+0.12*w, y+0.5*h); ctx.closePath(); ctx.fill();
+    circ(0.5, 0.5, 0.22, '#002776'); r(0.35, 0.47, 0.3, 0.06, '#ffffff');
+  } else if (d.t === 'sau') {
+    r(0, 0, 1, 1, '#006c35'); r(0.22, 0.34, 0.56, 0.14, '#ffffff'); r(0.24, 0.62, 0.52, 0.08, '#ffffff');
+  } else if (d.t === 'uae') {
+    r(0, 0, 1, 1/3, '#00732f'); r(0, 1/3, 1, 1/3, '#ffffff'); r(0, 2/3, 1, 1/3, '#111111'); r(0, 0, 0.28, 1, '#ff0000');
+  } else if (d.t === 'kor') {
+    r(0, 0, 1, 1, '#ffffff'); circ(0.5, 0.5, 0.24, '#cd2e3a');
+    ctx.fillStyle = '#0047a0'; ctx.beginPath(); ctx.arc(x+0.5*w, y+0.5*h, 0.24*h, 0, Math.PI); ctx.fill();
+  } else if (d.t === 'chn') {
+    r(0, 0, 1, 1, '#de2910'); circ(0.22, 0.3, 0.11, '#ffde00'); circ(0.36, 0.18, 0.04, '#ffde00'); circ(0.4, 0.3, 0.04, '#ffde00'); circ(0.36, 0.42, 0.04, '#ffde00');
+  } else if (d.t === 'cres') {
+    r(0, 0, 1, 1, d.bg); circ(0.44, 0.5, 0.26, d.fg); circ(0.51, 0.5, 0.22, d.bg); circ(0.65, 0.5, 0.08, d.fg);
+  } else if (d.t === 'sun') {
+    r(0, 0, 1, 1, d.bg); circ(0.5, 0.5, d.star ? 0.2 : 0.28, d.fg);
+  } else if (d.t === 'nord') {
+    r(0, 0, 1, 1, d.bg);
+    if (d.rim) { r(0.28, 0, 0.2, 1, d.rim); r(0, 0.36, 1, 0.28, d.rim); }
+    r(0.32, 0, 0.12, 1, d.fg); r(0, 0.41, 1, 0.18, d.fg);
+  } else if (d.t === 'che') {
+    r(0, 0, 1, 1, '#d52b1e'); r(0.42, 0.2, 0.16, 0.6, '#ffffff'); r(0.28, 0.38, 0.44, 0.24, '#ffffff');
+  } else if (d.t === 'chl') {
+    r(0, 0, 1, 0.5, '#ffffff'); r(0, 0.5, 1, 0.5, '#d52b1e'); r(0, 0, 0.38, 0.5, '#0039a6'); circ(0.19, 0.25, 0.09, '#ffffff');
+  } else if (d.t === 'grc') {
+    for (let i = 0; i < 9; i++) r(0, i/9, 1, 1/9 + 0.005, i % 2 === 0 ? '#0d5eaf' : '#ffffff');
+    r(0, 0, 0.4, 5/9, '#0d5eaf'); r(0.16, 0, 0.08, 5/9, '#ffffff'); r(0, 0.21, 0.4, 0.11, '#ffffff');
+  } else if (d.t === 'pri') {
+    for (let i = 0; i < 5; i++) r(0, i/5, 1, 1/5 + 0.005, i % 2 === 0 ? '#ed0000' : '#ffffff');
+    ctx.fillStyle = '#0050f0'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+0.44*w, y+0.5*h); ctx.lineTo(x, y+h); ctx.closePath(); ctx.fill(); circ(0.15, 0.5, 0.09, '#ffffff');
+  } else if (d.t === 'phl') {
+    r(0, 0, 1, 0.5, '#0038a8'); r(0, 0.5, 1, 0.5, '#ce1126');
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+0.4*w, y+0.5*h); ctx.lineTo(x, y+h); ctx.closePath(); ctx.fill(); circ(0.15, 0.5, 0.1, '#fcd116');
+  } else if (d.t === 'zaf') {
+    r(0, 0, 1, 0.5, '#e03c31'); r(0, 0.5, 1, 0.5, '#001489'); r(0, 0.36, 1, 0.28, '#ffffff'); r(0, 0.41, 1, 0.18, '#007749');
+    ctx.fillStyle = '#ffb81c'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+0.42*w, y+0.5*h); ctx.lineTo(x, y+h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#111111'; ctx.beginPath(); ctx.moveTo(x, y+0.12*h); ctx.lineTo(x+0.3*w, y+0.5*h); ctx.lineTo(x, y+0.88*h); ctx.closePath(); ctx.fill();
+  } else if (d.t === 'cant') {
+    r(0, 0, 1, 1, d.bg); r(0, 0, 0.44, 0.5, '#012169');
+    r(0.18, 0, 0.08, 0.5, '#ffffff'); r(0, 0.19, 0.44, 0.12, '#ffffff');
+    r(0.2, 0, 0.04, 0.5, '#c8102e'); r(0, 0.22, 0.44, 0.06, '#c8102e');
+    circ(0.75, 0.32, 0.05, d.fg); circ(0.82, 0.58, 0.05, d.fg); circ(0.68, 0.72, 0.05, d.fg);
+  } else if (d.t === 'h2') { r(0, 0, 1, 0.5, d.c[0]); r(0, 0.5, 1, 0.5, d.c[1]); }
+  else if (d.t === 'h3') {
+    const ws = d.w || [1,1,1], tot = ws[0]+ws[1]+ws[2];
+    r(0, 0, 1, ws[0]/tot + 0.005, d.c[0]); r(0, ws[0]/tot, 1, ws[1]/tot + 0.005, d.c[1]); r(0, (ws[0]+ws[1])/tot, 1, ws[2]/tot + 0.005, d.c[2]);
+    if (d.rim) { r(0, ws[0]/tot - 0.02, 1, 0.04, d.rim); r(0, (ws[0]+ws[1])/tot - 0.02, 1, 0.04, d.rim); }
+    if (d.sym === 'dot') circ(0.5, 0.5, 0.1, d.sc || '#111');
+  } else if (d.t === 'v3') {
+    r(0, 0, 1/3 + 0.005, 1, d.c[0]); r(1/3, 0, 1/3 + 0.005, 1, d.c[1]); r(2/3, 0, 1/3 + 0.005, 1, d.c[2]);
+    if (d.sym === 'leaf') circ(0.5, 0.5, 0.13, '#d80621');
+    if (d.sym === 'dot') circ(0.5, 0.5, 0.1, d.sc || '#111');
+  }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.2; ctx.strokeRect(x, y, w, h);
+}
+function svFlagSvg(code, w, h) {
+  w = w || 24; h = h || 16;
+  const cv = (typeof document !== 'undefined') ? document.createElement('canvas') : null;
+  if (!cv || !cv.getContext) return '<span style="font-size:9px;font-weight:800;color:#cbd5e1">' + String(code || 'USA') + '</span>';
+  cv.width = w; cv.height = h; svDrawFlag(cv.getContext('2d'), code, 0, 0, w, h);
+  return '<img src="' + cv.toDataURL() + '" alt="' + String(code || 'USA') + '" width="' + w + '" height="' + h + '" style="display:inline-block;vertical-align:middle;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)"/>';
+}
 function svQualificationStatus() {
-  const d = (typeof Save !== 'undefined' && Save.d) ? Save.d : { best: {}, escapes: 0 };
-  const stagesCleared = Object.keys(d.best || {}).length;
+  const d = (typeof Save !== 'undefined' && Save.d) ? Save.d : { best: {}, escapes: 0, streetCred: 0, paidMedal: {} };
+  const best = d.best || {};
+  const rallyIds = Object.keys(best).filter(k => !k.startsWith('gp_') && k !== 'pursuit_nyc');
+  const gpIds = Object.keys(best).filter(k => k.startsWith('gp_'));
   let medals = 0;
   try { medals = Math.max(medalCount().n, Object.keys(d.paidMedal || {}).length); } catch { medals = Object.keys(d.paidMedal || {}).length; }
-  const gpOrEscape = Object.keys(d.best || {}).some(k => k.startsWith('gp_')) || (d.escapes || 0) >= 1;
+  const rallyCount = rallyIds.length;
+  const rallyOk = rallyCount >= 2 && medals >= 1;
+  const streetEscapes = d.escapes || 0;
+  const streetCred = d.streetCred || 0;
+  const streetOk = streetEscapes >= 1 || streetCred >= 150;
+  const gpCount = gpIds.length;
+  const gpOk = gpCount >= 1;
+  const qualified = (rallyOk && streetOk && gpOk) || !!(d.license && d.license.issued);
+  const doneCount = (rallyOk ? 1 : 0) + (streetOk ? 1 : 0) + (gpOk ? 1 : 0);
   return {
-    stagesCleared, stagesGoal: 2, stagesOk: stagesCleared >= 2,
+    stagesCleared: Object.keys(best).length, stagesGoal: 2, stagesOk: rallyCount >= 2,
     medals, medalsGoal: 1, medalsOk: medals >= 1,
-    gpOrEscape, gpOk: gpOrEscape,
-    qualified: (stagesCleared >= 2 && medals >= 1 && gpOrEscape) || !!(d.license && d.license.issued),
+    rallyCount, rallyGoal: 2, rallyOk,
+    streetEscapes, streetCred, streetGoal: 1, streetOk,
+    gpCount, gpGoal: 1, gpOk,
+    gpOrEscape: gpOk || streetOk,
+    doneCount,
+    qualified,
   };
 }
 const SV_CTRL_LIST = [
@@ -6769,6 +6947,7 @@ function stepRun(run, inp, fx) {
     const boostMul = pt.id === 'blackhole' ? 1.18 : (pt.id === 'wormhole' ? 1.12 : 1.06);
     const exitSpd = Math.max(entrySpd, entrySpd * boostMul); // exact momentum preserved + subtle exit kick!
     run.portalCd = 1.2;
+    try { if (typeof Save !== 'undefined' && Save.d && Save.d.stats) Save.d.stats.portals = (Save.d.stats.portals || 0) + 1; } catch (_) {}
     triggerPortalFlash(prIdx, 68);
     if (typeof Audio2 !== 'undefined') Audio2.portal();
     // Cross-map linked portal jump (Custom Mode / Playlist)
@@ -9269,9 +9448,9 @@ function defaultSave() {
     customCars: [],
     car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0,
     set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', cam2: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, steer: 'buttons', assist: 1, pursuit: 1, policeFlash: 1, joyMode: 'auto', ctrlP1: 'auto', ctrlP2: 'auto' },
-    stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0 },
+    stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0, resets: 0, topSpeed: 0, portals: 0, wins: 0, podiums: 0, cleanRuns: 0, gpRuns: 0, rallyRuns: 0, creditsEarned: 0, carRuns: {} },
     streetCred: 0, heatTier: 0, escapes: 0, busted: 0,
-    license: { issued: false, name: 'RACER', tag: 'NLC-01', district: 'DT', foil: 'cyan', carId: 'pikku', sheet: null, issuedAt: 0 },
+    license: { issued: false, name: 'RACER', age: '', country: 'USA', tag: 'NLC-01', district: 'DT', foil: 'cyan', carId: 'pikku', photo: null, sheet: null, issuedAt: 0 },
     stamp: 0,
   };
 }
@@ -9429,10 +9608,26 @@ function bankRun(run) {
   out.champion = sb.complete && sb.pos === 1 && !(seasonBefore.complete && seasonBefore.pos === 1);
   out.seasonDone = sb.complete && !seasonBefore.complete;
   d.credits += out.credits;
-  d.stats.runs++; d.stats.dist += run.W.track.length / 7.5 / 1000; d.stats.air += run.airT; d.stats.hits += run.hits; d.stats.time += t;
-  Save.store();
   out.board = stageBoard(stage, t);
   out.stagePos = out.board.find(r => r.you).pos;
+  const stObj = d.stats;
+  stObj.runs = (stObj.runs || 0) + 1;
+  stObj.dist = (stObj.dist || 0) + run.W.track.length / 7.5 / 1000;
+  stObj.air = (stObj.air || 0) + (run.airT || 0);
+  stObj.hits = (stObj.hits || 0) + (run.hits || 0);
+  stObj.resets = (stObj.resets || 0) + (run.resets || 0);
+  stObj.time = (stObj.time || 0) + t;
+  stObj.topSpeed = Math.max(stObj.topSpeed || 0, (run.topSpeed || 0) / 7.5 * 3.6);
+  stObj.creditsEarned = (stObj.creditsEarned || 0) + out.credits;
+  if (out.stagePos === 1) stObj.wins = (stObj.wins || 0) + 1;
+  if (out.stagePos <= 3) stObj.podiums = (stObj.podiums || 0) + 1;
+  if (run.hits === 0 && run.resets === 0) stObj.cleanRuns = (stObj.cleanRuns || 0) + 1;
+  if (c && c.id === 'gp') stObj.gpRuns = (stObj.gpRuns || 0) + 1;
+  else if (!stage.city) stObj.rallyRuns = (stObj.rallyRuns || 0) + 1;
+  if (!stObj.carRuns || typeof stObj.carRuns !== 'object') stObj.carRuns = {};
+  const _cid = (run.car && run.car.spec && run.car.spec.id) || d.car;
+  if (_cid) stObj.carRuns[_cid] = (stObj.carRuns[_cid] || 0) + 1;
+  Save.store();
   return out;
 }
 
@@ -10230,8 +10425,90 @@ const UI = (() => {
     },
     modes() {
       const ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
-      const _rk = svCredRank(Save.d.streetCred || 0);
-      return '<section class="screen">' + bar('Play Speedverse', 'title', '<button class="sv-cred-pill" data-a="profile" data-v="me">' + svCredCrestSvg(_rk.rank.col, Save.d.heatTier || 0, 18) + '<span>' + (Save.d.streetCred || 0) + ' CRED</span></button>') +
+      const _rk = svCredRank(Save.d.streetCred || 0), _q = svQualificationStatus();
+      const _tab = window._svModesTab || 'play';
+      const _st = Save.d.stats || {};
+      const _tabsHtml = '<div class="sv-htabs" role="tablist" aria-label="Menu Tabs">' +
+        '<button class="sv-htab' + (_tab === 'play' ? ' on' : '') + '" data-a="modetab" data-v="play" role="tab">Play</button>' +
+        '<button class="sv-htab' + (_tab === 'stats' ? ' on' : '') + '" data-a="modetab" data-v="stats" role="tab">Stats</button>' +
+        '<button class="sv-htab' + (_tab === 'goals' ? ' on' : '') + '" data-a="modetab" data-v="goals" role="tab">Goals<small>' + (_q.qualified ? '★' : (_q.doneCount + '/3')) + '</small></button>' +
+      '</div>';
+      const _hdr = '<div class="bar"><button class="back" data-a="title" aria-label="Back">' + ICON_BACK + '</button>' +
+        '<h2 style="flex:0 0 auto">Play Speedverse</h2>' + _tabsHtml +
+        '<div style="flex:1"></div>' +
+        '<button class="sv-cred-pill" data-a="profile" data-v="me">' + svCredCrestSvg(_rk.rank.col, Save.d.heatTier || 0, 18) + '<span>' + (Save.d.streetCred || 0) + ' CRED</span></button></div>';
+      if (_tab === 'stats') {
+        const gCnt = Object.values(Save.d.best || {}).filter(b => b.medal === 3).length;
+        const sCnt = Object.values(Save.d.best || {}).filter(b => b.medal === 2).length;
+        const bCnt = Object.values(Save.d.best || {}).filter(b => b.medal === 1).length;
+        const totalMin = Math.floor((_st.time || 0) / 60), totalSec = Math.floor((_st.time || 0) % 60);
+        const topKmh = Math.round(_st.topSpeed || 0);
+        const topShow = set().mph ? (Math.round(topKmh * 0.621) + ' mph') : (topKmh + ' km/h');
+        const crObj = _st.carRuns || {};
+        let favCarId = Save.d.car || 'pikku', favN = 0;
+        for (const k in crObj) if (crObj[k] > favN) { favN = crObj[k]; favCarId = k; }
+        const favName = (CAR_BY_ID[favCarId] && CAR_BY_ID[favCarId].name) || favCarId.toUpperCase();
+        const sc = (lbl, val, sub, col) => '<div class="sv-scard" style="--sc:' + col + '"><span>' + lbl + '</span><b>' + val + '</b><em>' + sub + '</em></div>';
+        return '<section class="screen">' + _hdr +
+          '<div class="scroll"><div class="wrap modes-wrap" style="gap:10px">' +
+          '<div class="sv-stat-grid">' +
+            sc('Tracks Cleared', drove + '/' + STAGES.length, mc.n + ' total medals', '#ff5a1f') +
+            sc('Medals G / S / B', gCnt + ' / ' + sCnt + ' / ' + bCnt, (_st.wins || 0) + ' wins · ' + (_st.podiums || 0) + ' podiums', '#facc15') +
+            sc('All-Time Distance', ((_st.dist || 0)).toFixed(1) + ' km', (_st.runs || 0) + ' finished runs', '#38bdf8') +
+            sc('Total Race Time', totalMin + 'm ' + String(totalSec).padStart(2, '0') + 's', (_st.cleanRuns || 0) + ' clean runs', '#22c55e') +
+            sc('Top Speed', topShow, 'Personal record', '#f43f5e') +
+            sc('Street Cred', (Save.d.streetCred || 0), _rk.rank.name + ' · ' + (Save.d.heatTier || 0) + '★ Peak', '#fb7185') +
+            sc('Police Escapes', (Save.d.escapes || 0), (Save.d.busted || 0) + ' busted', '#06b6d4') +
+            sc('Portals Traversed', (_st.portals || 0), 'Verse & warp jumps', '#a855f7') +
+            sc('Total Airtime', ((_st.air || 0)).toFixed(1) + ' s', 'Ramps & crests', '#fb923c') +
+            sc('Collisions / Resets', (_st.hits || 0) + ' / ' + (_st.resets || 0), 'Track incidents', '#94a3b8') +
+            sc('Credits Earned', fmtCr(_st.creditsEarned || Save.d.credits || 0), fmtCr(Save.d.credits || 0) + ' current CR', '#ffd23f') +
+            sc('Favorite Ride', favName, favN + ' recorded runs', '#34d399') +
+          '</div>' +
+          '<div class="sv-lic-banner"><div><b style="font-family:var(--disp);font-size:20px;color:#f8fafc">DRIVER LICENSE STATUS: ' + (_q.qualified ? '<span style="color:#4ade80">QUALIFIED (' + _q.doneCount + '/3)</span>' : '<span style="color:#facc15">' + _q.doneCount + '/3 QUALIFIERS DONE</span>') + '</b>' +
+          '<div style="font-size:11px;color:#94a3b8">Rally → Street → Grand Prix unlocks your customizable 3D retro-pixelated Driver License with Photo &amp; Age.</div></div>' +
+          '<div style="display:flex;gap:8px"><button class="btn sm" data-a="modetab" data-v="goals">View Goals →</button><button class="btn sm go" data-a="profile" data-v="me">Open License</button></div></div>' +
+          '</div></div></section>';
+      }
+      if (_tab === 'goals') {
+        const tier = (num, title, desc, ok, cur, pct, action, label, locked) =>
+          '<div class="sv-tcard ' + (ok ? 'done' : (!locked ? 'cur' : '')) + '">' +
+            '<div class="sv-tcard-top"><b>' + num + ' · ' + title + '</b><span class="sv-tbadge">' + (ok ? '✓ DONE' : (locked ? 'NEXT TIER' : 'ACTIVE')) + '</span></div>' +
+            '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.3">' + desc + '</div>' +
+            '<div style="font-family:var(--pix);font-size:8.5px;color:#94a3b8">' + cur + '</div>' +
+            '<div class="sv-gbar"><i style="width:' + Math.round(clamp(pct, 0, 1) * 100) + '%;--gc:' + (ok ? '#22c55e' : '#facc15') + '"></i></div>' +
+            '<button class="btn sm' + (!ok && !locked ? ' go' : '') + '" style="margin-top:2px" data-a="' + action + '">' + label + '</button>' +
+          '</div>';
+        const goal = (title, desc, cur, goalN, col, action, btnTxt) => {
+          const pct = clamp(cur / Math.max(1, goalN), 0, 1), done = cur >= goalN;
+          return '<div class="sv-gcard' + (done ? ' done' : '') + '">' +
+            '<div class="gh"><span>' + (done ? '✓ ' : '') + title + '</span><span style="color:' + (done ? '#4ade80' : col) + '">' + Math.min(cur, goalN) + '/' + goalN + '</span></div>' +
+            '<small>' + desc + '</small>' +
+            '<div class="sv-gbar"><i style="width:' + Math.round(pct * 100) + '%;--gc:' + (done ? '#22c55e' : col) + '"></i></div>' +
+            '<button class="btn sm" style="padding:4px 8px;min-height:30px;font-size:14px" data-a="' + action + '">' + (done ? 'Completed' : btnTxt) + '</button>' +
+          '</div>';
+        };
+        return '<section class="screen">' + _hdr +
+          '<div class="scroll"><div class="wrap modes-wrap" style="gap:10px">' +
+          '<div class="sv-tier-row">' +
+            tier('01', 'Rally Qualifier', 'Clear 2 Rally stages and earn at least 1 medal (Bronze+) to prove gravel pace.', _q.rallyOk, _q.rallyCount + '/2 stages · ' + _q.medals + '/1 medal', (_q.rallyCount / 2 + Math.min(1, _q.medals)) * 0.5, 'rallies', _q.rallyOk ? 'Race Rallies →' : 'Start Rally →', false) +
+            tier('02', 'Street Qualifier', 'Survive New Liberty: escape 1 police pursuit or reach 150 Street Cred.', _q.streetOk, _q.streetEscapes + '/1 escape · ' + _q.streetCred + '/150 CRED', Math.max(_q.streetEscapes, _q.streetCred / 150), 'pursuitmode', _q.streetOk ? 'Enter New Liberty →' : 'Run Streets →', !_q.rallyOk) +
+            tier('03', 'Grand Prix Qualifier', 'Complete 1 Grand Prix circuit finish to earn full Speedverse license clearance.', _q.gpOk, _q.gpCount + '/1 GP finish', _q.gpCount, 'formulamode', _q.gpOk ? 'Race GP →' : 'Start GP →', !_q.streetOk) +
+          '</div>' +
+          '<div class="sv-lic-banner"><div><b style="font-family:var(--disp);font-size:21px;color:#f8fafc">' + (_q.qualified ? '★ OFFICIAL LICENSE UNLOCKED!' : 'COMPLETE ALL 3 QUALIFIERS TO ISSUE YOUR LICENSE') + '</b>' +
+          '<div style="font-size:11px;color:#94a3b8">Add your name, age, callsign &amp; upload a photo — retro-pixelated with our Three.js retro_rendering shader + your Nation Flag!</div></div>' +
+          '<button class="btn sm ' + (_q.qualified ? 'go' : '') + '" data-a="license_studio">' + (_q.qualified ? 'Open License Studio →' : 'Preview Studio') + '</button></div>' +
+          '<div class="sv-goal-grid">' +
+            goal('Medal Collector', 'Earn 6 medals across Rally & GP events.', _q.medals, 6, '#facc15', 'rallies', 'Go to Rallies →') +
+            goal('Street Legend', 'Reach 500 Street Cred in New Liberty.', _q.streetCred, 500, '#fb7185', 'pursuitmode', 'Hit New Liberty →') +
+            goal('Portal Jumper', 'Warp through 3 Verse or Rift portals.', _st.portals || 0, 3, '#a855f7', 'formulamode', 'Race Portals →') +
+            goal('Top Speed Club', 'Hit 260 km/h (162 mph) on any track.', Math.round(_st.topSpeed || 0), 260, '#38bdf8', 'formulamode', 'Launch F1 →') +
+            goal('Clean Driver', 'Finish 2 runs with zero hits & zero resets.', _st.cleanRuns || 0, 2, '#22c55e', 'quickplay', 'Pick Track →') +
+            goal('Garage Collector', 'Own 10 vehicles or save custom builds.', Object.keys(Save.d.owned || {}).length + (Save.d.customCars || []).length, 10, '#f2a33a', 'garage', 'Open Garage →') +
+          '</div>' +
+          '</div></div></section>';
+      }
+      return '<section class="screen">' + _hdr +
         '<div class="scroll"><div class="wrap modes-wrap">' +
         '<div class="mhub">' +
         '<button class="mtile" style="--mc:#38bdf8" data-a="online">' +
@@ -10348,7 +10625,7 @@ const UI = (() => {
         }).join('') +
         '</div>' +
         '<div style="font-size:10px;color:#94a3b8;margin-bottom:8px;text-align:center">Room allows up to 3 players side-by-side · AI racers, cops &amp; choppers fill the track</div>' +
-        '<details style="margin-top:8px;border:1px solid rgba(56,189,248,.22);border-radius:8px;padding:6px 8px;background:rgba(4,8,16,.55)">' + '<summary style="cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.8px;color:#38bdf8;text-transform:uppercase">Local / P2P SDP Fallback (No Server)</summary>' + '<div style="display:flex;flex-direction:column;gap:5px;margin-top:6px">' + '<textarea id="sdp-box" rows="2" placeholder="Paste SDP Offer or Answer here..." style="width:100%;font-size:10px;background:#0a0f1c;color:#cbd5e1;border:1px solid rgba(255,255,255,.15);border-radius:5px;padding:4px 6px;resize:none"></textarea>' + '<div style="display:flex;gap:4px;flex-wrap:wrap">' + '<button class="btn sm" style="flex:1;font-size:10px" data-a="sdpoffer">Create Offer</button>' + '<button class="btn sm" style="flex:1;font-size:10px" data-a="sdpjoin">Join Offer</button>' + '<button class="btn sm" style="flex:1;font-size:10px" data-a="sdpans">Accept Answer</button>' + '</div></div></details>' + '<div class="pl-list">' + pls.map(p => { const prk = svCredRank(p.cr || 0); return '<div class="pl-item" style="cursor:pointer" data-a="profile" data-v="' + String(p.id).replace(/"/g,'&quot;') + '"><b>' + svCredCrestSvg(prk.rank.col, p.ht || 0, 16) + ' ' + String(p.n).replace(/</g,'&lt;') + (p.h ? ' <span style="color:#f2a33a">★ HOST</span>' : '') + '</b><span style="color:' + prk.rank.col + ';font-size:10px;font-weight:700">' + (p.cr || 0) + ' CRED · ' + (p.car || 'car') + ' ▸</span></div>'; }).join('') + '</div>' +
+        '<details style="margin-top:8px;border:1px solid rgba(56,189,248,.22);border-radius:8px;padding:6px 8px;background:rgba(4,8,16,.55)">' + '<summary style="cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.8px;color:#38bdf8;text-transform:uppercase">Local / P2P SDP Fallback (No Server)</summary>' + '<div style="display:flex;flex-direction:column;gap:5px;margin-top:6px">' + '<textarea id="sdp-box" rows="2" placeholder="Paste SDP Offer or Answer here..." style="width:100%;font-size:10px;background:#0a0f1c;color:#cbd5e1;border:1px solid rgba(255,255,255,.15);border-radius:5px;padding:4px 6px;resize:none"></textarea>' + '<div style="display:flex;gap:4px;flex-wrap:wrap">' + '<button class="btn sm" style="flex:1;font-size:10px" data-a="sdpoffer">Create Offer</button>' + '<button class="btn sm" style="flex:1;font-size:10px" data-a="sdpjoin">Join Offer</button>' + '<button class="btn sm" style="flex:1;font-size:10px" data-a="sdpans">Accept Answer</button>' + '</div></div></details>' + '<div class="pl-list">' + pls.map(p => { const prk = svCredRank(p.cr || 0); return '<div class="pl-item" style="cursor:pointer" data-a="profile" data-v="' + String(p.id).replace(/"/g,'&quot;') + '"><b>' + svFlagSvg((p.lic && p.lic.co) || 'USA', 18, 12) + ' ' + svCredCrestSvg(prk.rank.col, p.ht || 0, 16) + ' ' + String(p.n).replace(/</g,'&lt;') + (p.h ? ' <span style="color:#f2a33a">★ HOST</span>' : '') + '</b><span style="color:' + prk.rank.col + ';font-size:10px;font-weight:700">' + (p.cr || 0) + ' CRED · ' + (p.car || 'car') + ' ▸</span></div>'; }).join('') + '</div>' +
         (ns.role === 'host' ? '<button class="btn go" style="width:100%;margin-top:12px" data-a="mpstart">▶ Start Online Race</button>' : '') +
         (ns.role !== 'off' ? '<button class="btn sm" style="width:100%;margin-top:8px" data-a="mpleave">Leave Lobby</button>' : '') +
         '</div></div></div></div></section>';
@@ -10620,7 +10897,8 @@ const UI = (() => {
       case 'rallies': Audio2.click(); show('rallies'); break;
       case 'rally': Audio2.click(); show('rally', v != null && v !== '' && !isNaN(+v) ? +v : curCountry); break;
       case 'locked': Audio2.deny(); toast('Finish top ' + UNLOCK_POS + ' in ' + COUNTRIES[+v - 1].name); break;
-      case 'modes': Audio2.click(); show('modes'); break;
+      case 'modes': Audio2.click(); if (v) window._svModesTab = v; show('modes'); break;
+      case 'modetab': Audio2.click(); window._svModesTab = v || 'play'; show('modes'); break;
       case 'formulamode': { Audio2.click(); const gpIds = STAGES.filter(s => s.country && s.country.id === 'gp').map(s => s.id); const fCar = (Save.d.car === 'f1' || Save.d.car === 'fe3') ? Save.d.car : 'f1'; cmLaunch({ name: 'Formula', mode: 'race', pursuit: 0, heat: 1, policeFlash: 0, portalMode: 'map', car: fCar, playlist: gpIds.length ? gpIds : ['gp_br'] }, 0); break; }
         case 'simcademode': { Audio2.click(); const gpIds = STAGES.filter(s => s.country && s.country.id === 'gp').map(s => s.id); customModeCfg = Object.assign({}, customModeCfg, { name: 'SimCade', mode: 'free', pursuit: 0, heat: 1, portalMode: 'map', playlist: gpIds.length ? gpIds : ['gp_br'] }); cmLaunch(customModeCfg, 0); break; }
         case 'quickplay': Audio2.click(); show('quickplay'); break;
@@ -10859,6 +11137,7 @@ const UI = (() => {
     }
     $('h-time').textContent = fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty);
     const kmh = car.speed / 7.5 * 3.6;
+    if (run.state === 'run' && Save.d && Save.d.stats && kmh > (Save.d.stats.topSpeed || 0) && kmh < 520) Save.d.stats.topSpeed = kmh;
     $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
     $('h-gear').textContent = car.vf < -2 ? 'R' : car.gear;
     $('h-prog').firstElementChild.style.width = clamp((car.fi - tr.startI) / (tr.finishI - tr.startI) * 100, 0, 100) + '%';
@@ -11931,7 +12210,7 @@ const UI = (() => {
       const lic = Save.d.license || {};
       const pu = (typeof G !== 'undefined' && G.run && G.run.pursuit) ? G.run.pursuit : null;
       return {
-        isMe: true, name: lic.name || SpeedverseNet.state.name || 'RACER',
+        isMe: true, age: lic.age || '', country: lic.country || 'USA', name: lic.name || SpeedverseNet.state.name || 'RACER',
         tag: lic.tag || 'NLC-01', district: lic.district || 'DT',
         carId: Save.d.car || 'pikku', cred: Save.d.streetCred || 0,
         heatTier: Save.d.heatTier || 0, escapes: Save.d.escapes || 0,
@@ -11947,6 +12226,7 @@ const UI = (() => {
       carId: s.carId || s.car || 'kestrel', cred: s.cr || 0,
       heatTier: s.ht || 0, escapes: s.es || 0,
       liveHeat: s.hs || 0, chaseState: s.cs || 'calm',
+      age: (s.lic && s.lic.ag) || '', country: (s.lic && s.lic.co) || 'USA',
       sheet: null, issued: !!(s.lic && s.lic.q),
     };
   }
@@ -12014,8 +12294,8 @@ const UI = (() => {
     ov.hidden = false;
     ov.innerHTML = '<div class="sv-pc">' +
       '<div class="sv-pc-top"><div style="display:flex;align-items:center;gap:8px">' + svCredCrestSvg(rk.rank.col, p.heatTier, 28) +
-      '<div><div style="font-size:15px;font-weight:800;letter-spacing:.6px">' + String(p.name).replace(/</g, '&lt;') + '</div>' +
-      '<div style="font-size:10px;color:' + rk.rank.col + ';font-weight:700;letter-spacing:.8px">' + rk.rank.name + ' · ' + (p.issued ? 'LICENSED' : 'LEARNER PERMIT') + '</div></div></div>' +
+      '<div><div style="display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800;letter-spacing:.6px">' + svFlagSvg(p.country || 'USA', 22, 14) + '<span>' + String(p.name).replace(/</g, '&lt;') + '</span>' + (p.age ? '<span style="font-size:11px;color:#94a3b8;font-weight:600">(' + String(p.age).slice(0,3) + ')</span>' : '') + '</div>' +
+      '<div style="font-size:10px;color:' + rk.rank.col + ';font-weight:700;letter-spacing:.8px">' + svCountryName(p.country || 'USA').toUpperCase() + ' · ' + rk.rank.name + ' · ' + (p.issued ? 'LICENSED' : 'LEARNER PERMIT') + '</div></div></div>' +
       '<button class="btn sm" data-a="profile_close">✕ Close</button></div>' +
       '<div class="sv-pc-cardbox" id="sv-pc-drag"><canvas id="sv-pc-cv" width="336" height="224"></canvas></div>' +
       '<div style="text-align:center;font-size:9px;color:#64748b;margin-top:4px;letter-spacing:.6px">DRAG TO SPIN 3D SPRITE SHEET · ZERO THREE.JS AT RUNTIME' + (p.sheet ? ' · CUSTOM BAKED' : '') + '</div>' +
@@ -12029,9 +12309,9 @@ const UI = (() => {
       (p.isMe ? (
         '<div class="sv-qlist">' +
           '<div style="font-size:10px;font-weight:800;color:#cbd5e1;letter-spacing:.8px;margin-bottom:2px">LICENSE QUALIFICATION CHECKLIST</div>' +
-          '<div class="sv-qrow ' + (q.stagesOk ? 'ok' : '') + '"><span>' + (q.stagesOk ? '✓' : '○') + ' Complete Basic Rallies</span><b>' + Math.min(q.stagesCleared, q.stagesGoal) + '/' + q.stagesGoal + '</b></div>' +
-          '<div class="sv-qrow ' + (q.medalsOk ? 'ok' : '') + '"><span>' + (q.medalsOk ? '✓' : '○') + ' Earn Any Medal</span><b>' + Math.min(q.medals, q.medalsGoal) + '/' + q.medalsGoal + '</b></div>' +
-          '<div class="sv-qrow ' + (q.gpOk ? 'ok' : '') + '"><span>' + (q.gpOk ? '✓' : '○') + ' Finish a Grand Prix or Escape a Chase</span><b>' + (q.gpOk ? 'DONE' : '0/1') + '</b></div>' +
+          '<div class="sv-qrow ' + (q.rallyOk ? 'ok' : '') + '"><span>' + (q.rallyOk ? '✓' : '○') + ' 1. Rally Qualifier (2 stages + 1 medal)</span><b>' + Math.min(q.rallyCount, 2) + '/2 · ' + q.medals + '★</b></div>' +
+          '<div class="sv-qrow ' + (q.streetOk ? 'ok' : '') + '"><span>' + (q.streetOk ? '✓' : '○') + ' 2. Street Qualifier (1 escape or 150 CRED)</span><b>' + (q.streetOk ? 'DONE' : q.streetCred + '/150') + '</b></div>' +
+          '<div class="sv-qrow ' + (q.gpOk ? 'ok' : '') + '"><span>' + (q.gpOk ? '✓' : '○') + ' 3. Grand Prix Qualifier (1 GP finish)</span><b>' + Math.min(q.gpCount, 1) + '/1</b></div>' +
         '</div>' +
         '<button class="btn ' + (q.qualified ? 'go' : '') + '" style="width:100%" data-a="license_studio">' + (p.issued ? '✎ Customize &amp; Re-Bake 3D License' : (q.qualified ? '★ Issue &amp; Bake Official 3D License' : 'Preview License Studio (Qualify to Apply)')) + '</button>'
       ) : '') +
@@ -12055,6 +12335,95 @@ const UI = (() => {
       document.head.appendChild(sc); setTimeout(() => res(window.THREE || null), 4500);
     });
   }
+  function svPixelatePhoto(imgEl, outW, outH, pixelSize, edgeStrength, THREE) {
+    // Modeled directly on Three.js retro_rendering.js / webgpu_postprocessing_retro RetroShader (pixel grid + ordered Bayer 4x4 dither + 16-bit color quantize + CRT scanlines + Sobel edge outline)
+    const pw = Math.max(12, Math.round(outW / Math.max(2, pixelSize || 5)));
+    const ph = Math.max(12, Math.round(outH / Math.max(2, pixelSize || 5)));
+    const srcCv = makeCanvas(outW, outH), sx = srcCv.getContext('2d');
+    const iw = imgEl.naturalWidth || imgEl.width || 1, ih = imgEl.naturalHeight || imgEl.height || 1;
+    const sc = Math.max(outW / iw, outH / ih), dw = iw * sc, dh = ih * sc;
+    sx.drawImage(imgEl, (outW - dw) * 0.5, (outH - dh) * 0.5, dw, dh);
+    const out = makeCanvas(outW, outH), ox = out.getContext('2d');
+    ox.imageSmoothingEnabled = false;
+    // WebGL shader path using Three.js when available (disposed cleanly right after render)
+    if (THREE) {
+      try {
+        const gcv = makeCanvas(outW, outH);
+        const rr = new THREE.WebGLRenderer({ canvas: gcv, alpha: false, antialias: false, preserveDrawingBuffer: true });
+        rr.setSize(outW, outH, false);
+        const tex = new THREE.CanvasTexture(srcCv);
+        tex.minFilter = THREE.NearestFilter; tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+        const mat = new THREE.ShaderMaterial({
+          uniforms: {
+            tDiffuse: { value: tex },
+            uRes: { value: new THREE.Vector2(pw, ph) },
+            uEdge: { value: edgeStrength == null ? 0.45 : edgeStrength },
+          },
+          vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
+          fragmentShader: [
+            'uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uEdge; varying vec2 vUv;',
+            'float luma(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }',
+            'void main(){',
+            '  vec2 q = (floor(vUv * uRes) + 0.5) / uRes;',
+            '  vec2 tx = 1.0 / uRes;',
+            '  vec3 c = texture2D(tDiffuse, q).rgb;',
+            '  float lN = luma(texture2D(tDiffuse, q + vec2(0.0, tx.y)).rgb);',
+            '  float lS = luma(texture2D(tDiffuse, q - vec2(0.0, tx.y)).rgb);',
+            '  float lE = luma(texture2D(tDiffuse, q + vec2(tx.x, 0.0)).rgb);',
+            '  float lW = luma(texture2D(tDiffuse, q - vec2(tx.x, 0.0)).rgb);',
+            '  float gx = lE - lW, gy = lN - lS;',
+            '  float edge = clamp(length(vec2(gx, gy)) * 2.4 * uEdge, 0.0, 1.0);',
+            '  // Ordered Bayer 4x4 dither matrix (retro_rendering.js / retroPass style)',
+            '  float bx = mod(floor(vUv.x * uRes.x), 4.0);',
+            '  float by = mod(floor(vUv.y * uRes.y), 4.0);',
+            '  float bIdx = by * 4.0 + bx;',
+            '  float bM = 0.0;',
+            '  if (bIdx < 0.5) bM = 0.0; else if (bIdx < 1.5) bM = 8.0; else if (bIdx < 2.5) bM = 2.0; else if (bIdx < 3.5) bM = 10.0;',
+            '  else if (bIdx < 4.5) bM = 12.0; else if (bIdx < 5.5) bM = 4.0; else if (bIdx < 6.5) bM = 14.0; else if (bIdx < 7.5) bM = 6.0;',
+            '  else if (bIdx < 8.5) bM = 3.0; else if (bIdx < 9.5) bM = 11.0; else if (bIdx < 10.5) bM = 1.0; else if (bIdx < 11.5) bM = 9.0;',
+            '  else if (bIdx < 12.5) bM = 15.0; else if (bIdx < 13.5) bM = 7.0; else if (bIdx < 14.5) bM = 13.0; else bM = 5.0;',
+            '  float bayer = (bM / 16.0 - 0.5) * 0.08;',
+            '  // 16-bit style palette color quantization + subtle CRT scanlines',
+            '  c = clamp(floor((c + bayer) * 12.0 + 0.5) / 12.0, 0.0, 1.0);',
+            '  float scan = sin(q.y * uRes.y * 3.14159) * 0.055;',
+            '  c -= scan;',
+            '  float rim = smoothstep(0.18, 0.55, gy) * uEdge * 0.14;',
+            '  c = mix(c + rim, vec3(0.03, 0.04, 0.08), smoothstep(0.24, 0.72, edge));',
+            '  gl_FragColor = vec4(c, 1.0);',
+            '}',
+          ].join('\n'),
+        });
+        const sc3 = new THREE.Scene(), cm3 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        sc3.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
+        rr.render(sc3, cm3);
+        ox.drawImage(gcv, 0, 0, outW, outH);
+        tex.dispose(); mat.dispose(); rr.dispose(); rr.forceContextLoss();
+        return out;
+      } catch (_) {}
+    }
+    // Exact offline Canvas2D fallback (pixel grid + luminance Sobel edge + Bayer 4x4 quantize)
+    const low = makeCanvas(pw, ph), lx = low.getContext('2d');
+    lx.imageSmoothingEnabled = false;
+    lx.drawImage(srcCv, 0, 0, pw, ph);
+    const im = lx.getImageData(0, 0, pw, ph), d = im.data, copy = new Uint8ClampedArray(d);
+    const B = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+    const es = edgeStrength == null ? 0.45 : edgeStrength;
+    const lum = (x, y) => { x = clamp(x, 0, pw - 1); y = clamp(y, 0, ph - 1); const i = (y * pw + x) * 4; return (copy[i] * 0.299 + copy[i+1] * 0.587 + copy[i+2] * 0.114) / 255; };
+    for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) {
+      const i = (y * pw + x) * 4;
+      const gx = lum(x + 1, y) - lum(x - 1, y), gy = lum(x, y + 1) - lum(x, y - 1);
+      const edge = clamp(Math.hypot(gx, gy) * 2.3 * es, 0, 1);
+      const t = (B[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * 18;
+      let r = clamp(Math.round((copy[i] + t) / 24) * 24, 0, 255);
+      let g = clamp(Math.round((copy[i+1] + t) / 24) * 24, 0, 255);
+      let b = clamp(Math.round((copy[i+2] + t) / 24) * 24, 0, 255);
+      if (edge > 0.28) { const k = 1 - clamp((edge - 0.28) * 1.4, 0, 0.88); r = Math.round(r * k); g = Math.round(g * k); b = Math.round(b * k); }
+      d[i] = r; d[i+1] = g; d[i+2] = b; d[i+3] = 255;
+    }
+    lx.putImageData(im, 0, 0);
+    ox.drawImage(low, 0, 0, outW, outH);
+    return out;
+  }
   function svMakeFaceCanvas(cfg, isBack) {
     const W = 480, H = 300, cv = makeCanvas(W, H), x = cv.getContext('2d');
     const baseImg = isBack ? _licBackImg : _licFrontImg;
@@ -12062,19 +12431,28 @@ const UI = (() => {
     const ac = ({ cyan: '#38bdf8', gold: '#facc15', emerald: '#34d399', crimson: '#fb7185' })[cfg.foil] || '#38bdf8';
     const rk = svCredRank(Save.d.streetCred || 0);
     if (!isBack) {
-      if (typeof drawStackLive === 'function' && CAR_BY_ID[cfg.carId]) {
+      x.save(); x.beginPath(); x.roundRect(38, 92, 118, 140, 12); x.clip();
+      x.fillStyle = '#0b1220'; x.fillRect(38, 92, 118, 140);
+      if (cfg.photoCanvas) {
+        x.imageSmoothingEnabled = false;
+        x.drawImage(cfg.photoCanvas, 38, 92, 118, 140);
+      } else if (typeof drawStackLive === 'function' && CAR_BY_ID[cfg.carId]) {
         const cm = carModel(cfg.carId, Save.d.paint[cfg.carId] || 0);
-        if (cm) { x.save(); x.beginPath(); x.roundRect(38, 92, 118, 140, 12); x.clip(); drawStackLive(x, cm, 97, 168, -0.45, { scale: 2.35 }); x.restore(); }
+        if (cm) drawStackLive(x, cm, 97, 168, -0.45, { scale: 2.35 });
       }
+      x.restore();
+      x.strokeStyle = ac; x.lineWidth = 2.5; x.beginPath(); x.roundRect(38, 92, 118, 140, 12); x.stroke();
       x.fillStyle = ac; x.font = 'bold 20px monospace'; x.fillText('NEW LIBERTY DMV · SPEEDVERSE', 26, 44);
-      x.fillStyle = '#f8fafc'; x.font = 'bold 30px monospace'; x.fillText(String(cfg.name || 'RACER').toUpperCase().slice(0, 12), 182, 148);
-      x.fillStyle = rk.rank.col; x.font = 'bold 17px monospace'; x.fillText(rk.rank.name, 182, 182);
-      x.fillStyle = '#e2e8f0'; x.font = 'bold 16px monospace'; x.fillText((Save.d.streetCred || 0) + ' CRED  ' + '★'.repeat(Math.min(5, Save.d.heatTier || 0)), 182, 214);
-      x.fillStyle = ac; x.font = 'bold 14px monospace'; x.fillText(String(cfg.tag || 'NLC-01').toUpperCase() + '  ·  ' + cfg.district, 182, 246);
+      x.fillStyle = '#f8fafc'; x.font = 'bold 29px monospace'; x.fillText(String(cfg.name || 'RACER').toUpperCase().slice(0, 12), 182, 138);
+      x.fillStyle = rk.rank.col; x.font = 'bold 16px monospace'; x.fillText(rk.rank.name + (cfg.age ? '  ·  AGE ' + String(cfg.age).slice(0, 3) : ''), 182, 170);
+      x.fillStyle = '#e2e8f0'; x.font = 'bold 16px monospace'; x.fillText((Save.d.streetCred || 0) + ' CRED  ' + '★'.repeat(Math.min(5, Save.d.heatTier || 0)), 182, 204);
+      x.fillStyle = ac; x.font = 'bold 14px monospace'; x.fillText(String(cfg.tag || 'NLC-01').toUpperCase() + '  ·  ' + cfg.district + '  ·  ' + String(cfg.country || 'USA').toUpperCase(), 182, 238);
+      if (typeof svDrawFlag === 'function') svDrawFlag(x, cfg.country || 'USA', W - 76, 22, 48, 32);
     } else {
+      if (typeof svDrawFlag === 'function') svDrawFlag(x, cfg.country || 'USA', W / 2 - 26, 98, 52, 34);
       x.fillStyle = '#0f172a'; x.font = 'bold 20px monospace'; x.textAlign = 'center';
-      x.fillText(String(cfg.name || 'RACER').toUpperCase().slice(0, 16) + ' · ' + String(cfg.tag || 'NLC-01').toUpperCase(), W / 2, 158);
-      x.fillStyle = '#cbd5e1'; x.font = 'bold 12px monospace'; x.fillText('ESCAPES: ' + (Save.d.escapes || 0) + '   ·   IRON WILL INTERACTIVE', W / 2, 206);
+      x.fillText(String(cfg.name || 'RACER').toUpperCase().slice(0, 16) + (cfg.age ? ' (' + cfg.age + ')' : '') + ' · ' + String(cfg.tag || 'NLC-01').toUpperCase(), W / 2, 162);
+      x.fillStyle = '#cbd5e1'; x.font = 'bold 12px monospace'; x.fillText(svCountryName(cfg.country || 'USA').toUpperCase() + '   ·   ESCAPES: ' + (Save.d.escapes || 0), W / 2, 206);
     }
     return cv;
   }
@@ -12105,19 +12483,33 @@ const UI = (() => {
     const ov = $('sv-studio-ov'); if (!ov) return;
     _svStudioOpenerKey = svFocusKeyOf(document.querySelector('.sv-pad-focus') || document.activeElement);
     const q = svQualificationStatus(), lic = Save.d.license || {};
-    const cfg = { name: lic.name || SpeedverseNet.state.name || 'RACER', tag: lic.tag || 'NLC-01', district: lic.district || 'DT', foil: lic.foil || 'cyan', carId: lic.carId || Save.d.car || 'pikku' };
+    const cfg = { name: lic.name || SpeedverseNet.state.name || 'RACER', age: lic.age || '', country: lic.country || 'USA', tag: lic.tag || 'NLC-01', district: lic.district || 'DT', foil: lic.foil || 'cyan', carId: lic.carId || Save.d.car || 'pikku', photo: lic.photo || null, photoCanvas: null, pxSize: 5, pxEdge: 0.45 };
     ov.hidden = false;
     ov.innerHTML = '<div class="sv-pc">' +
       '<div class="sv-pc-top"><b>Driver License 3D Studio</b><button class="btn sm" data-a="studio_close">✕ Close</button></div>' +
-      '<div style="font-size:10px;color:#38bdf8;margin-bottom:8px" id="sv-st-mode">Loading Three.js baker (auto-disposes after Apply)…</div>' +
+      '<div style="font-size:10px;color:#38bdf8;margin-bottom:8px" id="sv-st-mode">Loading Three.js pixelation baker (auto-disposes after Apply)…</div>' +
       '<div class="sv-pc-cardbox"><canvas id="sv-st-cv" width="336" height="224"></canvas></div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+      '<div style="display:grid;grid-template-columns:1.2fr .6fr 1fr;gap:8px;margin-top:10px">' +
         '<label style="font-size:10px;color:#94a3b8">Name<input id="st-nm" maxlength="12" value="' + String(cfg.name).replace(/"/g, '&quot;') + '" style="width:100%;margin-top:2px"></label>' +
-        '<label style="font-size:10px;color:#94a3b8">Callsign / Tag<input id="st-tg" maxlength="8" value="' + String(cfg.tag).replace(/"/g, '&quot;') + '" style="width:100%;margin-top:2px"></label>' +
-        '<label style="font-size:10px;color:#94a3b8">District<select id="st-ds" style="width:100%;margin-top:2px">' + ['DT','SL','HB','WL','SU','CN','TN'].map(d => '<option' + (cfg.district===d?' selected':'') + '>' + d + '</option>').join('') + '</select></label>' +
-        '<label style="font-size:10px;color:#94a3b8">Foil Edge<select id="st-fl" style="width:100%;margin-top:2px">' + ['cyan','gold','emerald','crimson'].map(f => '<option value="' + f + '"' + (cfg.foil===f?' selected':'') + '>' + f.toUpperCase() + '</option>').join('') + '</select></label>' +
+        '<label style="font-size:10px;color:#94a3b8">Age<input id="st-age" type="number" min="10" max="99" placeholder="21" value="' + String(cfg.age).replace(/"/g, '&quot;') + '" style="width:100%;margin-top:2px"></label>' +
+        '<label style="font-size:10px;color:#94a3b8">Callsign<input id="st-tg" maxlength="8" value="' + String(cfg.tag).replace(/"/g, '&quot;') + '" style="width:100%;margin-top:2px"></label>' +
       '</div>' +
-      '<button class="btn go" id="st-bake" style="width:100%;margin-top:12px"' + (q.qualified ? '' : ' disabled') + '>' + (q.qualified ? '★ Apply &amp; Bake 24-Frame Sprite Sheet (Dispose Three.js)' : 'Complete Qualification Checklist to Apply') + '</button>' +
+      '<div style="display:grid;grid-template-columns:1.4fr .75fr .85fr;gap:8px;margin-top:8px">' +
+        '<label style="font-size:10px;color:#94a3b8">Nation <span id="st-flag-prev">' + svFlagSvg(cfg.country, 20, 13) + '</span><select id="st-ctry" style="width:100%;margin-top:2px">' + SV_COUNTRIES.map(c => '<option value="' + c[0] + '"' + (cfg.country===c[0]?' selected':'') + '>' + c[0] + ' · ' + c[1] + '</option>').join('') + '</select></label>' +
+        '<label style="font-size:10px;color:#94a3b8">District<select id="st-ds" style="width:100%;margin-top:2px">' + ['DT','SL','HB','WL','SU','CN','TN'].map(d => '<option' + (cfg.district===d?' selected':'') + '>' + d + '</option>').join('') + '</select></label>' +
+        '<label style="font-size:10px;color:#94a3b8">Foil<select id="st-fl" style="width:100%;margin-top:2px">' + ['cyan','gold','emerald','crimson'].map(f => '<option value="' + f + '"' + (cfg.foil===f?' selected':'') + '>' + f.toUpperCase() + '</option>').join('') + '</select></label>' +
+      '</div>' +
+      '<div style="margin-top:8px;padding:8px;border-radius:8px;background:rgba(8,14,26,.78);border:1px solid rgba(56,189,248,.22)">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">' +
+          '<label class="btn sm" style="padding:4px 10px;min-height:30px;font-size:13px">📷 Upload Photo<input id="st-photo" type="file" accept="image/*" hidden></label>' +
+          '<button type="button" class="btn sm" id="st-photo-clr" style="padding:4px 8px;min-height:30px;font-size:12px">Use Car Sprite</button>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">' +
+          '<label style="font-size:9px;color:#94a3b8">Pixel Size (<b id="st-px-v">5</b>)<input id="st-px" type="range" min="2" max="10" step="1" value="5" style="width:100%"></label>' +
+          '<label style="font-size:9px;color:#94a3b8">Edge Outline (<b id="st-edge-v">0.45</b>)<input id="st-edge" type="range" min="0" max="1" step="0.05" value="0.45" style="width:100%"></label>' +
+        '</div>' +
+      '</div>' +
+      '<button class="btn go" id="st-bake" style="width:100%;margin-top:10px"' + (q.qualified ? '' : ' disabled') + '>' + (q.qualified ? '★ Apply &amp; Bake 24-Frame Sprite Sheet' : 'Complete Rally → Street → GP to Apply') + '</button>' +
     '</div>';
     if (_svPadActiveUI) { const fb = ov.querySelector('#st-nm') || ov.querySelector('[data-a="studio_close"]'); if (fb) svApplyPadFocus(fb, false); }
     if (typeof svUpdatePadBar === 'function') svUpdatePadBar();
@@ -12159,9 +12551,42 @@ const UI = (() => {
         if (edgeMat) edgeMat.color.setHex(foilHex[cfg.foil] || 0x38bdf8);
       }
     };
-    ['st-nm','st-tg','st-ds','st-fl'].forEach(id => {
+    let _rawPhotoImg = null;
+    const applyPhotoPixel = () => {
+      if (!_rawPhotoImg) { cfg.photoCanvas = null; refreshTex(); return; }
+      cfg.photoCanvas = svPixelatePhoto(_rawPhotoImg, 118, 140, cfg.pxSize, cfg.pxEdge, THREE);
+      try { cfg.photo = cfg.photoCanvas.toDataURL('image/webp', 0.85); } catch (_) {}
+      refreshTex();
+    };
+    if (cfg.photo) {
+      const pi = new Image();
+      pi.onload = () => { const c = makeCanvas(118, 140), cx = c.getContext('2d'); cx.imageSmoothingEnabled = false; cx.drawImage(pi, 0, 0, 118, 140); cfg.photoCanvas = c; _rawPhotoImg = pi; refreshTex(); };
+      pi.src = cfg.photo;
+    }
+    const phIn = $('st-photo'), phClr = $('st-photo-clr'), pxEl = $('st-px'), edEl = $('st-edge');
+    if (phIn) phIn.onchange = () => {
+      const f = phIn.files && phIn.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => { _rawPhotoImg = im; applyPhotoPixel(); toast('Photo retro-pixelated with edge shader!'); };
+        im.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+    if (phClr) phClr.onclick = () => { _rawPhotoImg = null; cfg.photo = null; cfg.photoCanvas = null; refreshTex(); };
+    if (pxEl) pxEl.addEventListener('input', () => { cfg.pxSize = +pxEl.value; if ($('st-px-v')) $('st-px-v').textContent = pxEl.value; applyPhotoPixel(); });
+    if (edEl) edEl.addEventListener('input', () => { cfg.pxEdge = +edEl.value; if ($('st-edge-v')) $('st-edge-v').textContent = edEl.value; applyPhotoPixel(); });
+    ['st-nm','st-age','st-ctry','st-tg','st-ds','st-fl'].forEach(id => {
       const el = $(id); if (!el) return;
-      const sync = () => { cfg.name = $('st-nm').value || 'RACER'; cfg.tag = $('st-tg').value || 'NLC-01'; cfg.district = $('st-ds').value; cfg.foil = $('st-fl').value; refreshTex(); };
+      const sync = () => {
+        cfg.name = $('st-nm').value || 'RACER';
+        cfg.age = ($('st-age') && $('st-age').value) ? String($('st-age').value).slice(0, 3) : '';
+        cfg.country = ($('st-ctry') && $('st-ctry').value) || 'USA';
+        cfg.tag = $('st-tg').value || 'NLC-01'; cfg.district = $('st-ds').value; cfg.foil = $('st-fl').value;
+        if ($('st-flag-prev')) $('st-flag-prev').innerHTML = svFlagSvg(cfg.country, 20, 13);
+        refreshTex();
+      };
       el.addEventListener('input', sync); el.addEventListener('change', sync);
     });
     const renderOne = (outCv, a) => {
@@ -12174,7 +12599,7 @@ const UI = (() => {
     if (bakeBtn && q.qualified) bakeBtn.onclick = () => {
       const sheet = makeCanvas(LIC_COLS * LIC_FW, 4 * LIC_FH), sx = sheet.getContext('2d'), fr = makeCanvas(LIC_FW, LIC_FH);
       for (let i = 0; i < LIC_FRAMES; i++) { renderOne(fr, (i / LIC_FRAMES) * TAU); sx.drawImage(fr, (i % LIC_COLS) * LIC_FW, ((i / LIC_COLS) | 0) * LIC_FH); }
-      Save.d.license = { issued: true, name: cfg.name, tag: cfg.tag, district: cfg.district, foil: cfg.foil, carId: cfg.carId, sheet: sheet.toDataURL('image/webp', 0.85), issuedAt: Date.now() };
+      Save.d.license = { issued: true, name: cfg.name, age: cfg.age, country: cfg.country || 'USA', tag: cfg.tag, district: cfg.district, foil: cfg.foil, carId: cfg.carId, photo: cfg.photo || null, sheet: sheet.toDataURL('image/webp', 0.85), issuedAt: Date.now() };
       SpeedverseNet.state.name = cfg.name; Save.store();
       if (SpeedverseNet.publishCred) SpeedverseNet.publishCred();
       svCloseLicenseStudio(); toast('Driver License baked to 24-frame sprite sheet! Three.js unloaded.'); svOpenProfileCard('me');
@@ -12258,7 +12683,7 @@ const UI = (() => {
     else {
       items = [['<b>' + mv + '</b> Move'], ['<b>' + ok + '</b> Select']];
       if (scope.screen !== 'title') items.push(['<b>' + bk + '</b> ' + (scope.screen === 'pause' ? 'Resume' : 'Back')]);
-      if (scope.screen === 'controls') items.push(['<b>' + tb + '</b> Tab']);
+      if (scope.screen === 'controls' || scope.screen === 'modes') items.push(['<b>' + tb + '</b> Tabs']);
       else if (scope.screen === 'garage') items.push(['<b>' + tb + '</b> Car']);
       else if (scope.screen === 'pause') items.push(['<b>' + tb + '</b> Radio']);
       else if (scope.screen === 'builder' || scope.screen === 'quickplay' || scope.screen === 'custom' || scope.screen === 'online') items.push(['<b>' + tb + '</b> Section']);
@@ -12431,6 +12856,12 @@ const UI = (() => {
       const nxt = order[(cur + dir + order.length) % order.length];
       act('ctrltab', nxt);
       return;
+    }
+    if (sc === 'modes') {
+      const order = ['play', 'stats', 'goals'];
+      const cur = order.indexOf(window._svModesTab || 'play');
+      window._svModesTab = order[(cur + dir + order.length) % order.length];
+      Audio2.click(); show('modes'); return;
     }
     if (sc === 'garage') { act(dir > 0 ? 'gnext' : 'gprev'); return; }
     if (sc === 'pause') { act(dir > 0 ? 'radionext' : 'radioprev'); return; }
@@ -12678,6 +13109,12 @@ const UI = (() => {
         if (e.code === 'Enter') { SpeedverseNet.sendChat(chatIn.value); chatIn.value = ''; chatIn.hidden = true; chatIn.blur(); }
         else if (e.code === 'Escape') { chatIn.hidden = true; chatIn.blur(); }
         return;
+      }
+      if (spvScreen === 'modes' && (e.code === 'KeyQ' || e.code === 'BracketLeft' || e.code === 'KeyE' || e.code === 'BracketRight')) {
+        const order = ['play', 'stats', 'goals'], cur = order.indexOf(window._svModesTab || 'play');
+        const dir = (e.code === 'KeyQ' || e.code === 'BracketLeft') ? -1 : 1;
+        window._svModesTab = order[(cur + dir + order.length) % order.length];
+        Audio2.click(); show('modes'); return;
       }
       if (e.code === 'Escape' && spvScreen === 'controls' && window._svRemapKey) { window._svRemapKey = null; show('controls', window._svCtrlFrom || 'settings'); toast('Remap cancelled'); return; }
       if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) { _svPadActiveUI = false; pause(); } else if (G.state === 'paused' && spvScreen === 'pause') resume(); else if (!$('sv-studio-ov').hidden) svCloseLicenseStudio(); else if (!$('sv-profile-ov').hidden) svCloseProfileCard(); else if (spvScreen && spvScreen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }

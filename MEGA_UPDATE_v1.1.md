@@ -210,10 +210,19 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 17. v1.1.9 Menu Tabs, All-Time Stats, 3-Tier Goals & Retro Driver License
+
+- **Top Menu Tabs (`PLAY` | `STATS` | `GOALS`)** — Placed right next to **Play Speedverse**, fully navigable via mouse, keyboard (`Q`/`E` or `[`/`]`), and every controller (`LB`/`RB`, `L1`/`R1`, `SL`/`SR`, including singular Left/Right Joy-Cons!).
+- **All-Time Global Stats Dashboard (`STATS`)** — 12-card telemetry grid tracking Tracks Cleared, Medals (G/S/B), Wins & Podiums, Total Distance, Race Time, Clean Runs, Top Speed record, Street Cred & Rank, Police Escapes, Portals Traversed, Total Airtime, Collisions/Resets, Credits Earned, and Favorite Ride.
+- **3-Tier Qualification Ladder & Objectives (`GOALS`)** — Progress cleanly through **01 Rally Qualifier** (2 stages + 1 medal) → **02 Street Qualifier** (New Liberty escape or `150` CRED) → **03 Grand Prix Qualifier** (1 GP finish) to unlock the official 3D Driver's License, plus 6 milestone objectives with progress bars and quick-launch buttons.
+- **License Studio: Age, 44 Vector Nation Flags & `retro_rendering.js` Photo Shader** — Add your **Age**, pick from **44 drawn vector nation flags** (USA, Pakistan, UK, Japan, Brazil, Germany, Mexico, Saudi Arabia, Finland, and more — no broken OS emojis, synced live over PeerJS and shown on cards & online lobbies), and upload a **driver photo** processed through a Three.js **`retro_rendering.js` / `retroPass`-style WebGL shader** (pixel grid, true ordered Bayer 4×4 matrix dither, 16-bit color quantization, CRT scanlines, and Sobel edge outlines, with exact Canvas2D offline fallback).
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.1.8** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.1.9** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.1.8 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.1.9 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
