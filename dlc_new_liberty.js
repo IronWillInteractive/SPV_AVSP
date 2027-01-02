@@ -65,11 +65,12 @@
 
   // Animated sprite boat lanes in Harbor (HB) and Florida Wetlands (WL)
   const BOAT_LANES = [
-    { biome: 'HB', x0: -1620, y0: -2220, x1: 1620, y1: -2220, speed: 58, col: 0xf8fafc, stripe: 0xef4444 },
-    { biome: 'HB', x0: 1580,  y0: -2060, x1: -1580, y1: -2060, speed: 46, col: 0xe2e8f0, stripe: 0x0ea5e9 },
-    { biome: 'HB', x0: -1200, y0: -2360, x1: 1200, y1: -2360, speed: 68, col: 0xfef3c7, stripe: 0x1e293b },
-    { biome: 'WL', x0: -1020, y0: 1480,  x1: 320,  y1: 1480,  speed: 44, col: 0xf8fafc, stripe: 0x22c55e },
-    { biome: 'WL', x0: 260,   y0: 1780,  x1: -1080, y1: 1780, speed: 52, col: 0xe0f2fe, stripe: 0xf97316 },
+    // Real North Harbor (HB, cy = -4 -> y around -256,000)
+    { biome: 'HB', x0: -24000, y0: -256000, x1: 24000,  y1: -256000, speed: 62, col: 0xf8fafc, stripe: 0xef4444 },
+    { biome: 'HB', x0: 24000,  y0: -264000, x1: -24000, y1: -264000, speed: 50, col: 0xe2e8f0, stripe: 0x0ea5e9 },
+    // Real South Florida Wetlands (WL, cy = +3 -> y around +192,000)
+    { biome: 'WL', x0: -28000, y0: 192000,  x1: 28000,  y1: 192000,  speed: 48, col: 0xf8fafc, stripe: 0x22c55e },
+    { biome: 'WL', x0: 28000,  y0: 198000,  x1: -28000, y1: 198000,  speed: 54, col: 0xe0f2fe, stripe: 0xf97316 },
   ];
 
   // Handcrafted landmark descriptors (Golden Gate Bridge, Downtown Banks, Rail Yard, etc.)
@@ -79,13 +80,15 @@
     { id: 'central_park', name: 'Liberty Park', x: 280, y: 280, w: 320, h: 320, col: 0x22c55e },
   ];
 
-  // Police Pursuit v1.0 tuning (global cap = 10, direct tail <= 3, overflow roles)
+  // Police Pursuit v2.0 (NFS-style fair cap: calm Heat 0 start, max 3 chasing cops total, tactical roles!)
   const PURSUIT_CFG = {
-    maxActiveTotal: 10,
+    maxActiveTotal: 3,
     directTailCap: 3,
-    byHeat: [2, 2, 4, 6, 8, 10], // index = wantedStars 0..5
-    offGridSpawnMul: 0.22,
+    byHeat: [0, 1, 2, 3, 3, 3], // index = wantedStars 0..5 (Heat 0 = calm patrol!)
+    offGridSpawnMul: 0.45,
     offGridSightMul: 0.55,
+    cooldownSec: 14.0,
+    coverCooldownMul: 1.65,
   };
 
   root.SV_DLC_NLC = {

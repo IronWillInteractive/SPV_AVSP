@@ -10,12 +10,12 @@
 
 <p>
   <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Windows%20(.exe)-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Latest for Windows" /></a>
-  <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.0.0_all.deb"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Linux%20(.deb)-0078d4?style=for-the-badge&logo=linux&logoColor=white" alt="Download Latest for Linux" /></a>
+  <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.1.0_all.deb"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Linux%20(.deb)-0078d4?style=for-the-badge&logo=linux&logoColor=white" alt="Download Latest for Linux" /></a>
 </p>
 <p>
   <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe">Download Latest for Windows (.exe — Single File)</a></strong>
   &nbsp;•&nbsp;
-  <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.0.0_all.deb">Download Latest for Linux (.deb — Ubuntu / Debian / Mint)</a></strong>
+  <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.1.0_all.deb">Download Latest for Linux (.deb — Ubuntu / Debian / Mint)</a></strong>
   &nbsp;•&nbsp;
   <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest">All Releases</a></strong>
   &nbsp;•&nbsp;
@@ -42,7 +42,7 @@
   <a href="https://ironwillinteractive.github.io/SPV_AVSP/"><img src="https://img.shields.io/badge/Audio-GTA%20Radio%20%2B%20DMCA%20Safe-a855f7?style=flat-square" alt="GTA Radio" /></a>
 </p>
 
-**[Launch Game](https://ironwillinteractive.github.io/SPV_AVSP/)** · **[Interlago Paulista](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_br)** · **[Al-Dira E-Circuit](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_ad)** · **[Shakir Desert Ring](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_bh)** · **[Sol Azteca Circuit](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_mx)** · **[Lone Star Apex](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_tx)**
+**[Launch Game](https://ironwillinteractive.github.io/SPV_AVSP/)** · **[New Liberty Metropolis](https://ironwillinteractive.github.io/SPV_AVSP/?gp=pursuit_nyc)** · **[Interlago Paulista](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_br)** · **[Al-Dira E-Circuit](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_ad)** · **[Shakir Desert Ring](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_bh)** · **[Sol Azteca Circuit](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_mx)** · **[Lone Star Apex](https://ironwillinteractive.github.io/SPV_AVSP/?gp=gp_tx)**
 
 </div>
 
@@ -50,6 +50,7 @@
 
 ## Table of Contents
 
+- [Mega Update v1.1.0 (More Info)](MEGA_UPDATE_v1.1.md)
 - [Overview](#overview)
 - [Desktop Launchers (Windows & Debian Linux)](#desktop-launchers-windows--debian-linux)
 - [Screenshots & 1:1 Blender Circuits](#screenshots--11-blender-circuits)
@@ -65,6 +66,11 @@
 - [Credits & Ownership](#credits--ownership)
 
 ---
+
+> ### Mega Update v1.1.0 Is Live
+> **New Liberty Open-World Metropolis**, **100 distinct 3D skyscrapers + 4 landmarks**, **NFS-style calm Heat-0 pursuit (max 3 units)** with **Variant A directional awareness arcs**, **Chopper 7 LOS evasion & Street Cred**, **building-occluded voxel light cones**, **continuous day/night + sleet/weather**, **vehicle color isolation**, **dual-harmonic sirens & rotor audio**, **3D Bayer-dithered Driver's License Profile Card w/ PeerJS sync**, **adaptive per-player controller hints**, **New Liberty auto-music routing**, and **proprietary legal licensing**.
+>
+> **[More Info — Read the Full Mega Update v1.1.0 Feature List →](MEGA_UPDATE_v1.1.md)**
 
 ## Overview
 
@@ -82,7 +88,7 @@ The **entire game runs seamlessly across both Windows and Linux (specifically De
 | Platform | Package | Install / Run |
 | :--- | :--- | :--- |
 | **Windows 10/11** | **[`SpeedverseLight-AdvanceSP-Windows.exe`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe)** | Double-click to open the branded launcher with built-in GitHub update check & `PLAY NOW` button (opens in a borderless desktop app window with the real in-game icon). |
-| **Debian / Ubuntu / Mint / Pop!_OS / SteamOS** | **[`speedverse-light-advance-sp_1.0.0_all.deb`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.0.0_all.deb)** | `sudo dpkg -i speedverse-light-advance-sp_1.0.0_all.deb` — adds the `512×512` app icon & menu shortcut and launches directly in Chromium/Chrome/Brave app mode. |
+| **Debian / Ubuntu / Mint / Pop!_OS / SteamOS** | **[`speedverse-light-advance-sp_1.1.0_all.deb`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.1.0_all.deb)** | `sudo dpkg -i speedverse-light-advance-sp_1.1.0_all.deb` — adds the `512×512` app icon & menu shortcut and launches directly in Chromium/Chrome/Brave app mode. |
 | **Any Browser** | **[`ironwillinteractive.github.io/SPV_AVSP`](https://ironwillinteractive.github.io/SPV_AVSP/)** | Zero install — play directly online with automatic updates. |
 
 > Both desktop launchers stream the live edition directly from GitHub Pages, so every track update, car tweak, radio station, and multiplayer fix arrives **automatically** with no manual re-installs.

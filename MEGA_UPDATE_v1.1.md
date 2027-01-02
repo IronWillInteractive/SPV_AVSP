@@ -1,0 +1,183 @@
+<div align="center">
+
+# SPEEDVERSE LIGHT — ADVANCE SP EDITION
+## MEGA UPDATE v1.1.0 — Full Feature List & Polish Pass
+
+**New Liberty Open-World Metropolis · 100 Distinct Skyscrapers · NFS-Style Pursuit & Street Cred · 3D Retro Driver's License · Building-Occluded Voxel Lighting · Continuous Day/Night & Weather · Adaptive Per-Controller Hints**
+
+*Owner: Iron Will Interactive (`gamedev44`) • Powered by Bismuth Lite*
+
+**[← Back to Main README](README.md)** · **[Play Live on GitHub Pages](https://ironwillinteractive.github.io/SPV_AVSP/)** · **[Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+
+</div>
+
+---
+
+Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub release — built to Iron Will Interactive standards across rendering, gameplay, physics, audio, multiplayer, and cross-platform packaging.
+
+---
+
+## Table of Contents
+
+- [1. New Liberty Open-World Metropolis (`dlc_new_liberty.js`)](#1-new-liberty-open-world-metropolis)
+- [2. 100 Distinct 3D Skyscrapers & 4 Hero Landmarks](#2-100-distinct-3d-skyscrapers--4-hero-landmarks)
+- [3. Refined Biomes, Ground Shaders, Water & Boats](#3-refined-biomes-ground-shaders-water--boats)
+- [4. Building-Occluded Voxel Light Cones & Vehicle Color Isolation](#4-building-occluded-voxel-light-cones--vehicle-color-isolation)
+- [5. Continuous Day/Night Cycle & Stylized AAA Weather](#5-continuous-daynight-cycle--stylized-aaa-weather)
+- [6. NFS-Style Pursuit AI, Variant A Awareness Arcs & Street Cred](#6-nfs-style-pursuit-ai-variant-a-awareness-arcs--street-cred)
+- [7. Cop Sirens & Helicopter Chopper Audio Overhaul](#7-cop-sirens--helicopter-chopper-audio-overhaul)
+- [8. 3D Bayer-Dithered Driver's License Profile Card & PeerJS Sync](#8-3d-bayer-dithered-drivers-license-profile-card--peerjs-sync)
+- [9. Adaptive Per-Controller Hints & Live Switching](#9-adaptive-per-controller-hints--live-switching)
+- [10. Music Auto-Start (Local & GitHub Pages Routing)](#10-music-auto-start-local--github-pages-routing)
+- [11. Core Fixes, Destruction, Penalties & Cursor Lock](#11-core-fixes-destruction-penalties--cursor-lock)
+- [12. Proprietary Legal License](#12-proprietary-legal-license)
+
+---
+
+## 1. New Liberty Open-World Metropolis
+
+- **External DLC Chunk Pack (`dlc_new_liberty.js`)** — `9×9` handcrafted macro biome core (`-4` to `+4` on both axes, Downtown Hub anchored at `(0,0)`) surrounded by coordinate-seeded procedural Off-Grid wilderness expanding out to `±1,200,000 px`.
+- **On-Demand Cell Streaming** — dynamically streams detailed blocks around the player (`CITY_CELL = 360`) so driving out of the city core into outer neighborhoods and desert stretches feels genuinely vast.
+- **Natural Hub-and-Spoke Road Network** — Manhattan-style grid strictly inside the Downtown core, sweeping curved Broadway boulevard, rounded superellipse expressway beltway (`CITY_RING_R = 1620`), stripe-free clean intersections, and zero rigid grids outside Downtown.
+- **Full Custom Mode & Quick Play Integration** — selectable directly under Quick Play, Custom Playlists, and the main Play hub (`New Liberty — Metropolis`).
+- **Off-Grid Boundary & *Motocross Madness* Rim Launch** — leaving the core triggers the `OFF-GRID` warning; reaching the glowing green wireframe boundary wall launches your vehicle skyward and back toward the center of the map.
+- **Synced Open-World Traffic & Minimap** — ambient traffic follows curved road tangents, scales smoothly by biome density (`DT` dense → `SL`/`SU`/`WL` medium → `CN`/`TN` sparse → `SF`/`OG` zero), yields for sirens, and renders on a crisp retro vector navmesh minimap with live biome name, clock, and patrol/pursuit/last-known radar blips.
+
+---
+
+## 2. 100 Distinct 3D Skyscrapers & 4 Hero Landmarks
+
+- **10 Completely Distinct 3D Massing Archetypes (`× 10` variations = 100 unique `nyc_v00..nyc_v99`)**:
+  1. Stepped Art-Deco Ziggurat + Spire
+  2. Twin-Tower Podium + High-Altitude Skybridge
+  3. Cylindrical Glass/Stone Drum + Dome & Spire
+  4. Slanted Diagonal Wedge Crown
+  5. L-Shaped Asymmetric Courtyard Tower + Terrace Garden
+  6. Brutalist Cantilevered Monolith + Vertical Fins
+  7. Cruciform Cross-Shaped Tower
+  8. Corporate Slab Tower w/ Rooftop `H` Helipad & Corner Beacons
+  9. Split-Height Brick Rowhouse Trio
+  10. Open-Deck Multi-Story Parking Garage / Corner Skylight Arcade
+- **4 Hero Landmarks** — *MGM Grand*, *Chrysler Spire*, *Grand Bank*, and *Hotel Plaza*.
+- **Zero-Bloat Live 3D Rotation (`N: 1, skipAtlas: true`)** — every skyscraper renders at continuous floating-point angles through `drawStackLive()` with zero jitter and zero atlas VRAM bloat.
+- **Non-Repeating Block Selection** — prime-shuffled archetype and variant selection prevents repeated silhouettes inside city blocks.
+- **Bulletproof Footprint Clearance (`cityFootprintClear`)** — end-clamped `4 px` full rotated-box sampling (all 4 corners & edges guaranteed), strict sidewalk/road/water/rail-margin rejection (`+48 px` 8-way railroad setback), and verified `0` overlaps across `DT_HERO`, `DT_EAST`, `DT_BELT`, `SL`, `SL_2`, `WL`, and `SU`.
+- **Clean Rooftop Props** — water towers and neon mounts strictly anchored to solid tallest roof slabs (zero floating tanks over L-terraces or setbacks).
+
+---
+
+## 3. Refined Biomes, Ground Shaders, Water & Boats
+
+- **Exact Rally Ground Textures Game-Wide** — ported the full rally texture stack (`COUNTRIES`, `ROADS`, `BAYER`, `fbm`, `evalRallyGround`, `evalRallyTarmac`, `evalRallyLoose`, `evalRallyCobble`) directly into `renderCityChunk()`.
+- **Shared Unified Caustic Water (`evalWaterSurface`)** — used across both New Liberty and rally maps (keeping Sweden frozen lakes as ice): see-through sandy seabed, organic domain-warped 2D caustic net, lacy frothy shoreline/object edge foam, deep ocean darkening, Everglades green-blue wetlands hue, animated water-stack shimmer, and pulsing dock/bridge-tower/hull foam collars.
+- **Slums & Favelas (`SL`)** — 7 distinct structures (`nlc_shack_a..d`, `nlc_slum_market`, `nlc_slum_tenement`, `nlc_slum_tower`), winding rally-dirt alleys, tangent-aligned dual-tone steel railroad corridor, and freight railcars projected dead-center onto the tracks.
+- **Harbor, Piers & Suspension Bridge (`HB`)** — widened Art-Deco red suspension bridge towers (`24×140×92`, rotated `π/2`, `col: 0`) whose twin legs stand strictly at `±56..±68 px` **outside** the `±52 px` roadway and red girders, plus dry-pier-verified cranes, warehouses, and container stacks.
+- **Florida Wetlands & Suburbs (`WL` / `SU`)** — upgraded `nlc_suburb_house`, `nlc_suburb_house_blue`, `nlc_gas_station`, `nlc_diner`, `nlc_palm`, `nlc_cypress`, `nlc_dock`, and `nlc_reeds` along winding canals & bridges.
+- **Canyons (`CN`), Hilly Tundra (`TN`) & Salt Flats (`SF`)** — Nevada red-rock mesas & desert outpost with drifting low canyon clouds, 5-band hilly alpine snow terrain with slate ridges, warm desert hardpan wrapping white cracked alkaline salt patches, and crisp night-sky star reflections & shooting stars.
+- **4 Sculpted Deep-V Boats (`nlc_boat_a..d`)** — Viper Red Speedboat, Cyan Interceptor, Harbor Patrol Cruiser (R/W/B lightbar), and Sunliner Gold Yacht (teak deck & flybridge) gated strictly to `citySample(bx, by).kind === 'water'` along real `HB` and `WL` water lanes.
+
+---
+
+## 4. Building-Occluded Voxel Light Cones & Vehicle Color Isolation
+
+- **Offscreen Cone Buffer (`V.coneBuf`)** — renders the approved 8-step ground pool + 11-slice sprite-stacked 3D light cone (`drawVoxelLightCone()`) strictly in `source-over` onto `V.coneBuf` with tightened local radii (`44–58 px`), preventing crossing lamps from stacking into milky white fog-lights.
+- **Per-Pixel Building Occlusion** — solid buildings and skyscrapers punch out of `V.coneBuf` via `destination-out` in exact back-to-front draw order so light cones never bleed onto rooftops or through walls.
+- **Building-Blocked Shadows & Shafts Preserved** — sharp diagonal building shadows (`V.sh`) and directional golden/cobalt light shafts remain fully intact across wet streets and sidewalks.
+- **3 Clean Color Families + LED Lamps** — strictly White, Blue, and Yellowish-Orange cones across all 26 maps (`lamp`, `nlc_led_lamp`, `nlc_utility_pole`, `nlc_gas_station`, `nlc_diner`, `lantern`, `pole_jp`), scaling smoothly across time-of-day and weather.
+- **Vehicle Color Isolation Layer (`V.carBuf`)** — all vehicles (player, P2, cops, ambient traffic, remote multiplayer cars, pursuit choppers, and boats) render onto a dedicated isolation buffer with per-pixel building occlusion (`destination-out`) and composite **after** map ambient grading (`tod.amb`, `tod.glow`, `world.season.tint`, rain/sleet/sand dim tint) and **before** `V.coneBuf`. Map color grading never bleeds onto car paint — only direct lamp light cones illuminate them.
+
+---
+
+## 5. Continuous Day/Night Cycle & Stylized AAA Weather
+
+- **Smoothstep 6-Keyframe Day/Night Cycle (`evalDayTod`)** — eliminates abrupt lighting snaps with smooth RGB interpolation across Crisp Dawn, Clean Morning, Punchy Midday, Golden Hour, Blue-Hour Dusk, and Deep Ink-Cobalt Midnight (`[54, 68, 118]`).
+- **5-Season Dynamic Climate (`CITY_SEASONS`)** — `SPRING` (`rain`), `SUMMER` (`clear`), `AUTUMN` (`fog`), `LATE FALL` (`sleet`), and `WINTER` (`snow`) with deep subtle accents instead of pale washouts.
+- **Stylized Atmospheric Weather**:
+  - **`rain`**: Multi-depth parallax diagonal pixel droplets, crisp street splash crowns, realistic world-locked evaporating road puddles, and subtle distant storm lightning glint at night.
+  - **`sleet`** *(New)*: Mixed fast icy diagonal needles and chunky slush pellets.
+  - **`snow`**: 2-layer parallax snow (fine distant flakes + bright drifting foreground flakes).
+  - **`fog`**: Day/night-aware atmospheric depth bands (dark cobalt night mist instead of whiteout curtain, slate coastal mist by day + drifting mist ribbons).
+  - **`sand`**: Sweeping golden dust streaks with world-only haze.
+- **Subtle Cinematic Edge Vignette** — enhances depth and night contrast while keeping the center road and vehicles razor-sharp.
+
+---
+
+## 6. NFS-Style Pursuit AI, Variant A Awareness Arcs & Street Cred
+
+- **Calm Heat-0 Start in New Liberty** — free-roam starts calmly with up to 2 neutral patrol cruisers (lights off, blue minimap dots). No instant 3-star chase on spawn.
+- **Fair Hard Cap of 3 Chasing Units (`byHeat: [0, 1, 2, 3, 3, 3]`)** — eliminates unfair GTA-style dogpiling with `64 px` cop-to-cop separation and readable tactical roles:
+  - Slot 0: **`pit`** — rear-quarter PIT nudge attempt with a `5.5 s` counter-steerable cooldown.
+  - Slot 1: **`overtake`** — arcs wider ahead along your lane vector to test corner exits.
+  - Slot 2: **`flanker`** — applies opposite-lane pressure.
+- **Variant A — Directional Cop Awareness Arcs** — crisp dark-outlined arcs with outward chevron arrows orbit the player pointing toward every nearby cop (even off-screen):
+  - **White (`WATCH`)**: Cruising politely past a cop (never escalates).
+  - **Yellow (`SPEEDING` / `WRONG LANE` / `ERRATIC`)**: Infraction spotted with active LOS — fills smoothly based on proximity.
+  - **Red Pulsing (`PURSUIT!`)**: Full suspicion or active chase.
+  - **Cyan (`SEARCH`)**: Active during evasion cooldown.
+- **Instant Impact Escalation** — hitting a calm patrol cruiser triggers **immediate pursuit + `2★`** (`heat = 2.05`, `peakChaseHeat = 2`).
+- **True LOS Breaking & Cooldown (`hasPursuitLOS`, `isPlayerInCover`)** — break cop and Chopper 7 lock by ducking behind tall Downtown skyscrapers, cutting hard corners, or slipping under bridge tower cover. Cops switch to patrolling your `lastKnown` spot (dashed amber crosshair on minimap) while the **`EVADING` cooldown bar** fills (`1.65×` faster under cover).
+- **Persistent Street Cred & Heat Tier Notoriety** — escaping awards Street Cred (`+150` to `+2000`, plus `+250` chopper evade bonus), increments `escapes`, and raises your persistent `heatTier` (`1–5★`) across 5 ranks (*Rookie → Street Runner → Night Outlaw → Most Wanted → Liberty Legend*).
+
+---
+
+## 7. Cop Sirens & Helicopter Chopper Audio Overhaul
+
+- **Fixed Free-Roam Siren Bug** — `Audio2.update()` now runs sirens in `run.state === 'free'` (New Liberty open world) as well as `'run'` and `'attract'`.
+- **Dual-Harmonic American PD Siren** — resonant bandpass dual-oscillator switching between slow **WAIL** and urgent **YELP** close-up, muffled while evading, silent during calm patrol, and active when driving a police car above speed `45`.
+- **Overhead Blade-Slap & Turbine Whine** — rhythmic LFO-chopped blade-slap (`WOP-WOP-WOP`) plus high turbine harmonic (`rotorTurbOsc`) with `680 px` falloff for both **Chopper 7** and whenever **you fly `chopper7` / `chopper_pd`**.
+- **Gesture Auto-Resume** — `AudioContext` initializes/resumes cleanly on first key or pointer press even on direct `?gp=pursuit_nyc` auto-launch.
+
+---
+
+## 8. 3D Bayer-Dithered Driver's License Profile Card & PeerJS Sync
+
+- **Pre-Baked 24-Frame 3D Holographic Sprite Sheet (`nlc_license_sheet.png`)** — generated offline from custom front/back card art (`nlc_license_front.jpg`, `nlc_license_back.jpg`) using a real **Three.js `ExtrudeGeometry` WebGL shader** with iridescent rainbow foil sheen, seamless rounded anodized cyan edges, and Bayer 4×4 ordered dithering (`116 KB`, **zero Three.js loaded during gameplay**).
+- **Interactive Profile Card Modal** — draggable 3D spinning license card showing Rank Crest SVG, Street Cred progress bar, Heat Tier (`★`), total Escapes, and live chase status (`CALM`, `CHASING`, `EVADING`, `ESCAPED`). Accessible from the Modes header badge, Pause menu, and clicking any player in the Online Lobby.
+- **Qualification Checklist** — tracks `2` basic rallies cleared, `1` medal earned (`medalCount()` or `paidMedal`), and `1` Grand Prix finished or chase escape.
+- **One-Time Lazy-Loaded Three.js License Studio** — opens only when customizing/issuing your license (with an automatic offline Bayer-dithered fallback). Edit Name, Callsign/Tag, Home District, Accent Foil (`cyan` / `gold` / `emerald` / `crimson`), and stamp your voxel car portrait inside the left glass window. Hitting **Apply & Bake** writes a 24-frame WebP sprite sheet into `Save.d.license.sheet` and **immediately disposes the WebGL renderer/context**.
+- **Live `PeerJS` (`SpeedverseNet`) Sync** — broadcasts `cr` (Street Cred), `ht` (Heat Tier), `es` (Escapes), `hs` (live Heat), `cs` (chaseState), and `lic` metadata across `hi`, `lobby`, `p`, and instant `cred` packets on escape.
+
+---
+
+## 9. Adaptive Per-Controller Hints & Live Switching
+
+- **Per-Player Controller Profiles (`ctrlP1`, `ctrlP2`)** — supports `AUTO`, `KB`, `L-JC`, `R-JC`, `XBOX`, `ALLY X`, and `PS5/DS`.
+- **Dynamic On-Screen Prompts (`svHintKey`)** — updates `#h-nos-lbl`, `#h-portal` (`Q` / `L-X` / `R-X` / `LB` / `L1` — zero collision with handbrake `X`/`□`), and portal link toasts in real time, reading custom remapped `padMap` buttons for full controllers.
+- **Switch Anytime, Per Player** — compact 1-click controller switcher built directly into the **Pause Menu** (mid-race) and **2P Split-Screen Setup**.
+- **Zero-Driver Plug-and-Play** — native Web Gamepad / WebHID mapping with full remappability for Xbox 360, Xbox One, PowerA Xbox One, ROG Ally X, DualSense, and DualShock (fixed overhead layout for single sideways Left/Right Joy-Cons).
+
+---
+
+## 10. Music Auto-Start (Local & GitHub Pages Routing)
+
+- **Fixed `cmLaunch()` Auto-Start** — New Liberty, Formula, SimCade, Free Play, Quick Play, and Custom Playlists now all trigger `RaceRadio.onRaceStart()` automatically, with first-gesture retry if a browser blocks direct-link autoplay.
+- **Environment-Aware Selection (`pickAutoTrack`)**:
+  - **Local (`127.0.0.1` / `localhost` / `file:`)** — automatically starts on *Times I Miss — Poker Face* (or local tracks).
+  - **GitHub Pages (`github.io`)** — strictly selects royalty-free tracks (`ship: true`), prioritizing Risk's *Concrete Oxygen* and *Paper Ceiling* when present in `music/playlist.json` and falling back cleanly to shipped Risk/Deathwish/VOID originals.
+
+---
+
+## 11. Core Fixes, Destruction, Penalties & Cursor Lock
+
+- **Chopper 7 Blades** — replaced with recolored police helicopter blades.
+- **Pixel Destruction Wreck Continuity** — `deformCarAt()` preserves `z ≤ 2` scorched steel chassis rails so destroyed cars show crisp torn-open wreckage with zero floating artifacts across all maps.
+- **Wrong-Way & Out-of-Track Penalties** — full wrong-way detection & turnaround audio, Mario Kart-style out-of-track checkpoint recovery, and anti-skip enforcement in Race modes (customizable/free in Free Play & Custom Rules).
+- **Rendering Flicker Fixes** — eliminated start/finish line Z-flicker and checkpoint spectator car-swap flicker.
+- **Cursor Lock & Hide While Racing** — mouse cursor locks/hides automatically during active gameplay and reappears cleanly inside menus and pause screens.
+- **Boats Strictly Water-Only** — hard `citySample(bx, by).kind === 'water'` gate keeps boats strictly inside Harbor and Wetlands water lanes.
+
+---
+
+## 12. Proprietary Legal License
+
+- Added a formal, legally bound **Proprietary Source-Available Research License** (`LICENSE` — All Rights Reserved) citing applicable Oklahoma trade-secret / computer-espionage statutes, permitting read-only inspection for research purposes only and strictly prohibiting copying, redistribution, or unauthorized reuse with explicit legal and financial-loss remedies.
+
+---
+
+<div align="center">
+
+**Speedverse Light — Advance SP Edition v1.1.0** • *Iron Will Interactive (`gamedev44`)*
+
+**[← Back to Main README](README.md)** · **[Download v1.1.0 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+
+</div>
