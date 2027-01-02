@@ -1893,11 +1893,13 @@ function portalModel(presetIdx, frameIdx) {
 }
 // Typed portals with rarity weights (80% default One-Way & Two-Way!)
 const PORTAL_TYPES = {
-  oneway:    { id: 'oneway',    name: 'One-Way Portal',  presetIdx: 0, weight: 45, life: 10.0, exitLife: 5.5,  jumpFrac: 0.09, speedMul: 1.06, badge: 'ONE-WAY' },
-  twoway:    { id: 'twoway',    name: 'Two-Way Portal',  presetIdx: 2, weight: 35, life: 12.0, exitLife: 12.0, jumpFrac: 0.09, speedMul: 1.06, badge: 'TWO-WAY', twoWay: true },
-  wormhole:  { id: 'wormhole',  name: 'Stable Wormhole', presetIdx: 5, weight: 10, life: 22.0, exitLife: 14.0, jumpFrac: 0.15, speedMul: 1.38, badge: 'WORMHOLE' },
-  unstable:  { id: 'unstable',  name: 'Unstable Rift',   presetIdx: 3, weight: 7,  life: 4.5,  exitLife: 3.5,  jumpFrac: 0.10, speedMul: 1.30, badge: 'UNSTABLE', misroute: 0.55 },
-  blackhole: { id: 'blackhole', name: 'Black Hole',      presetIdx: 1, weight: 3,  life: 7.5,  exitLife: 5.0,  jumpFrac: 0.18, speedMul: 1.42, badge: 'BLACK HOLE', pull: 115 },
+  oneway:     { id: 'oneway',     name: 'One-Way Portal',  presetIdx: 0, weight: 30, size: 1.00, life: 12.0, exitLife: 6.0,  jumpFrac: 0.09, speedMul: 1.06, badge: 'ONE-WAY' },
+  twoway:     { id: 'twoway',     name: 'Two-Way Portal',  presetIdx: 2, weight: 25, size: 1.08, life: 14.0, exitLife: 14.0, jumpFrac: 0.09, speedMul: 1.06, badge: 'TWO-WAY', twoWay: true },
+  fasttravel: { id: 'fasttravel', name: 'Fast-Travel Gate',presetIdx: 6, weight: 12, size: 1.30, life: 9999, exitLife: 8.0,  jumpFrac: 0.24, speedMul: 1.10, badge: 'FAST TRAVEL', standing: true },
+  wormhole:   { id: 'wormhole',   name: 'Stable Wormhole', presetIdx: 5, weight: 12, size: 1.18, life: 9999, exitLife: 12.0, jumpFrac: 0.18, speedMul: 1.12, badge: 'WORMHOLE', standing: true },
+  speedrift:  { id: 'speedrift',  name: 'Crimson Rift',    presetIdx: 4, weight: 10, size: 0.94, life: 8.5,  exitLife: 5.0,  jumpFrac: 0.11, speedMul: 1.18, badge: 'SPEED RIFT' },
+  unstable:   { id: 'unstable',   name: 'Unstable Rift',   presetIdx: 3, weight: 7,  size: 0.88, life: 9999, exitLife: 4.0,  jumpFrac: 0.12, speedMul: 1.10, badge: 'UNSTABLE', misroute: 0.55, singleUse: true, standing: true },
+  blackhole:  { id: 'blackhole',  name: 'Black Hole',      presetIdx: 1, weight: 4,  size: 1.38, life: 9.0,  exitLife: 5.5,  jumpFrac: 0.20, speedMul: 1.18, badge: 'BLACK HOLE', pull: 125 },
 };
 const PORTAL_TYPE_LIST = Object.values(PORTAL_TYPES);
 function rollPortalType() {
@@ -1927,24 +1929,63 @@ function spawnExitPortal(sharedRun, x, y, a, fi, presetIdx, pTypeId, linkTarget)
   sharedRun.portals.push({
     x, y, a, fi, targetFi: linkTarget ? linkTarget.fi : fi,
     linkX: linkTarget ? linkTarget.x : null, linkY: linkTarget ? linkTarget.y : null, linkA: linkTarget ? linkTarget.a : null,
-    presetIdx: prIdx, preset, pType: pt.id,
+    presetIdx: prIdx, preset, pType: pt.id, size: pt.size || 1.0,
     pickup: false, kind: (pt.twoWay && linkTarget) ? 'twoway_exit' : 'exit', active: true,
     life: pt.exitLife || 5.5, maxLife: pt.exitLife || 5.5, age: 0, cd: 0,
     enteredBy: (pt.twoWay && linkTarget) ? new Set() : new Set(['p1', 'p2'])
   });
 }
 function makePortals(W) {
-  const tr = W.track, len = tr.finishI - tr.startI;
-  const count = 4;
+  const tr = W.track, len = Math.max(40, tr.finishI - tr.startI);
   const out = [];
-  for (let i = 0; i < count; i++) {
-    const fi = Math.round(tr.startI + len * (0.14 + i * 0.21));
-    const P = trackPoint(tr, fi, (i % 2 === 0 ? -1 : 1) * Math.min(18, tr.w[fi] * 0.28), {});
-    // First 2 pickups are always default One-Way / Two-Way; later pickups roll full rarity table
-    const pt = i === 0 ? PORTAL_TYPES.oneway : (i === 1 ? PORTAL_TYPES.twoway : rollPortalType());
-    const presetIdx = pt.presetIdx;
+  if (W.isCity) {
+    // Open standing fast-travel gates connecting New Liberty's major districts!
+    const hubs = [
+      { nm: 'DOWNTOWN', x: 0, y: -220, a: 0, tx: 0, ty: -253800, ta: -Math.PI * 0.5, pt: PORTAL_TYPES.fasttravel },
+      { nm: 'HARBOR',   x: 0, y: -253600, a: Math.PI * 0.5, tx: 0, ty: 192200, ta: Math.PI * 0.5, pt: PORTAL_TYPES.wormhole },
+      { nm: 'WETLANDS', x: 0, y: 192200, a: -Math.PI * 0.5, tx: 128000, ty: 140, ta: 0, pt: PORTAL_TYPES.fasttravel },
+      { nm: 'SLUMS',    x: 128000, y: 140, a: Math.PI, tx: -192000, ty: 0, ta: Math.PI, pt: PORTAL_TYPES.wormhole },
+      { nm: 'CANYONS',  x: -192000, y: 0, a: 0, tx: 0, ty: -220, ta: 0, pt: PORTAL_TYPES.fasttravel },
+      { nm: 'UNSTABLE', x: 540, y: -120, a: 0, tx: 192000, ty: 0, ta: 0, pt: PORTAL_TYPES.unstable },
+    ];
+    for (const h of hubs) {
+      out.push({
+        x: h.x, y: h.y, a: h.a, fi: 10, targetFi: 20,
+        linkX: h.tx, linkY: h.ty, linkA: h.ta,
+        presetIdx: h.pt.presetIdx, preset: PORTAL_PRESETS[h.pt.presetIdx], pType: h.pt.id,
+        cd: 0, pickup: false, kind: 'world', standing: true, singleUse: !!h.pt.singleUse,
+        size: h.pt.size, life: 99999, maxLife: 99999, active: true, age: 0, enteredBy: new Set(),
+      });
+    }
+    // Plus 3 deployable pickups near Downtown streets!
+    const pSpots = [[180, -340, PORTAL_TYPES.oneway], [-220, -240, PORTAL_TYPES.twoway], [340, 220, PORTAL_TYPES.speedrift]];
+    for (const [px, py, pt] of pSpots) {
+      out.push({ x: px, y: py, a: 0, fi: 10, targetFi: 20, presetIdx: pt.presetIdx, preset: PORTAL_PRESETS[pt.presetIdx], pType: pt.id, size: pt.size, cd: 0, pickup: true, kind: 'pickup', active: true, age: 0 });
+    }
+    return out;
+  }
+  // Standard rally & GP circuits: mix of standing fast-travel/wormhole gates, 1 single-use unstable relocator, and deployable pickups!
+  const slots = [
+    { frac: 0.14, pt: PORTAL_TYPES.oneway,     pickup: true },
+    { frac: 0.28, pt: PORTAL_TYPES.fasttravel, pickup: false },
+    { frac: 0.44, pt: PORTAL_TYPES.twoway,     pickup: true },
+    { frac: 0.58, pt: PORTAL_TYPES.unstable,   pickup: false },
+    { frac: 0.72, pt: PORTAL_TYPES.speedrift,  pickup: true },
+    { frac: 0.84, pt: PORTAL_TYPES.wormhole,   pickup: false },
+  ];
+  for (let i = 0; i < slots.length; i++) {
+    const sl = slots[i], pt = sl.pt;
+    const fi = Math.round(tr.startI + len * sl.frac);
+    const side = sl.pickup ? ((i % 2 === 0 ? -1 : 1) * Math.min(18, (tr.w[fi] || 56) * 0.28)) : 0;
+    const P = trackPoint(tr, fi, side, {});
     const targetFi = clamp(fi + Math.round(len * pt.jumpFrac), tr.startI + 10, tr.finishI - 12);
-    out.push({ x: P.x, y: P.y, a: P.a, fi, targetFi, presetIdx, preset: PORTAL_PRESETS[presetIdx], pType: pt.id, cd: 0, pickup: true, kind: 'pickup', active: true, age: 0 });
+    out.push({
+      x: P.x, y: P.y, a: P.a, fi, targetFi,
+      presetIdx: pt.presetIdx, preset: PORTAL_PRESETS[pt.presetIdx], pType: pt.id,
+      size: pt.size, cd: 0, pickup: sl.pickup, kind: sl.pickup ? 'pickup' : 'world',
+      standing: !sl.pickup, singleUse: !!pt.singleUse,
+      life: 99999, maxLife: 99999, active: true, age: 0, enteredBy: new Set(),
+    });
   }
   return out;
 }
@@ -6681,7 +6722,7 @@ function stepRun(run, inp, fx) {
       destFi = clamp(Math.round(car.fi + sign * Math.max(30, len * (0.12 + Math.random() * 0.22))), tr.startI + 10, tr.finishI - 12);
     }
     const latOff = misrouted ? (Math.random() - 0.5) * Math.min(28, (tr.w[destFi] || 60) * 0.4) : 0;
-    const tp = isReverse && po.linkX != null
+    const tp = ((isReverse || po.standing) && po.linkX != null)
       ? { x: po.linkX, y: po.linkY, a: po.linkA != null ? po.linkA : car.a }
       : trackPoint(tr, destFi, latOff, {});
     const entrySpd = Math.max(Math.hypot(car.vx || 0, car.vy || 0), car.speed || 0);
@@ -6729,7 +6770,7 @@ function stepRun(run, inp, fx) {
             po.pType = np.id; po.presetIdx = np.presetIdx; po.preset = PORTAL_PRESETS[np.presetIdx];
             po.active = true;
           }
-        } else if (!po.pickup) {
+        } else if (!po.pickup && !po.standing) {
           po.life -= dt;
           if (!po.active || po.life <= 0) sharedRun.portals.splice(i, 1);
         }
@@ -6764,8 +6805,22 @@ function stepRun(run, inp, fx) {
         if (!po.enteredBy) po.enteredBy = new Set();
         const hit = Math.hypot(car.x - po.x, car.y - po.y) < 38;
         if (hit && (isEnterableExit || !po.enteredBy.has(driverId))) {
-          po.enteredBy.add(driverId);
+          if (!po.standing || po.singleUse) po.enteredBy.add(driverId);
           doPortalWarp(po, false, isEnterableExit);
+          // Single-use Unstable Rift collapses immediately and relocates somewhere else on the map!
+          if (po.singleUse) {
+            if (run.W && run.W.isCity) {
+              const rA = Math.random() * TAU, rD = 600 + Math.random() * 1400;
+              const spot = (typeof cityNearestRoad === 'function') ? cityNearestRoad(car.x + Math.cos(rA) * rD, car.y + Math.sin(rA) * rD, 400) : null;
+              po.x = spot ? spot.x : car.x + Math.cos(rA) * rD;
+              po.y = spot ? spot.y : car.y + Math.sin(rA) * rD;
+            } else {
+              const nf = clamp(Math.round(run.W.track.startI + Math.max(40, run.W.track.finishI - run.W.track.startI) * (0.12 + Math.random() * 0.72)), run.W.track.startI + 10, run.W.track.finishI - 14);
+              const np = trackPoint(run.W.track, nf, (Math.random() - 0.5) * 20, {});
+              po.x = np.x; po.y = np.y; po.fi = nf;
+            }
+            po.age = 0; po.enteredBy.clear();
+          }
           break;
         }
       }
@@ -7478,33 +7533,31 @@ function renderFrame(G, dt, opts) {
     const locked = !!_sharedP.portalOwner;
     for (const po of _sharedP.portals) {
       if (!po.active) continue;
-      if (po.pickup && locked) continue; // Exclusive: hide ground pickups while ANY driver holds one!
+      if (po.pickup && locked) continue; // Exclusive only for deployable pickups (standing fast-travel gates always open!)
       const px = scrX(po.x, po.y), py = scrY(po.x, po.y);
-      if (px < -60 || px > W + 60 || py < -60 || py > H + 60) continue;
+      if (px < -80 || px > W + 80 || py < -80 || py > H + 80) continue;
       const gCol = cssCol(po.preset.glow);
-      const bob = po.pickup ? Math.sin(G.time * 5 + po.fi) * 4 : 0;
+      const bob = po.pickup ? Math.sin(G.time * 4.5 + po.fi) * 3 : 0;
       const age = po.age || 0;
-      const closing = (!po.pickup && po.life < 2.0) ? clamp(po.life / 2.0, 0.15, 1) : 1;
-      const jitter = po.pType === 'unstable' ? (0.88 + Math.sin(G.time * 38) * 0.16) : 1;
-      const scaleMul = (po.pickup ? 0.72 : (po.pType === 'blackhole' ? 1.24 : (po.kind === 'exit' ? 1.08 : 1.05))) * closing * jitter;
-      const rad = (po.pickup ? 24 : (po.pType === 'blackhole' ? 52 : 38)) * closing;
+      const pSize = po.size || (portalTypeOf(po.pType).size || 1.0);
+      const closing = (!po.pickup && !po.standing && po.life < 2.0) ? clamp(po.life / 2.0, 0.15, 1) : 1;
+      const jitter = po.pType === 'unstable' ? (0.90 + Math.sin(G.time * 32) * 0.12) : 1;
+      const scaleMul = (po.pickup ? 0.68 : 1.0) * pSize * closing * jitter;
+      const rad = (po.pickup ? 24 : 38) * pSize * closing;
       const rg = ctx.createRadialGradient(px, py - 8 - bob, 2, px, py - 8 - bob, rad);
       rg.addColorStop(0, gCol); rg.addColorStop(0.55, gCol + '55'); rg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.save(); ctx.globalAlpha = (po.pickup ? 0.88 : 0.8) * closing; ctx.fillStyle = rg;
+      ctx.save(); ctx.globalAlpha = (po.pickup ? 0.85 : 0.78) * closing; ctx.fillStyle = rg;
       ctx.beginPath(); ctx.arc(px, py - 8 - bob, rad, 0, TAU); ctx.fill();
-      // Expanding shockwave ring on freshly opened Entry & Exit portals!
-      if (!po.pickup && age < 0.85) {
+      if (!po.pickup && age < 0.65) {
         const sr = 12 + age * 64;
-        ctx.strokeStyle = gCol; ctx.lineWidth = Math.max(1, 4.5 * (1 - age / 0.85));
-        ctx.globalAlpha = 0.85 * (1 - age / 0.85);
+        ctx.strokeStyle = gCol; ctx.lineWidth = Math.max(1, 4.0 * (1 - age / 0.65));
+        ctx.globalAlpha = 0.80 * (1 - age / 0.65);
         ctx.beginPath(); ctx.arc(px, py - 8, sr, 0, TAU); ctx.stroke();
       }
       ctx.restore();
-      if (po.pickup) {
-        drawStackLive(ctx, portalModel(po.presetIdx, pFrame), px, py - bob, G.time * 2.5, { scale: scaleMul, outline: false });
-      } else {
-        drawStackLive(ctx, portalModel(po.presetIdx, pFrame), px, py, po.a + cam.phi, { scale: scaleMul, outline: false });
-      }
+      // ALWAYS orient the flared +X open spiral mouth straight toward the player's nose (no spinning sideways!)
+      const faceAng = Math.atan2(car.y - po.y, car.x - po.x) + cam.phi;
+      drawStackLive(ctx, portalModel(po.presetIdx, pFrame), px, py - bob, faceAng, { scale: scaleMul, outline: false });
     }
   }
   // --- online multiplayer remote players ---
