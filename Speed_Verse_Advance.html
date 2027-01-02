@@ -9965,7 +9965,7 @@ registerProcessor('heli-processor', HeliProcessor);
     let collective = 0.36, airspeed = 65, bank = 0.18, yaw = 0.22;
     let dist = 35, alt = 60, pan = 0, doppler = 1.0, targetGain = 0;
 
-    if (flybyActive && !quiet) {
+    if (flybyActive && (!quiet || G.state === 'attract')) {
       // Automatic cinematic left<->right Doppler flyby pass!
       activeSrc = 'flyby';
       flybyT += dt * 0.62;
@@ -9983,18 +9983,18 @@ registerProcessor('heli-processor', HeliProcessor);
       preset = (run.pursuit && (run.pursuit.heat || 0) >= 4) ? 'apache' : 'air1';
       targetGain = clampV(24 / Math.max(12, dist), 0.05, 0.88) * (G.state === 'attract' ? 0.35 : 0.78);
       if (flybyT > 1.55) flybyActive = false;
-    } else if (playerHeli && !quiet && isPlayingState) {
+    } else if (playerHeli && (!quiet || G.state === 'attract') && isPlayingState) {
       activeSrc = 'player';
       preset = (car.spec.id === 'chopper7') ? 'huey' : 'air1';
       collective = clampV(0.28 + (car.thr || 0) * 0.62 + (car.air ? 0.08 : 0), 0.12, 1.0);
       airspeed = clampV((car.speed || 0) * 0.42, 0, 180);
       bank = clampV(Math.abs(car.roll || 0) * 1.9 + Math.abs(car.slip || 0) / 140, 0.06, 1.0);
       yaw = clampV(0.2 + Math.abs((G.input && G.input.steer) || 0) * 0.75, 0.1, 1.0);
-      dist = 24;
+      dist = G.state === 'attract' ? 34 : 24;
       alt = clampV(18 + (car.z || 0) * 2.2, 5, 220);
       pan = clampV(((G.input && G.input.steer) || 0) * 0.12, -0.3, 0.3);
       doppler = 1.0 + clampV((car.speed || 0) / 1800, 0, 0.06);
-      targetGain = 0.62;
+      targetGain = G.state === 'attract' ? 0.30 : 0.62;
     } else if (h && isPlayingState && (!quiet || G.state === 'attract')) {
       const dx = h.x - car.x, dy = h.y - car.y;
       const hd = Math.hypot(dx, dy);
@@ -10165,7 +10165,7 @@ const Audio2 = (() => {
     const _isPlayingState = (run.state === 'run' || run.state === 'free' || G.state === 'attract');
     if (sirenGain && sirenOsc) {
       const pu = run.pursuit;
-      const _playerCop = !!(car.spec && (car.spec.mode === 'police' || car.spec.spoiler === 'lightbar') && car.speed > 45 && !quiet && !(typeof Save !== 'undefined' && Save.d && Save.d.set && Save.d.set.policeFlash === 0));
+      const _playerCop = !!(car.spec && (car.spec.mode === 'police' || car.spec.spoiler === 'lightbar') && car.speed > 45 && (!quiet || G.state === 'attract') && !(typeof Save !== 'undefined' && Save.d && Save.d.set && Save.d.set.policeFlash === 0));
       const _chaseOn = !!(pu && pu.on && (pu.chaseState === 'chasing' || pu.chaseState === 'evading' || (pu.heat || 0) >= 1));
       let minD = 9999;
       if (_chaseOn && pu.cops && _isPlayingState) {
@@ -10216,7 +10216,7 @@ const Audio2 = (() => {
       }
     }
     if (nosGain) {
-      nosGain.gain.setTargetAtTime((car.nosOn && run.state === 'run' && !quiet && !G.attract) ? 0.11 : 0, t, 0.04);
+      nosGain.gain.setTargetAtTime((car.nosOn && ((run.state === 'run' && !quiet) || (G.state === 'attract' && G.attractHype))) ? (G.state === 'attract' ? 0.042 : 0.11) : 0, t, 0.04);
     }
     const gainM = quiet ? (G.state === 'attract' ? 0.32 : 0) : 1;
     if (_heliV3OwnsPlayer) {
@@ -16308,7 +16308,7 @@ const UI = (() => {
         beats: [
           [350,   'yellow_flag', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.28); }],
           [3720,  'collision_carbon', () => { if (G.run && G.run.car) { const c = G.run.car; c.dmgStage = Math.max(c.dmgStage || 0, 2); for (let k = 0; k < 18; k++) { const a = Math.random() * TAU, s = 50 + Math.random() * 120; spawnP(1, c.x, c.y, 6, Math.cos(a) * s, Math.sin(a) * s, 90, 0.7, 2, 0, k % 2 ? '#ff7a1f' : '#facc15'); } } if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.65); try { Audio2.crash(0.85); } catch (_) {} }],
-          [7230,  'leader_blow', () => {}],
+          [7230,  'leader_blow', () => { try { if (typeof HeliAudioV3 !== 'undefined' && HeliAudioV3.isActive()) HeliAudioV3.triggerFlyby(Math.random() < 0.5 ? 1 : -1); } catch (_) {} }],
           [10190, 'box_box_box', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.2); }],
         ],
       },
@@ -16375,6 +16375,7 @@ const UI = (() => {
       const pill = $('sv-reel-pill'); if (pill) pill.classList.remove('climax');
       const fade = $('attract-fade'); if (fade && spvScreen !== 'title') fade.style.opacity = '0';
       try { if (typeof RaceAnnouncer !== 'undefined') RaceAnnouncer.stop(); } catch (_) {}
+      try { if (typeof HeliAudioV3 !== 'undefined' && spvScreen !== 'title') HeliAudioV3.silence(); } catch (_) {}
     }
     window.__svStopClimaxReel = stopClimaxReel;
     window.__svClimaxDebug = { nextClimax: _nextClimax, nextStage: _nextStageNoRepeat, scenarios: _climaxScenarios, stop: stopClimaxReel };
@@ -16392,7 +16393,7 @@ const UI = (() => {
       _attractSwaps++;
       const sc = isClimax ? _nextClimax() : null;
       const st = sc ? _nextStageNoRepeat(sc.stages) : _nextStageNoRepeat(null);
-      const carPool = sc ? sc.cars : ['f1', 'fe3', 'police', 'sabre', 'kestrel', 'hopper', 'interceptor', 'volpe', 'chopper_pd'];
+      const carPool = sc ? sc.cars : ['f1', 'fe3', 'police', 'sabre', 'kestrel', 'hopper', 'interceptor', 'volpe', 'tundra', 'chopper7', 'chopper_pd'];
       const cid = carPool[Math.floor(Math.random() * carPool.length)];
       const fade = $('attract-fade');
       if (fade) fade.style.opacity = '0.96';
@@ -16419,6 +16420,7 @@ const UI = (() => {
             });
             scheduleNextReel(sc.dur);
           } else {
+            if (st.city) { const ft = setTimeout(() => { if (spvScreen === 'title' && G.state === 'attract') try { if (typeof HeliAudioV3 !== 'undefined' && HeliAudioV3.isActive()) HeliAudioV3.triggerFlyby(Math.random() < 0.5 ? 1 : -1); } catch (_) {} }, 2800); _climaxTimers.push(ft); }
             scheduleNextReel(15000);
           }
         });
@@ -16427,7 +16429,8 @@ const UI = (() => {
     }
     // Kick off random initial attract map & start smooth showcase timers
     const initSt = _nextStageNoRepeat(null);
-    const initCar = ['f1', 'fe3', 'kestrel', 'sabre', 'police', 'hopper'][Math.floor(Math.random() * 6)];
+    const initCarPool = ['f1', 'fe3', 'kestrel', 'sabre', 'police', 'interceptor', 'hopper', 'volpe', 'tundra', 'chopper7', 'chopper_pd'];
+    const initCar = initCarPool[Math.floor(Math.random() * initCarPool.length)];
     _reelStage = initSt; _reelCar = initCar;
     loadStage(initSt.id, initCar, 0, { attract: true, quiet: true }).then(() => {
       G.W.bakedAll = true;

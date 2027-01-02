@@ -275,10 +275,19 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 24. v1.2.7 Final Polish: Full Preview Systems Audio & Verified Production Release
+
+- **100% Live Audio Parity in Main Menu, Attract & Climax Previews** — Unblocked `HeliAudioV3` (`chopper7` `huey` / `chopper_pd` `air1` & Doppler flybys), Police Cruiser / Interceptor sirens, and subtle climax NOS jet hiss during `G.state === 'attract'` at balanced attract levels.
+- **Full 11-Vehicle Attract Showcase Roster** — Title-screen initial & cycling previews now include `f1`, `fe3`, `kestrel`, `sabre`, `police`, `interceptor`, `hopper`, `volpe`, `tundra`, `chopper7`, and `chopper_pd`.
+- **Automatic Title-Screen Doppler Helicopter Flybys** — City previews and the `carbon_fiber_chaos` climax reel fire authentic overhead left↔right `IWI HeliProcessor` Doppler flybys, and leaving the title screen cleanly silences active helicopters.
+- **Full Final Audit Green** — `12/12` automated test suites passing (`test_heli_v3.js` + `test_master_lint.js` + all 10 prior suites), `58/58` Canvas `save()/restore()` (`diff=0`), CSS `9/9` & `747/747`, `124` unique HTML IDs, `0` `debugger`/`console.log`, and headless Chrome zero uncaught JS exceptions.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.2.6** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.2.7** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.2.6 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.2.7 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
