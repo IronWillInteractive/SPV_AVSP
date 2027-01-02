@@ -10205,45 +10205,122 @@ const UI = (() => {
   // ----- Mode-Aware Broadcast Announcer (GP = Full 22 Clips · Rally = Natural Subset · City = Stunts/Portals) -----
   const RaceAnnouncer = (() => {
     const BASE = './audio/announcer/';
+    // Exact measured durations (s) & MP3 encoder leading-silence trim (s) for sample-accurate playback
     const CLIPS = {
-      grid_intro:       { f: '01_grid_intro.mp3',          prio: 2, cd: 999, once: 1, modes: { gp: 1 } },
-      lights_out:       { f: '02_lights_out.mp3',          prio: 3, cd: 999, once: 1, modes: { gp: 1 } },
-      overtake_dive:    { f: '03_overtake_dive.mp3',       prio: 1, cd: 22,           modes: { gp: 1 } },
-      overtake_exit:    { f: '04_overtake_exit_hold.mp3',  prio: 1, cd: 24,           modes: { gp: 1 } },
-      yellow_flag:      { f: '05_yellow_flag_s2.mp3',      prio: 2, cd: 26,           modes: { gp: 1 } },
-      collision_carbon: { f: '06_collision_carbon.mp3',    prio: 2, cd: 20,           modes: { gp: 1 } },
-      leader_blow:      { f: '07_leader_blow.mp3',         prio: 2, cd: 30,           modes: { gp: 1 } },
-      checkered_flag:   { f: '08_checkered_flag.mp3',      prio: 3, cd: 999, once: 1, modes: { gp: 1, rally: 1 } },
-      podium_win:       { f: '09_podium_win.mp3',          prio: 3, cd: 999, once: 1, modes: { gp: 1, rally: 1 } },
-      portal_warn:      { f: '10_portal_tearing_warn.mp3', prio: 2, cd: 36,           modes: { gp: 1, rally: 1, city: 1 } },
-      portal_open:      { f: '11_portal_open_apex.mp3',    prio: 2, cd: 36,           modes: { gp: 1, rally: 1, city: 1 } },
-      portal_enter:     { f: '12_portal_enter_rift.mp3',   prio: 3, cd: 9,            modes: { gp: 1, rally: 1, city: 1 } },
-      portal_telem:     { f: '13_portal_lost_telem.mp3',   prio: 2, cd: 12,           modes: { gp: 1, rally: 1, city: 1 } },
-      portal_exit:      { f: '14_portal_exit_boost.mp3',   prio: 3, cd: 9,            modes: { gp: 1, rally: 1, city: 1 } },
-      ramp_airborne:    { f: '15_ramp_airborne.mp3',       prio: 1, cd: 18,           modes: { gp: 1, rally: 1, city: 1 } },
-      air_flat_spin:    { f: '16_air_flat_spin.mp3',       prio: 1, cd: 20,           modes: { gp: 1, rally: 1, city: 1 } },
-      landing_boost:    { f: '17_landing_boost_fill.mp3',  prio: 1, cd: 18,           modes: { gp: 1, rally: 1, city: 1 } },
-      showmanship_200:  { f: '18_showmanship_200mph.mp3',  prio: 1, cd: 28,           modes: { gp: 1, rally: 1, city: 1 } },
-      pit_confirm:      { f: '19_pit_confirm_treads.mp3',  prio: 1, cd: 60,  once: 1, modes: { gp: 1 } },
-      box_box_box:      { f: '20_box_box_box.mp3',         prio: 2, cd: 45,  once: 1, modes: { gp: 1 } },
-      penalty_rift:     { f: '21_penalty_rift_push.mp3',   prio: 2, cd: 22,           modes: { gp: 1 } },
-      stewards_warn:    { f: '22_stewards_warning.mp3',    prio: 1, cd: 18,           modes: { gp: 1 } },
+      grid_intro:       { f: '01_grid_intro.mp3',          dur: 8.13, lead: 0.058, prio: 2, cd: 999, once: 1, ch: 'main',    modes: { gp: 1 } },
+      lights_out:       { f: '02_lights_out.mp3',          dur: 2.19, lead: 0.055, prio: 3, cd: 999, once: 1, ch: 'overlay', interrupt: 1, modes: { gp: 1 } },
+      overtake_dive:    { f: '03_overtake_dive.mp3',       dur: 6.30, lead: 0.052, prio: 1, cd: 20,           ch: 'main',    modes: { gp: 1 } },
+      overtake_exit:    { f: '04_overtake_exit_hold.mp3',  dur: 4.22, lead: 0.056, prio: 1, cd: 22,           ch: 'main',    modes: { gp: 1 } },
+      yellow_flag:      { f: '05_yellow_flag_s2.mp3',      dur: 3.24, lead: 0.053, prio: 2, cd: 22,           ch: 'overlay', modes: { gp: 1 } },
+      collision_carbon: { f: '06_collision_carbon.mp3',    dur: 3.36, lead: 0.060, prio: 2, cd: 18,           ch: 'overlay', modes: { gp: 1 } },
+      leader_blow:      { f: '07_leader_blow.mp3',         dur: 2.80, lead: 0.058, prio: 2, cd: 26,           ch: 'main',    modes: { gp: 1 } },
+      checkered_flag:   { f: '08_checkered_flag.mp3',      dur: 6.64, lead: 0.058, prio: 3, cd: 999, once: 1, ch: 'main',    modes: { gp: 1, rally: 1 } },
+      podium_win:       { f: '09_podium_win.mp3',          dur: 5.75, lead: 0.059, prio: 3, cd: 999, once: 1, ch: 'main',    modes: { gp: 1, rally: 1 } },
+      portal_warn:      { f: '10_portal_tearing_warn.mp3', dur: 4.07, lead: 0.063, prio: 2, cd: 24,           ch: 'main',    modes: { gp: 1, rally: 1, city: 1 } },
+      portal_open:      { f: '11_portal_open_apex.mp3',    dur: 3.30, lead: 0.063, prio: 2, cd: 24,           ch: 'main',    modes: { gp: 1, rally: 1, city: 1 } },
+      portal_enter:     { f: '12_portal_enter_rift.mp3',   dur: 2.52, lead: 0.057, prio: 3, cd: 7,            ch: 'overlay', modes: { gp: 1, rally: 1, city: 1 } },
+      portal_telem:     { f: '13_portal_lost_telem.mp3',   dur: 1.43, lead: 0.061, prio: 2, cd: 8,            ch: 'overlay', modes: { gp: 1, rally: 1, city: 1 } },
+      portal_exit:      { f: '14_portal_exit_boost.mp3',   dur: 4.79, lead: 0.054, prio: 3, cd: 7,            ch: 'main',    modes: { gp: 1, rally: 1, city: 1 } },
+      ramp_airborne:    { f: '15_ramp_airborne.mp3',       dur: 2.17, lead: 0.053, prio: 1, cd: 16,           ch: 'overlay', modes: { gp: 1, rally: 1, city: 1 } },
+      air_flat_spin:    { f: '16_air_flat_spin.mp3',       dur: 4.04, lead: 0.056, prio: 1, cd: 18,           ch: 'main',    modes: { gp: 1, rally: 1, city: 1 } },
+      landing_boost:    { f: '17_landing_boost_fill.mp3',  dur: 5.00, lead: 0.056, prio: 1, cd: 16,           ch: 'overlay', modes: { gp: 1, rally: 1, city: 1 } },
+      showmanship_200:  { f: '18_showmanship_200mph.mp3',  dur: 3.05, lead: 0.062, prio: 1, cd: 24,           ch: 'main',    modes: { gp: 1, rally: 1, city: 1 } },
+      pit_confirm:      { f: '19_pit_confirm_treads.mp3',  dur: 5.95, lead: 0.055, prio: 1, cd: 50,  once: 1, ch: 'main',    modes: { gp: 1 } },
+      box_box_box:      { f: '20_box_box_box.mp3',         dur: 2.28, lead: 0.053, prio: 2, cd: 38,  once: 1, ch: 'overlay', modes: { gp: 1 } },
+      penalty_rift:     { f: '21_penalty_rift_push.mp3',   dur: 3.76, lead: 0.055, prio: 2, cd: 20,           ch: 'main',    modes: { gp: 1 } },
+      stewards_warn:    { f: '22_stewards_warning.mp3',    dur: 2.74, lead: 0.059, prio: 1, cd: 18,           ch: 'overlay', modes: { gp: 1 } },
     };
-    const cache = {};
-    let mode = 'rally', curAudio = null, curPrio = 0, curKey = '', lastEndAt = 0;
-    let lastCd = {}, firedOnce = {}, pendingExit = false;
+    const cache = {};      // HTMLAudioElement fallback cache (always preload='auto')
+    const bufCache = {};   // Decoded Web Audio AudioBuffer cache ({ buf, lead, dur })
+    const bufTried = {};
+    let ac = null, masterG = null, mainDuckG = null, ovG = null, webOk = false, preloadStarted = false;
+    const chState = {
+      main:    { node: null, el: null, key: '', prio: 0, endAt: 0 },
+      overlay: { node: null, el: null, key: '', prio: 0, endAt: 0 },
+    };
+    let mode = 'rally', lastEndAt = 0, lastCd = {}, firedOnce = {}, pendingExit = false;
+    let warpTimers = [];
     let wasAir = false, airT = 0, airYaw = 0, prevCarA = null, crashAgo = 99;
     let prevPos = null, lastPortalWarnT = 0, portalFlip = 0, incidentFlip = 0, overtakeFlip = 0;
     let lastDmgStage = 0;
 
+    function clearWarpTimers() {
+      warpTimers.forEach(id => { try { clearTimeout(id); } catch (_) {} });
+      warpTimers = [];
+    }
+    function ensureAC() {
+      if (ac) { if (ac.state === 'suspended' && ac.resume) try { ac.resume(); } catch (_) {} return ac; }
+      const AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+      if (!AC) return null;
+      try {
+        ac = new AC();
+        masterG = ac.createGain(); masterG.gain.value = 1;
+        mainDuckG = ac.createGain(); mainDuckG.gain.value = 1;
+        ovG = ac.createGain(); ovG.gain.value = 1;
+        mainDuckG.connect(masterG);
+        ovG.connect(masterG);
+        masterG.connect(ac.destination);
+        webOk = true;
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          const wake = () => { if (ac && ac.state === 'suspended') try { ac.resume(); } catch (_) {} };
+          window.addEventListener('pointerdown', wake, { passive: true, once: true });
+          window.addEventListener('keydown', wake, { passive: true, once: true });
+        }
+      } catch (_) { ac = null; webOk = false; }
+      return ac;
+    }
+    function scanLeadTrim(audioBuf) {
+      try {
+        const d = audioBuf.getChannelData(0), sr = audioBuf.sampleRate;
+        const maxScan = Math.min(d.length, Math.floor(sr * 0.22));
+        for (let i = 0; i < maxScan; i++) {
+          if (Math.abs(d[i]) > 0.014) return Math.max(0, (i / sr) - 0.004);
+        }
+      } catch (_) {}
+      return 0;
+    }
+    function decodeClip(key) {
+      const c = CLIPS[key]; if (!c || bufTried[key]) return;
+      if (typeof fetch !== 'function') return;
+      const ctxA = ensureAC(); if (!ctxA || !ctxA.decodeAudioData) return;
+      bufTried[key] = 1;
+      fetch(BASE + c.f)
+        .then(r => (r && r.ok) ? r.arrayBuffer() : null)
+        .then(ab => ab ? ctxA.decodeAudioData(ab) : null)
+        .then(buf => {
+          if (!buf) return;
+          const lead = scanLeadTrim(buf) || c.lead || 0;
+          bufCache[key] = { buf, lead, dur: Math.max(0.2, buf.duration - lead) };
+        })
+        .catch(() => { bufTried[key] = 0; });
+    }
+    function warmAll(priorityKeys) {
+      if (preloadStarted && !priorityKeys) return;
+      preloadStarted = true;
+      const keys = priorityKeys || Object.keys(CLIPS);
+      keys.forEach(k => { decodeClip(k); getEl(k); });
+      if (priorityKeys) {
+        Object.keys(CLIPS).forEach(k => { if (!bufTried[k]) decodeClip(k); });
+      }
+    }
     function modeOf(st) {
       if (!st) return 'rally';
       if ((st.country && st.country.id === 'gp') || st.spline) return 'gp';
       if (st.city) return 'city';
       return 'rally';
     }
-    function setMusicDuck(on) {
-      const m = on ? 0.34 : 1.0;
+    function isAnyActive() {
+      const now = performance.now();
+      return !!(chState.main.node || chState.main.el || chState.overlay.node || chState.overlay.el
+        || chState.main.endAt > now || chState.overlay.endAt > now);
+    }
+    function syncDuck() {
+      const active = isAnyActive();
+      const ovActive = !!(chState.overlay.node || chState.overlay.el);
+      if (mainDuckG && ac) {
+        try { mainDuckG.gain.setTargetAtTime(ovActive ? 0.44 : 1.0, ac.currentTime, 0.035); } catch (_) {}
+      }
+      const m = active ? 0.34 : 1.0;
       try { if (typeof RaceRadio !== 'undefined' && RaceRadio.setDuck) RaceRadio.setDuck(m); } catch (_) {}
       try { if (typeof CustomMusic !== 'undefined' && CustomMusic.setDuck) CustomMusic.setDuck(m); } catch (_) {}
       try { if (typeof WelcomeIntro !== 'undefined' && WelcomeIntro.setDuck) WelcomeIntro.setDuck(m); } catch (_) {}
@@ -10252,19 +10329,44 @@ const UI = (() => {
       const c = CLIPS[key]; if (!c) return null;
       if (!cache[key]) {
         const a = new Audio(BASE + c.f);
-        a.preload = mode === 'gp' ? 'auto' : 'none';
+        a.preload = 'auto'; // Always eagerly preload so portal/stunt cues never lag!
         cache[key] = a;
       }
       return cache[key];
     }
-    function stop() {
-      if (curAudio) {
-        try { curAudio.pause(); curAudio.currentTime = 0; } catch (_) {}
-        curAudio = null; curPrio = 0; curKey = ''; lastEndAt = performance.now();
+    function stopChannel(name, fadeSec) {
+      const s = chState[name]; if (!s) return;
+      if (s.node) {
+        const n = s.node; s.node = null;
+        try {
+          if (fadeSec && ac) setTimeout(() => { try { n.stop(); } catch (_) {} }, Math.round(fadeSec * 1000));
+          else n.stop();
+        } catch (_) {}
       }
-      setMusicDuck(false);
+      if (s.el) {
+        const a = s.el; s.el = null;
+        try { a.pause(); a.currentTime = 0; } catch (_) {}
+      }
+      s.key = ''; s.prio = 0; s.endAt = 0;
     }
-    function canPlay(key, forceMode) {
+    function stop(resetGap) {
+      clearWarpTimers();
+      stopChannel('main', 0);
+      stopChannel('overlay', 0);
+      lastEndAt = resetGap ? 0 : performance.now();
+      syncDuck();
+    }
+    function clipDurMs(key) {
+      const bc = bufCache[key]; if (bc) return Math.round(bc.dur * 1000);
+      const c = CLIPS[key]; return c ? Math.round((c.dur - (c.lead || 0)) * 1000) : 2500;
+    }
+    function activeEndRemainingMs(ch) {
+      const now = performance.now();
+      if (ch) return Math.max(0, (chState[ch].endAt || 0) - now);
+      return Math.max(0, Math.max(chState.main.endAt || 0, chState.overlay.endAt || 0) - now);
+    }
+    function canPlay(key, forceMode, opts) {
+      opts = opts || {};
       const c = CLIPS[key]; if (!c) return false;
       const s = (typeof Save !== 'undefined' && Save.d && Save.d.set) ? Save.d.set : { voice: 1, vol: 0.85 };
       if (!s.voice || (s.vol != null && s.vol <= 0.01)) return false;
@@ -10272,64 +10374,145 @@ const UI = (() => {
       if (!c.modes[m]) return false;
       if (c.once && firedOnce[key]) return false;
       const nowS = performance.now() / 1000;
-      const minCd = m === 'rally' && c.prio < 3 ? Math.max(c.cd, 24) : c.cd;
+      const minCd = m === 'rally' && c.prio < 3 ? Math.max(c.cd, 20) : c.cd;
       if (lastCd[key] != null && (nowS - lastCd[key]) < minCd) return false;
-      if (curAudio && c.prio <= curPrio) return false;
-      if (!curAudio && c.prio < 3 && (performance.now() - lastEndAt) < 1100) return false;
+      const ch = opts.channel || c.ch || 'main';
+      const otherCh = ch === 'main' ? 'overlay' : 'main';
+      const sameBusy = !!(chState[ch].node || chState[ch].el);
+      const otherBusy = !!(chState[otherCh].node || chState[otherCh].el);
+      // Allow clean dual-channel overlay when playing on the opposite channel (zero hard cutoff!)
+      if (!opts.allowOverlay && sameBusy && c.prio <= chState[ch].prio && !c.interrupt) return false;
+      if (!opts.allowOverlay && !sameBusy && otherBusy && ch === 'main' && c.prio < 3 && chState[otherCh].prio >= 3) return false;
+      if (!sameBusy && !otherBusy && c.prio < 3 && (performance.now() - lastEndAt) < 420) return false;
       // In Rally, never talk over active co-driver pace notes
       if (m === 'rally' && c.prio < 3) {
         try { if (typeof window.speechSynthesis !== 'undefined' && window.speechSynthesis.speaking) return false; } catch (_) {}
       }
       return true;
     }
+    function startWebOrFallback(key, ch, vol, delaySec) {
+      const c = CLIPS[key]; if (!c) return false;
+      const s = chState[ch];
+      const dMs = clipDurMs(key);
+      const startAtMs = performance.now() + Math.max(0, (delaySec || 0) * 1000);
+      // 1) Preferred: zero-latency sample-accurate Web Audio buffer with encoder silence trimmed!
+      const bc = bufCache[key];
+      if (bc && webOk && ac && ac.state !== 'closed') {
+        try {
+          if (ac.state === 'suspended') ac.resume();
+          const srcNode = ac.createBufferSource();
+          srcNode.buffer = bc.buf;
+          const eg = ac.createGain();
+          const t0 = ac.currentTime + Math.max(0, delaySec || 0);
+          eg.gain.setValueAtTime(0.0001, t0);
+          eg.gain.linearRampToValueAtTime(clamp(vol, 0, 1), t0 + 0.010);
+          const tEnd = t0 + bc.dur;
+          eg.gain.setValueAtTime(clamp(vol, 0, 1), Math.max(t0 + 0.02, tEnd - 0.024));
+          eg.gain.linearRampToValueAtTime(0.0001, tEnd);
+          srcNode.connect(eg);
+          eg.connect(ch === 'overlay' ? ovG : mainDuckG);
+          srcNode.onended = () => {
+            if (s.node === srcNode) {
+              s.node = null; s.key = ''; s.prio = 0; s.endAt = 0;
+              lastEndAt = performance.now();
+              syncDuck();
+            }
+          };
+          s.node = srcNode; s.el = null; s.key = key; s.prio = c.prio; s.endAt = startAtMs + dMs;
+          srcNode.start(t0, bc.lead);
+          syncDuck();
+          return true;
+        } catch (_) {}
+      }
+      // 2) Fallback: eagerly preloaded HTMLAudioElement with leading silence skipped
+      decodeClip(key);
+      const a = getEl(key); if (!a) return false;
+      try {
+        try { a.currentTime = c.lead || 0; } catch (_) {}
+        a.volume = clamp(vol, 0, 1);
+        const onDone = () => {
+          if (s.el === a) {
+            s.el = null; s.key = ''; s.prio = 0; s.endAt = 0;
+            lastEndAt = performance.now();
+            syncDuck();
+          }
+        };
+        a.onended = onDone; a.onerror = onDone;
+        s.el = a; s.node = null; s.key = key; s.prio = c.prio; s.endAt = startAtMs + dMs;
+        syncDuck();
+        const fire = () => {
+          if (s.el !== a) return;
+          const pr = a.play();
+          if (pr && pr.catch) pr.catch(() => { onDone(); });
+        };
+        if (delaySec && delaySec > 0.02) {
+          warpTimers.push(setTimeout(fire, Math.round(delaySec * 1000)));
+        } else fire();
+        return true;
+      } catch (_) { s.el = null; s.endAt = 0; syncDuck(); return false; }
+    }
     function play(key, opts) {
       opts = opts || {};
       const c = CLIPS[key]; if (!c) return false;
       if (opts.stage) mode = modeOf(opts.stage);
-      if (!canPlay(key, opts.mode)) return false;
-      if (curAudio && c.prio > curPrio) stop();
-      const a = getEl(key); if (!a) return false;
-      try {
-        a.currentTime = 0;
-        const vol = (typeof Save !== 'undefined' && Save.d && Save.d.set && Save.d.set.vol != null) ? Save.d.set.vol : 0.85;
-        a.volume = clamp(vol * 1.0, 0, 1);
-        const onDone = () => {
-          if (curAudio === a) { curAudio = null; curPrio = 0; curKey = ''; lastEndAt = performance.now(); setMusicDuck(false); }
-        };
-        a.onended = onDone;
-        a.onerror = onDone;
-        curAudio = a; curPrio = c.prio; curKey = key;
-        lastCd[key] = performance.now() / 1000;
-        if (c.once) firedOnce[key] = 1;
-        setMusicDuck(true);
-        const pr = a.play();
-        if (pr && pr.catch) pr.catch(() => { onDone(); });
-        return true;
-      } catch (_) { setMusicDuck(false); return false; }
+      const ch = opts.channel || c.ch || 'main';
+      if (!canPlay(key, opts.mode, opts)) return false;
+      // Only hard-interrupt when explicitly requested (e.g. lights_out right on GO!)
+      if (c.interrupt || opts.interrupt) {
+        stopChannel('main', 0.05);
+        stopChannel('overlay', 0);
+      } else if (chState[ch].node || chState[ch].el) {
+        // Instead of abruptly killing the active clip, route cleanly to the opposite channel to overlay!
+        const altCh = ch === 'main' ? 'overlay' : 'main';
+        if (!(chState[altCh].node || chState[altCh].el)) {
+          lastCd[key] = performance.now() / 1000;
+          if (c.once) firedOnce[key] = 1;
+          const sv = (typeof Save !== 'undefined' && Save.d && Save.d.set && Save.d.set.vol != null) ? Save.d.set.vol : 0.85;
+          return startWebOrFallback(key, altCh, sv, opts.delaySec || 0);
+        }
+        return false;
+      }
+      lastCd[key] = performance.now() / 1000;
+      if (c.once) firedOnce[key] = 1;
+      const vol = (typeof Save !== 'undefined' && Save.d && Save.d.set && Save.d.set.vol != null) ? Save.d.set.vol : 0.85;
+      return startWebOrFallback(key, ch, vol, opts.delaySec || 0);
     }
     function onStageStart(st, isPortalArrival) {
-      stop();
+      const wasWarp = !!(isPortalArrival || pendingExit);
       mode = modeOf(st);
       lastCd = {}; firedOnce = {};
       wasAir = false; airT = 0; airYaw = 0; prevCarA = null; crashAgo = 99;
       prevPos = null; lastPortalWarnT = 0; lastDmgStage = 0;
-      if (mode === 'gp') {
-        Object.keys(CLIPS).forEach(k => { if (CLIPS[k].modes.gp) { const a = getEl(k); if (a) a.preload = 'auto'; } });
-      }
-      if (isPortalArrival || pendingExit) {
+      // Eagerly decode all clips right away (prioritize portal + current mode clips)
+      warmAll(mode === 'gp' ? null : ['portal_open', 'portal_warn', 'portal_enter', 'portal_telem', 'portal_exit', 'ramp_airborne', 'air_flat_spin', 'landing_boost', 'showmanship_200', 'checkered_flag', 'podium_win']);
+      if (wasWarp) {
+        // DO NOT cut off portal_enter / portal_telem mid-sentence on cross-track jumps!
         pendingExit = false;
-        setTimeout(() => play('portal_exit'), 140);
-      } else if (mode === 'gp') {
-        setTimeout(() => { if (G && G.run && G.run.state === 'count') play('grid_intro'); }, 180);
+        const remMs = Math.max(activeEndRemainingMs('overlay'), activeEndRemainingMs('main'));
+        // Seamless -140 ms broadcast overlap into "Wait, there he is! Massive speed boost!"
+        const waitMs = remMs > 260 ? Math.max(120, remMs - 140) : 120;
+        warpTimers.push(setTimeout(() => { play('portal_exit', { allowOverlay: true }); }, waitMs));
+      } else {
+        stop(true);
+        if (mode === 'gp') {
+          warpTimers.push(setTimeout(() => { if (G && G.run && G.run.state === 'count') play('grid_intro'); }, 120));
+        }
       }
     }
     function onPortalEnter(isCrossTrack) {
-      play('portal_enter');
+      clearWarpTimers();
+      // Layer cleanly over portal_open / portal_warn if still finishing — ZERO cutoff!
+      play('portal_enter', { allowOverlay: true, channel: 'overlay' });
+      const enterDurMs = clipDurMs('portal_enter');
       if (isCrossTrack) {
         pendingExit = true;
-        setTimeout(() => { if (pendingExit) play('portal_telem'); }, 1600);
+        // Trigger "We've lost the telemetry!" right at the tail of portal_enter
+        const telemDelayMs = Math.max(900, enterDurMs - 240);
+        warpTimers.push(setTimeout(() => { if (pendingExit) play('portal_telem', { allowOverlay: true, channel: 'overlay' }); }, telemDelayMs));
       } else {
-        setTimeout(() => { if (G && G.state === 'race') play('portal_exit'); }, 2200);
+        // Same-map warp: chain portal_exit smoothly at the end of portal_enter (-160 ms tight handoff)
+        const exitDelayMs = Math.max(1200, enterDurMs - 160);
+        warpTimers.push(setTimeout(() => { if (G && G.state === 'race') play('portal_exit', { allowOverlay: true, channel: 'main' }); }, exitDelayMs));
       }
     }
     function onCrash(imp) {
@@ -10342,15 +10525,16 @@ const UI = (() => {
       }
     }
     function onFinish(res) {
-      if (!res) return;
+      if (!res) return false;
       if (res.medal === 3 || res.stagePos === 1) {
-        if (play('checkered_flag')) return true;
+        if (play('checkered_flag', { interrupt: false })) return true;
       }
       return false;
     }
     function onResults(res, isChampWin) {
       if (isChampWin || (res && (res.stagePos <= 3 || res.medal >= 2))) {
-        setTimeout(() => play('podium_win'), 550);
+        const waitMs = Math.max(380, activeEndRemainingMs() - 120);
+        warpTimers.push(setTimeout(() => play('podium_win', { allowOverlay: true }), waitMs));
       }
     }
     function tick(run, dt, playerRank) {
@@ -10372,15 +10556,18 @@ const UI = (() => {
       // High-speed showmanship (~200 mph / NOS blast)
       const kmh = (car.speed || 0) / 7.5 * 3.6;
       if (car.nosOn && kmh >= 245) play('showmanship_200');
-      // Standing Verse Portal approach callout
-      if (run.portals && run.portals.length && (performance.now() - lastPortalWarnT) > 4000) {
+      // Standing Verse Portal approach callout — trigger 640px ahead (forward cone!) so line lands BEFORE entry!
+      if (run.portals && run.portals.length && (performance.now() - lastPortalWarnT) > 4500) {
+        const fxH = Math.cos(car.a || 0), fyH = Math.sin(car.a || 0);
         for (let i = 0; i < run.portals.length; i++) {
           const po = run.portals[i];
           if (!po || po.active === false || !po.standing) continue;
-          const d = Math.hypot(po.x - car.x, po.y - car.y);
-          if (d < 310 && d > 75) {
+          const dx = po.x - car.x, dy = po.y - car.y;
+          const d = Math.hypot(dx, dy);
+          const ahead = (dx * fxH + dy * fyH) > 0;
+          if (ahead && d < 640 && d > 95) {
             lastPortalWarnT = performance.now();
-            play((portalFlip++ % 2 === 0) ? 'portal_warn' : 'portal_open');
+            play((portalFlip++ % 2 === 0) ? 'portal_open' : 'portal_warn');
             break;
           }
         }
@@ -10406,27 +10593,22 @@ const UI = (() => {
       const s = (typeof Save !== 'undefined' && Save.d && Save.d.set) ? Save.d.set : { voice: 1, vol: 0.85 };
       if (!s.voice || (s.vol != null && s.vol <= 0.01)) return false;
       if (typeof spvScreen !== 'undefined' && spvScreen !== 'title') return false;
-      stop();
-      const a = getEl(key); if (!a) return false;
-      try {
-        a.preload = 'auto';
-        a.currentTime = 0;
-        a.volume = clamp((s.vol != null ? s.vol : 0.85) * 0.95, 0, 1);
-        const onDone = () => {
-          if (curAudio === a) { curAudio = null; curPrio = 0; curKey = ''; lastEndAt = performance.now(); setMusicDuck(false); }
-        };
-        a.onended = onDone; a.onerror = onDone;
-        curAudio = a; curPrio = c.prio; curKey = key;
-        setMusicDuck(true);
-        const pr = a.play();
-        if (pr && pr.catch) pr.catch(() => { onDone(); });
-        return true;
-      } catch (_) { setMusicDuck(false); return false; }
+      // Layer cleanly across main/overlay instead of chopping off the previous sentence!
+      let ch = c.ch || 'main';
+      if (chState[ch].node || chState[ch].el) {
+        ch = ch === 'main' ? 'overlay' : 'main';
+      }
+      const vol = clamp((s.vol != null ? s.vol : 0.85) * 0.95, 0, 1);
+      return startWebOrFallback(key, ch, vol, 0);
+    }
+    // Kick off immediate background buffer pre-decode after script mount
+    if (typeof setTimeout === 'function') {
+      try { setTimeout(() => warmAll(['portal_open', 'portal_warn', 'portal_enter', 'portal_telem', 'portal_exit', 'grid_intro', 'lights_out']), 800); } catch (_) {}
     }
     return {
-      modeOf, getMode: () => mode, isSpeaking: () => !!curAudio,
+      modeOf, getMode: () => mode, isSpeaking: isAnyActive,
       canPlay, play, playShowcase, stop, onStageStart, onPortalEnter, onCrash, onFinish, onResults, tick,
-      _clips: CLIPS,
+      clipDurMs, _clips: CLIPS, _channels: chState,
     };
   })();
 
@@ -14284,52 +14466,53 @@ const UI = (() => {
     // ----- Non-Repeating Shuffled Broadcast Climax Attract Reel -----
     const _climaxScenarios = [
       {
-        id: 'lights_out_gp', label: 'LIVE BROADCAST · LIGHTS OUT GP', dur: 15800,
+        id: 'lights_out_gp', label: 'LIVE BROADCAST · LIGHTS OUT GP', dur: 18000,
         stages: ['gp_br', 'gp_ad', 'gp_tx', 'gp_mx', 'gp_bh'], cars: ['f1', 'fe3'],
         beats: [
           [350,   'grid_intro', () => { if (G.run && G.run.car) G.run.car.nos = 1; }],
-          [5600,  'lights_out', () => { if (G.run && G.run.car) { G.run.car.speed = Math.max(G.run.car.speed || 0, 260); G.run.car.nosOn = true; } if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.36); try { Audio2.beep(0); } catch (_) {} }],
-          [8800,  'overtake_dive', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.22); }],
+          [8550,  'lights_out', () => { if (G.run && G.run.car) { G.run.car.speed = Math.max(G.run.car.speed || 0, 260); G.run.car.nosOn = true; } if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.36); try { Audio2.beep(0); } catch (_) {} }],
+          [10860, 'overtake_dive', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.22); }],
         ],
       },
       {
-        id: 'verse_portal_breach', label: 'LIVE BROADCAST · VERSE PORTAL BREACH', dur: 16800,
+        id: 'verse_portal_breach', label: 'LIVE BROADCAST · VERSE PORTAL BREACH', dur: 17600,
         stages: ['gp_mx', 'gp_bh', 'gp_br', 'gp_ad'], cars: ['f1', 'fe3'],
         beats: [
-          [400,   'portal_warn', () => { if (G.run && G.run.car && typeof spawnExitPortal === 'function') { const c = G.run.car; spawnExitPortal(G.run, c.x + Math.cos(c.a) * 180, c.y + Math.sin(c.a) * 180, c.a, c.fi, 0, 'verse', null); } }],
-          [4800,  'portal_open', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.24); }],
-          [8400,  'portal_enter', () => { try { triggerPortalFlash(0, 95); Audio2.portal(); } catch (_) {} if (G.run && G.run.car) { G.run.car.nos = 1; G.run.car.nosOn = true; G.run.car.speed = Math.max(G.run.car.speed || 0, 310); } }],
-          [11200, 'portal_exit', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.42); try { triggerPortalFlash(0, 65); } catch (_) {} }],
+          [350,   'portal_warn', () => { if (G.run && G.run.car && typeof spawnExitPortal === 'function') { const c = G.run.car; spawnExitPortal(G.run, c.x + Math.cos(c.a) * 180, c.y + Math.sin(c.a) * 180, c.a, c.fi, 0, 'verse', null); } }],
+          [4490,  'portal_open', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.24); }],
+          [7890,  'portal_enter', () => { try { triggerPortalFlash(0, 95); Audio2.portal(); } catch (_) {} if (G.run && G.run.car) { G.run.car.nos = 1; G.run.car.nosOn = true; G.run.car.speed = Math.max(G.run.car.speed || 0, 310); } }],
+          [10490, 'portal_telem', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.16); }],
+          [11980, 'portal_exit', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.42); try { triggerPortalFlash(0, 65); } catch (_) {} }],
         ],
       },
       {
-        id: 'flat_spin_stunt', label: 'LIVE BROADCAST · 200 MPH FLAT SPIN', dur: 16000,
+        id: 'flat_spin_stunt', label: 'LIVE BROADCAST · 200 MPH FLAT SPIN', dur: 15900,
         stages: ['fi3', 'jp3', 'se2', 'gp_tx'], cars: ['kestrel', 'sabre', 'f1'],
         beats: [
           [350,   'ramp_airborne', () => { if (G.run && G.run.car) { G.run.car.air = 1; G.run.car.vz = 155; } try { Audio2.whoosh(); } catch (_) {} }],
-          [2700,  'air_flat_spin', () => { if (G.run && G.run.car) { G.run.car.a += Math.PI * 1.1; G.run.car.vz = Math.max(G.run.car.vz || 0, 85); } }],
-          [6900,  'landing_boost', () => { if (G.run && G.run.car) { G.run.car.nos = 1; G.run.car.nosOn = true; G.run.car.speed = Math.max(G.run.car.speed || 0, 295); } if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.48); try { Audio2.thud(0.8); } catch (_) {} }],
-          [12100, 'showmanship_200', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.25); }],
+          [2630,  'air_flat_spin', () => { if (G.run && G.run.car) { G.run.car.a += Math.PI * 1.1; G.run.car.vz = Math.max(G.run.car.vz || 0, 85); } }],
+          [6820,  'landing_boost', () => { if (G.run && G.run.car) { G.run.car.nos = 1; G.run.car.nosOn = true; G.run.car.speed = Math.max(G.run.car.speed || 0, 295); } if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.48); try { Audio2.thud(0.8); } catch (_) {} }],
+          [11980, 'showmanship_200', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.25); }],
         ],
       },
       {
-        id: 'carbon_fiber_chaos', label: 'LIVE BROADCAST · CARBON FIBER CHAOS', dur: 14600,
+        id: 'carbon_fiber_chaos', label: 'LIVE BROADCAST · CARBON FIBER CHAOS', dur: 13400,
         stages: ['gp_ad', 'gp_br', 'gp_mx', 'gp_bh'], cars: ['f1', 'fe3'],
         beats: [
           [350,   'yellow_flag', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.28); }],
-          [3800,  'collision_carbon', () => { if (G.run && G.run.car) { const c = G.run.car; c.dmgStage = Math.max(c.dmgStage || 0, 2); for (let k = 0; k < 18; k++) { const a = Math.random() * TAU, s = 50 + Math.random() * 120; spawnP(1, c.x, c.y, 6, Math.cos(a) * s, Math.sin(a) * s, 90, 0.7, 2, 0, k % 2 ? '#ff7a1f' : '#facc15'); } } if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.65); try { Audio2.crash(0.85); } catch (_) {} }],
-          [7400,  'leader_blow', () => {}],
-          [10600, 'box_box_box', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.2); }],
+          [3720,  'collision_carbon', () => { if (G.run && G.run.car) { const c = G.run.car; c.dmgStage = Math.max(c.dmgStage || 0, 2); for (let k = 0; k < 18; k++) { const a = Math.random() * TAU, s = 50 + Math.random() * 120; spawnP(1, c.x, c.y, 6, Math.cos(a) * s, Math.sin(a) * s, 90, 0.7, 2, 0, k % 2 ? '#ff7a1f' : '#facc15'); } } if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.65); try { Audio2.crash(0.85); } catch (_) {} }],
+          [7230,  'leader_blow', () => {}],
+          [10190, 'box_box_box', () => { if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.2); }],
         ],
       },
       {
-        id: 'stewards_drama', label: 'LIVE BROADCAST · STEWARDS & PENALTY', dur: 19000,
+        id: 'stewards_drama', label: 'LIVE BROADCAST · STEWARDS & PENALTY', dur: 18400,
         stages: ['gp_tx', 'gp_bh', 'gp_ad', 'gp_br'], cars: ['f1', 'fe3'],
         beats: [
-          [400,   'overtake_exit', () => { if (G.run && G.run.car) { G.run.car.nos = 1; G.run.car.nosOn = true; } }],
-          [5000,  'penalty_rift', () => { try { triggerPortalFlash(0, 75); Audio2.wrongWay(); } catch (_) {} if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.4); }],
-          [9000,  'stewards_warn', () => {}],
-          [12800, 'pit_confirm', () => {}],
+          [350,   'overtake_exit', () => { if (G.run && G.run.car) { G.run.car.nos = 1; G.run.car.nosOn = true; } }],
+          [4730,  'penalty_rift', () => { try { triggerPortalFlash(0, 75); Audio2.wrongWay(); } catch (_) {} if (typeof cam !== 'undefined') cam.shake = Math.min(1, cam.shake + 0.4); }],
+          [8640,  'stewards_warn', () => {}],
+          [11520, 'pit_confirm', () => {}],
         ],
       },
       {
@@ -14337,8 +14520,8 @@ const UI = (() => {
         stages: ['gp_br', 'jp1', 'gp_tx', 'gp_mx'], cars: ['f1', 'sabre', 'fe3'],
         beats: [
           [350,   'showmanship_200', () => { if (G.run && G.run.car) { G.run.car.nos = 1; G.run.car.nosOn = true; G.run.car.speed = Math.max(G.run.car.speed || 0, 320); } }],
-          [3900,  'checkered_flag', () => { if (G.run && G.run.car) { const c = G.run.car; for (let k = 0; k < 22; k++) { const a = Math.random() * TAU, s = 40 + Math.random() * 140; spawnP(1, c.x, c.y, 10, Math.cos(a) * s, Math.sin(a) * s, 110, 0.9, 2, 0, k % 2 ? '#ffd23f' : '#ffffff'); } } try { Audio2.finish(); } catch (_) {} }],
-          [10700, 'podium_win', () => {}],
+          [3530,  'checkered_flag', () => { if (G.run && G.run.car) { const c = G.run.car; for (let k = 0; k < 22; k++) { const a = Math.random() * TAU, s = 40 + Math.random() * 140; spawnP(1, c.x, c.y, 10, Math.cos(a) * s, Math.sin(a) * s, 110, 0.9, 2, 0, k % 2 ? '#ffd23f' : '#ffffff'); } } try { Audio2.finish(); } catch (_) {} }],
+          [10320, 'podium_win', () => {}],
         ],
       },
     ];

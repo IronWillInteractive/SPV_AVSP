@@ -236,10 +236,19 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 20. v1.2.2 Zero-Latency Dual-Channel Announcer Mixer
+
+- **Pre-Decoded Web Audio Buffers & Silence Trimming** — Replaced lazy HTML5 `preload="none"` playback with eager Web Audio `fetch` + `decodeAudioData` buffer caching (with preloaded `Audio` fallback) and automatic leading-silence trimming (`scanLeadTrim`, stripping `~56–67 ms` MP3 encoder padding across all 22 announcer clips for instant frame-accurate starts).
+- **Dual-Channel Overlay Mixer (`main` + `overlay`)** — Clips such as `11_portal_open_apex.mp3` and `12_portal_enter_rift.mp3` no longer cut each other off mid-sentence. Urgent callouts play cleanly on the `overlay` channel while softly ducking `main` (`0.44×`) and restoring once complete; only `lights_out` explicitly interrupts for exact green-light timing.
+- **Seamless Portal Warp Audio Continuity** — Cross-track Verse Portal transitions (`onStageStart(st, true)`) no longer silence active `portal_enter` / `portal_telem` radio cues, chaining `portal_exit` smoothly on their tail (`-140 ms` broadcast handoff). Fixed the `lastEndAt` post-stop lockout (`stop(true)`) that could silence the opening `grid_intro` / `portal_open` line right after stage load.
+- **640 px Forward-Cone Apex Trigger & Re-Timed Climax Reels** — Portal approach callouts trigger `640 px` ahead along the car's forward heading (never behind the portal), and all 6 title-screen climax attract reels are re-timed to exact trimmed MP3 durations with zero mid-sentence truncation.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.2.1** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.2.2** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.2.1 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.2.2 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
