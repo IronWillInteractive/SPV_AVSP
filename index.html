@@ -2546,67 +2546,194 @@ function vHouse(o, night) {
 const SHIRTS = [0xd9483b, 0x2f7fd0, 0xf2c230, 0x3fa66b, 0xf0ede4, 0x8a4fc9, 0xf08a2c, 0x35a8a0];
 const SKINS = [0xf0c8a0, 0xc68e5e, 0x8a5a3c, 0xe8b88c];
 const HAIRS = [0x2a211c, 0x6a4a2c, 0xd9b45a, 0x1a1a1f, 0xd9483b, 0x2f7fd0];
-// ---------- spinning vortex portals (ported from user's Portal Builder) ----------
+// ---------- Hybrid Cone Core Hole & Concave Bowl Vortex Portals (1:1 port from Proc Stack Portal Builder Hybrid) ----------
 const PORTAL_PRESETS = [
-  { id: 'classic_blue', name: 'Classic Portal Blue', core: 0x0b1e36, mid: 0x164a75, outer: 0x1f7ec4, bright: 0x2ec4ff, sparks: 0x4de1ff, glow: 0x188aff },
-  { id: 'nether_purple', name: 'Nether Purple', core: 0x18072b, mid: 0x431278, outer: 0x7e22ce, bright: 0xc084fc, sparks: 0xf0abfc, glow: 0xa855f7 },
-  { id: 'emerald_rift', name: 'Emerald Rift', core: 0x06241a, mid: 0x0d5c43, outer: 0x10b981, bright: 0x34d399, sparks: 0xa7f3d0, glow: 0x059669 },
-  { id: 'solar_orange', name: 'Solar Orange', core: 0x2e0f04, mid: 0x7c2d12, outer: 0xea580c, bright: 0xfb923c, sparks: 0xfde047, glow: 0xf97316 },
-  { id: 'crimson_void', name: 'Crimson Void', core: 0x2a060b, mid: 0x6b111d, outer: 0xdc2626, bright: 0xf87171, sparks: 0xfca5a5, glow: 0xef4444 },
-  { id: 'ice_cyan', name: 'Ice Cyan', core: 0x07242e, mid: 0x0e5a70, outer: 0x06b6d4, bright: 0x67e8f9, sparks: 0xcffafe, glow: 0x22d3ee },
-  { id: 'gold_astral', name: 'Gold Astral', core: 0x291a03, mid: 0x71470b, outer: 0xd97706, bright: 0xfbbf24, sparks: 0xfef08a, glow: 0xf59e0b },
+  { id: 'classic_blue',   name: 'Classic Portal Blue', core: 728630,   coreRing: 0x0e3d66, mid: 1460853,  innerLip: 0x2299e6, outer: 2064068,  bright: 3065087,  sparks: 5104127,  glow: 1608447 },
+  { id: 'nether_purple',  name: 'Nether Purple',       core: 0x18072b, coreRing: 0x3b0764, mid: 0x431278, innerLip: 0x9333ea, outer: 0x7e22ce, bright: 0xc084fc, sparks: 0xf0abfc, glow: 0xa855f7 },
+  { id: 'emerald_rift',   name: 'Emerald Rift',        core: 0x06241a, coreRing: 0x065f46, mid: 0x0d5c43, innerLip: 0x059669, outer: 0x10b981, bright: 0x34d399, sparks: 0xa7f3d0, glow: 0x059669 },
+  { id: 'solar_orange',   name: 'Solar Orange',        core: 0x2e0f04, coreRing: 0x9a3412, mid: 0x7c2d12, innerLip: 0xf97316, outer: 0xea580c, bright: 0xfb923c, sparks: 0xfde047, glow: 0xf97316 },
+  { id: 'crimson_void',   name: 'Crimson Void',        core: 0x2a060b, coreRing: 0x7f1d1d, mid: 0x6b111d, innerLip: 0xef4444, outer: 0xdc2626, bright: 0xf87171, sparks: 0xfca5a5, glow: 0xef4444 },
+  { id: 'ice_cyan',       name: 'Ice Cyan',            core: 0x07242e, coreRing: 0x155e75, mid: 0x0e5a70, innerLip: 0x22d3ee, outer: 0x06b6d4, bright: 0x67e8f9, sparks: 0xcffafe, glow: 0x22d3ee },
+  { id: 'gold_astral',    name: 'Gold Astral',         core: 0x291a03, coreRing: 0x92400e, mid: 0x71470b, innerLip: 0xf59e0b, outer: 0xd97706, bright: 0xfbbf24, sparks: 0xfef08a, glow: 0xf59e0b },
+  { id: 'toxic_lime',     name: 'Toxic Lime',          core: 0x0e1f05, coreRing: 0x365314, mid: 0x3f6212, innerLip: 0x84cc16, outer: 0x65a30d, bright: 0xa3e635, sparks: 0xd9f99d, glow: 0x84cc16 },
+  { id: 'vaporwave_neon', name: 'Vaporwave Neon',      core: 0x19092c, coreRing: 0x701a75, mid: 0x86198f, innerLip: 0xf43f5e, outer: 0xd946ef, bright: 0x38bdf8, sparks: 0xf9a8d4, glow: 0xe879f9 },
+  { id: 'void_bw',        name: 'Void Black/White',    core: 0x050507, coreRing: 0x27272a, mid: 0x3f3f46, innerLip: 0xa1a1aa, outer: 0x71717a, bright: 0xe4e4e7, sparks: 0xffffff, glow: 0xd4d4d8 },
 ];
-function buildPortalVox(preset, phase) {
-  // True sculpted 3D spiraling vortex funnel/cone (wide glowing lip receding into a deep twisted throat!)
-  const cCore = preset.core, cMid = preset.mid, cOuter = preset.outer, cBright = preset.bright, cSpark = preset.sparks;
-  const sx = 24, sy = 28, sz = 34;
+
+
+const PORTAL_SHAPES = {
+  verse:      { portalMode: 'hybrid', coneAmount: 0.72, coneTipWidth: 0.14, coneDirection: 'front', bowlDepth: 0.62, showCoreHole: true, coreHole: 0.78, coreSize: 0.40, coreGlow: 0.72, colorMix: 1.08, width: 17, height: 19, depth: 11, arms: 4, twist: 6.2, flare: 1.8, sparks: 46 },
+  oneway:     { portalMode: 'cone',   coneAmount: 0.96, coneTipWidth: 0.06, coneDirection: 'front', bowlDepth: 0.00, showCoreHole: true, coreHole: 0.66, coreSize: 0.36, coreGlow: 0.55, colorMix: 1.00, width: 16, height: 17, depth: 13, arms: 4, twist: 6.0, flare: 1.4, sparks: 32 },
+  twoway:     { portalMode: 'bowl',   coneAmount: 0.28, coneTipWidth: 0.55, coneDirection: 'both',  bowlDepth: 0.76, showCoreHole: true, coreHole: 0.74, coreSize: 0.38, coreGlow: 0.68, colorMix: 1.05, width: 17, height: 18, depth: 10, arms: 5, twist: 5.0, flare: 1.3, sparks: 34 },
+  fasttravel: { portalMode: 'hybrid', coneAmount: 0.55, coneTipWidth: 0.24, coneDirection: 'front', bowlDepth: 0.68, showCoreHole: true, coreHole: 0.80, coreSize: 0.40, coreGlow: 0.75, colorMix: 1.10, width: 18, height: 19, depth: 11, arms: 6, twist: 5.4, flare: 1.6, sparks: 44 },
+  wormhole:   { portalMode: 'cone',   coneAmount: 1.00, coneTipWidth: 0.04, coneDirection: 'front', bowlDepth: 0.32, showCoreHole: true, coreHole: 0.70, coreSize: 0.36, coreGlow: 0.64, colorMix: 1.02, width: 16, height: 18, depth: 16, arms: 4, twist: 8.6, flare: 1.9, sparks: 48 },
+  speedrift:  { portalMode: 'hybrid', coneAmount: 0.88, coneTipWidth: 0.08, coneDirection: 'front', bowlDepth: 0.40, showCoreHole: true, coreHole: 0.62, coreSize: 0.34, coreGlow: 0.82, colorMix: 1.18, width: 16, height: 17, depth: 14, arms: 6, twist: 9.2, flare: 2.3, sparks: 52 },
+  unstable:   { portalMode: 'hybrid', coneAmount: 0.64, coneTipWidth: 0.18, coneDirection: 'both',  bowlDepth: 0.52, showCoreHole: true, coreHole: 0.58, coreSize: 0.35, coreGlow: 0.76, colorMix: 1.24, width: 15, height: 17, depth: 12, arms: 7, twist: 10.4, flare: 2.8, sparks: 58 },
+  blackhole:  { portalMode: 'cone',   coneAmount: 1.00, coneTipWidth: 0.02, coneDirection: 'front', bowlDepth: 0.25, showCoreHole: true, coreHole: 0.42, coreSize: 0.44, coreGlow: 0.48, colorMix: 0.96, width: 19, height: 19, depth: 18, arms: 5, twist: 11.2, flare: 2.5, sparks: 60 },
+  toxic:      { portalMode: 'hybrid', coneAmount: 0.78, coneTipWidth: 0.12, coneDirection: 'front', bowlDepth: 0.50, showCoreHole: true, coreHole: 0.68, coreSize: 0.36, coreGlow: 0.78, colorMix: 1.15, width: 17, height: 18, depth: 13, arms: 5, twist: 7.4, flare: 2.1, sparks: 48 },
+  vaporwave:  { portalMode: 'bowl',   coneAmount: 0.42, coneTipWidth: 0.35, coneDirection: 'front', bowlDepth: 0.72, showCoreHole: true, coreHole: 0.76, coreSize: 0.38, coreGlow: 0.85, colorMix: 1.20, width: 18, height: 19, depth: 11, arms: 4, twist: 6.8, flare: 1.9, sparks: 50 },
+  voidgate:   { portalMode: 'cone',   coneAmount: 0.92, coneTipWidth: 0.08, coneDirection: 'front', bowlDepth: 0.40, showCoreHole: true, coreHole: 0.72, coreSize: 0.36, coreGlow: 0.90, colorMix: 1.00, width: 17, height: 18, depth: 15, arms: 6, twist: 8.2, flare: 2.0, sparks: 52 },
+};
+function portalShapeOf(pTypeId) {
+  return (pTypeId && PORTAL_SHAPES[pTypeId]) ? Object.assign({}, PORTAL_DEFAULT_CFG, PORTAL_SHAPES[pTypeId]) : PORTAL_DEFAULT_CFG;
+}
+
+const PORTAL_DEFAULT_CFG = {
+  portalMode: 'hybrid',
+  width: 17, height: 18, depth: 12,
+  coreSize: 0.36, showCoreHole: true, coreHole: 0.65, colorMix: 1.0, coreGlow: 0.55,
+  arms: 4, twist: 6, flare: 1.5, sparks: 40,
+  coneAmount: 1, coneTipWidth: 0.05, coneDirection: 'front', bowlDepth: 0.45,
+  pulseAmp: 0.06
+};
+
+function _pvLerpCol(c1, c2, t) {
+  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+  const r2 = (c2 >> 16) & 255, g2 = (c2 >> 8) & 255, b2 = c2 & 255;
+  return (Math.round(lerp(r1, r2, t)) << 16) | (Math.round(lerp(g1, g2, t)) << 8) | Math.round(lerp(b1, b2, t));
+}
+function _pvColorMix(c, mix) {
+  if (Math.abs(mix - 1) < 0.01) return c;
+  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  const lum = r * 0.299 + g * 0.587 + b * 0.114;
+  return (Math.min(255, Math.max(0, Math.round(lum + (r - lum) * mix))) << 16) |
+         (Math.min(255, Math.max(0, Math.round(lum + (g - lum) * mix))) << 8) |
+          Math.min(255, Math.max(0, Math.round(lum + (b - lum) * mix)));
+}
+
+function buildPortalVox(preset, phase, opts) {
+  opts = opts || {};
+  const cfg = opts.cfg ? Object.assign({}, PORTAL_DEFAULT_CFG, opts.cfg) : PORTAL_DEFAULT_CFG;
+  const res = opts.res || 1;
+  const showSparks = opts.sparks !== false;
+  const pulse = 1 + Math.sin(phase * 1.8) * (cfg.pulseAmp || 0);
+  const mode = opts.portalMode || cfg.portalMode;
+  const ry = Math.max(1, cfg.width * res * pulse);
+  const rz = Math.max(1, cfg.height * res * pulse);
+  const coneAmt = Math.max(0, Math.min(1, cfg.coneAmount != null ? cfg.coneAmount : 1));
+  const coneTip = Math.max(0.01, Math.min(1, cfg.coneTipWidth != null ? cfg.coneTipWidth : 0.05));
+  const coneDir = cfg.coneDirection || 'front';
+  const bowlDepth = mode === 'cone' ? 0 : Math.max(0, Math.min(1, cfg.bowlDepth != null ? cfg.bowlDepth : 0.45));
+  const coreHoleOpen = cfg.showCoreHole !== false ? Math.max(0, Math.min(1, cfg.coreHole != null ? cfg.coreHole : 0.65)) : 0;
+  const colorMix = cfg.colorMix;
+  const coreGlow = cfg.coreGlow;
+  const baseDepth = Math.max(2 * res, Math.round(cfg.depth * res));
+  const rx = Math.round(baseDepth * (1 + coneAmt * 0.65));
+  const pad = Math.ceil((cfg.flare + 3.5) * res);
+  const sx = Math.max(10, Math.ceil(rx * 2 + 4 * res));
+  const sy = Math.max(12, Math.ceil(ry * 2 + pad * 2));
+  const sz = Math.max(16, Math.ceil(rz * 2 + pad * 2));
   const v = new Vox(sx, sy, sz);
   const cx = (sx - 1) / 2, cy = (sy - 1) / 2, cz = (sz - 1) / 2;
-  const ry = 10.5, rz = 13.5, arms = 4, depth = 15.0;
-  // Walk depth slices along X: t=0 is deep narrow cone throat (back), t=1 is flared wide glowing mouth (front)
-  const slices = 44;
-  for (let s = 0; s <= slices; s++) {
-    const t = s / slices;
-    const xPos = (cx - 8.5) + t * depth;
-    const coneR = 0.22 + Math.pow(t, 0.78) * 0.94;          // crisp flared vortex cone profile!
-    const wallThick = 0.20 + (1 - t) * 0.14;
-    const stepsA = Math.max(36, Math.round(88 * coneR));
-    for (let ai = 0; ai < stepsA; ai++) {
-      const ang = (ai / stepsA) * TAU;
-      // 4 helical spiral arms twisting tightly as they dive down into the cone throat!
-      const spiral = Math.sin(ang * arms + (1 - t) * 7.8 - phase * 1.0);
-      const ridge = Math.pow(Math.max(0, spiral), 1.9);
-      const rRad = coneR + ridge * (0.06 + t * 0.14);
-      const y = cy + Math.cos(ang) * ry * rRad;
-      const z = cz + Math.sin(ang) * rz * rRad;
-      let col, fl = 1;
-      if (t < 0.22) col = ridge > 0.55 ? mixCol(cCore, cMid, 0.65) : cCore;
-      else if (t < 0.58) col = ridge > 0.45 ? mixCol(cMid, cOuter, 0.78) : mixCol(cCore, cMid, 0.7);
-      else if (t < 0.86) { col = ridge > 0.42 ? mixCol(cOuter, cBright, 0.72) : cOuter; if (ridge > 0.68) fl = 2; }
-      else { col = ridge > 0.35 ? cSpark : mixCol(cBright, cOuter, 0.4); fl = 2; }
-      const ix = Math.floor(xPos + 0.5), iy = Math.floor(y + 0.5), iz = Math.floor(z + 0.5);
-      v.set(ix, iy, iz, col, fl);
-      if (Math.abs(iz - cz) <= 1.2) v.set(ix, iy, Math.round(cz), col, fl);
-      if (wallThick > 0.22) v.set(ix, Math.floor(cy + Math.cos(ang) * ry * (rRad - 0.10) + 0.5), Math.floor(cz + Math.sin(ang) * rz * (rRad - 0.10) + 0.5), mixCol(col, cCore, 0.35), fl);
+
+  const cCore = _pvColorMix(preset.core, colorMix);
+  const cCoreRing = _pvColorMix(preset.coreRing != null ? preset.coreRing : preset.mid, colorMix);
+  const cMid = _pvColorMix(preset.mid, colorMix);
+  const cInnerLip = _pvColorMix(preset.innerLip != null ? preset.innerLip : preset.outer, colorMix);
+  const cOuter = _pvColorMix(preset.outer, colorMix);
+  const cBright = _pvColorMix(preset.bright, colorMix);
+  const cSpark = _pvColorMix(preset.sparks, colorMix);
+
+  const arms = Math.max(1, cfg.arms | 0);
+  const twist = cfg.twist, flare = cfg.flare, coreR = cfg.coreSize;
+
+  // 1. Exact Hybrid Cone / Concave Bowl / Open See-Through Core Hole Vortex Body
+  for (let z = 0; z < sz; z++) {
+    const dzBase = (z + 0.5 - cz) / rz;
+    if (Math.abs(dzBase) > 1.32) continue;
+    for (let y = 0; y < sy; y++) {
+      const dyBase = (y + 0.5 - cy) / ry;
+      if (Math.abs(dyBase) > 1.38) continue;
+      const rBase = Math.hypot(dyBase, dzBase);
+      if (rBase > 1.25) continue;
+      const ang = Math.atan2(dzBase, dyBase);
+      for (let x = 0; x < sx; x++) {
+        const tx = (x + 0.5 - cx) / Math.max(1, rx);
+        if (Math.abs(tx) > 1.0) continue;
+        let coneScale = 1.0;
+        if (coneAmt > 0.001) {
+          const tCone = coneDir === 'front' ? (1 - tx) * 0.5 : (coneDir === 'back' ? (1 + tx) * 0.5 : Math.abs(tx));
+          coneScale = lerp(1.0, lerp(1.0, coneTip, Math.pow(tCone, 0.92)), coneAmt);
+        }
+        const r = rBase / Math.max(0.08, coneScale);
+        if (r > 1.22) continue;
+        const holeRadius = coreR * coreHoleOpen * (mode === 'bowl' ? 0.55 : 0.92);
+        if (coreHoleOpen > 0.02 && r < holeRadius) continue;
+        if (bowlDepth > 0.01 && rBase < 0.98) {
+          const dish = Math.pow(1 - Math.min(1, rBase / 0.98), 1.35) * bowlDepth * 1.15;
+          if (coneDir === 'front' && tx > (1.0 - dish * 1.45)) continue;
+          if (coneDir === 'back' && tx < (-1.0 + dish * 1.45)) continue;
+          if (coneDir === 'both' && Math.abs(tx) > (1.0 - dish * 0.95)) continue;
+        }
+        const spiralArg = ang * arms + r * twist * 2.1 - phase + tx * twist * coneAmt * 0.9;
+        const armWave = Math.sin(spiralArg);
+        const armPeak = Math.pow(Math.max(0, armWave), 2.4);
+        const outerEdge = 0.96 + 0.14 * armWave + (r > 0.85 ? flare * 0.08 * armPeak : 0);
+        if (r > outerEdge) continue;
+        const isCone = coneAmt > 0.12;
+        if (isCone && r < 0.72 * (1 - coneAmt * 0.15) && Math.abs(tx) < 0.86) continue;
+        if (!isCone) {
+          const depthProfile = Math.max(0.28, 1 - Math.pow(rBase / 1.15, 1.8));
+          const halfThick = Math.max(1, rx * 0.5 * depthProfile);
+          if (Math.abs(x + 0.5 - cx) > halfThick) continue;
+          if (r < coreR * 0.65 && Math.abs(tx) > 0.45) continue;
+        }
+        let col, fl = 1;
+        const distFromHole = r - holeRadius;
+        if (coreHoleOpen > 0.02 && distFromHole >= 0 && distFromHole < 0.14) {
+          col = _pvLerpCol(cCoreRing, cBright, coreGlow * 0.6);
+          if (coreGlow > 0.35) fl = 2;
+        } else if (r < coreR * 0.65) col = cCore;
+        else if (r < coreR) col = _pvLerpCol(cCore, cCoreRing, 0.75);
+        else if (r < 0.66) {
+          const band = Math.sin(r * 14 - phase * 1.4 + ang * arms) * 0.5 + 0.5;
+          col = band > 0.62 ? _pvLerpCol(cMid, cInnerLip, 0.65) : cMid;
+        } else if (r < 0.82) col = armPeak > 0.4 ? _pvLerpCol(cInnerLip, cOuter, 0.6) : cInnerLip;
+        else if (r < 0.92) { col = armPeak > 0.45 ? _pvLerpCol(cOuter, cBright, 0.65) : cOuter; if (armPeak > 0.72) fl = 2; }
+        else if (armPeak > 0.28 || r > 0.92) { col = armPeak > 0.6 ? cBright : _pvLerpCol(cOuter, cBright, 0.5); fl = 2; }
+        else continue;
+        if (r > 0.85 && hashf(x, y, z + Math.floor(phase * 2)) > 0.82 && armPeak < 0.5) continue;
+        v.set(x, y, z, col, fl);
+      }
     }
   }
-  // Dark event-horizon vortex core plug inside the deep throat
-  for (let y = Math.floor(cy - 3); y <= Math.ceil(cy + 3); y++) {
-    for (let z = Math.floor(cz - 3); z <= Math.ceil(cz + 3); z++) {
-      if (Math.hypot(y - cy, z - cz) <= 3.0) v.set(Math.round(cx - 8), y, z, cCore, 1);
+
+  // 2. Curved energy arms peeling off the flared mouth
+  const armSegs = Math.round(18 * res);
+  const mouthX = coneAmt > 0.05 ? (coneDir === 'front' ? cx + rx * 0.82 : (coneDir === 'back' ? cx - rx * 0.82 : cx)) : cx;
+  for (let a = 0; a < arms; a++) {
+    const baseAng = (a / arms) * TAU + phase * 0.9;
+    for (let s = 0; s < armSegs; s++) {
+      const t = s / Math.max(1, armSegs - 1);
+      const ang = baseAng + t * 1.15;
+      const rad = 0.88 + t * (0.16 + flare * 0.14);
+      const py = cy + Math.cos(ang) * ry * rad;
+      const pz = cz + Math.sin(ang) * rz * rad;
+      const px = mouthX + Math.sin(ang * 2 + phase) * rx * 0.15;
+      v.set(px, py, pz, t > 0.65 ? cSpark : cBright, 2);
+      if (res >= 2 && t < 0.7) v.set(px, py + (Math.cos(ang) >= 0 ? 1 : -1), pz, cOuter, 2);
     }
   }
-  // Floating helical energy sparks spiraling forward out of the flared lip
-  for (let i = 0; i < 16; i++) {
-    const t = i / 16, a = t * TAU * 2.0 + phase;
-    const rad = 1.04 + (i % 3) * 0.10;
-    const px = cx + 4.5 + (i % 4) * 1.4;
-    v.set(Math.round(px), Math.round(cy + Math.cos(a) * ry * rad), Math.round(cz + Math.sin(a) * rz * rad), i % 2 ? cSpark : cBright, 2);
+
+  // 3. Detached floating pixel sparks
+  if (showSparks) {
+    const sparkCount = Math.max(0, cfg.sparks | 0);
+    for (let i = 0; i < sparkCount; i++) {
+      const seed = hashf(i * 17, 31, 97);
+      const a = seed * TAU + phase * (0.65 + (i % 3) * 0.22);
+      const rOff = 1.08 + hashf(i * 13, 7, 41) * (0.18 + flare * 0.12);
+      const py = cy + Math.cos(a) * ry * rOff;
+      const pz = cz + Math.sin(a) * rz * rOff;
+      const px = mouthX + (hashf(i * 29, 11, 53) - 0.5) * rx * 1.1;
+      const col = i % 3 === 0 ? cSpark : cBright;
+      v.set(px, py, pz, col, 2);
+      if (res >= 2 && i % 4 === 0) v.set(px, py + 1, pz, col, 2);
+    }
   }
   return v;
 }
 
-// Cached pixel-art destination-biome mini windows rendered seamlessly inside standing portal mouths (1:1 to reference!)
+// Cached 1:1 pixel-art destination-biome mini windows rendered seamlessly inside the open see-through core hole!
 const _portalWinCache = {};
 function portalBiomeOf(po, curStage) {
   if (po.destBiome) return po.destBiome;
@@ -2619,135 +2746,134 @@ function portalBiomeOf(po, curStage) {
     return 'forest';
   }
   const curCid = (curStage && curStage.country) ? curStage.country.id : '';
-  if (curCid === 'ma' || curCid === 'ke') return 'snow';   // Desert -> Snowy Nordic Pines!
-  if (curCid === 'se') return 'desert';                    // Snow -> Sunlit Desert Canyon!
-  if (curCid === 'city') return 'gp';                      // New Liberty -> Grand Prix!
+  if (curCid === 'ma' || curCid === 'ke') return 'snow';
+  if (curCid === 'se') return 'desert';
+  if (curCid === 'city') return 'gp';
   const list = ['snow', 'desert', 'city', 'gp', 'forest'];
   return list[Math.abs((po.fi || 0) + (po.presetIdx || 0)) % list.length];
 }
 function getPortalWindowCanvas(biome, presetIdx) {
   const key = biome + ':' + presetIdx;
   if (_portalWinCache[key]) return _portalWinCache[key];
-  const W = 38, H = 48;
+  const W = 44, H = 52;
   const cv = makeCanvas(W, H), x = cv.getContext('2d');
   x.imageSmoothingEnabled = false;
   const pr = PORTAL_PRESETS[presetIdx % PORTAL_PRESETS.length];
-  // Sky + distant horizon + terrain + winding road + landmarks!
-  const pal = {
+  const P = {
     snow:   { sky0: '#7fc2ea', sky1: '#d9f0fb', mist: '#eef8ff', gnd: '#dce8f2', gnd2: '#ffffff', hill: '#8aaec8', road: '#3a4656', dash: '#e8eef5', tree: '#2f5266', leaf: '#b8d7ea' },
     desert: { sky0: '#df823c', sky1: '#f8d28e', mist: '#ffe8ba', gnd: '#d99a4e', gnd2: '#b86d35', hill: '#9e532b', road: '#34363d', dash: '#f5d27a', tree: '#3c7834', leaf: '#5ca24c' },
     city:   { sky0: '#161b3d', sky1: '#2f3d73', mist: '#48c8ff', gnd: '#232836', gnd2: '#353d52', hill: '#1c2442', road: '#191d28', dash: '#3dd8ff', tree: '#2c3d69', leaf: '#ffdf6b' },
     gp:     { sky0: '#4ea2e0', sky1: '#c6e8fb', mist: '#e8f5ff', gnd: '#488d42', gnd2: '#66ad52', hill: '#2c6a32', road: '#383d47', dash: '#f5c23b', tree: '#2a5a31', leaf: '#df3c3c' },
     forest: { sky0: '#4d92b8', sky1: '#cbe3de', mist: '#e0f0ec', gnd: '#376c3a', gnd2: '#4d8749', hill: '#295333', road: '#5d5347', dash: '#d9cdb8', tree: '#1f4228', leaf: '#3f7848' }
-  }[biome] || null;
-  const P = pal || { sky0: '#7fc2ea', sky1: '#d9f0fb', mist: '#eef8ff', gnd: '#dce8f2', gnd2: '#ffffff', hill: '#8aaec8', road: '#3a4656', dash: '#e8eef5', tree: '#2f5266', leaf: '#b8d7ea' };
-  const skyG = x.createLinearGradient(0, 0, 0, 26);
+  }[biome] || { sky0: '#7fc2ea', sky1: '#d9f0fb', mist: '#eef8ff', gnd: '#dce8f2', gnd2: '#ffffff', hill: '#8aaec8', road: '#3a4656', dash: '#e8eef5', tree: '#2f5266', leaf: '#b8d7ea' };
+  const skyG = x.createLinearGradient(0, 0, 0, 28);
   skyG.addColorStop(0, P.sky0); skyG.addColorStop(1, P.sky1);
-  x.fillStyle = skyG; x.fillRect(0, 0, W, 26);
-  // Distant glowing sun/horizon mist
-  x.fillStyle = P.mist; x.fillRect(10, 14, 18, 9);
+  x.fillStyle = skyG; x.fillRect(0, 0, W, 28);
+  x.fillStyle = P.mist; x.fillRect(10, 15, 24, 10);
   x.fillStyle = P.hill;
-  for (let i = 0; i < W; i++) {
-    const hh = 21 + Math.round(Math.sin(i * 0.22) * 2.5 + Math.cos(i * 0.11) * 2);
-    x.fillRect(i, hh, 1, 8);
-  }
-  // Ground plane
-  x.fillStyle = P.gnd; x.fillRect(0, 25, W, H - 25);
+  for (let i = 0; i < W; i++) x.fillRect(i, 22 + Math.round(Math.sin(i * 0.2) * 2.5 + Math.cos(i * 0.1) * 2), 1, 9);
+  x.fillStyle = P.gnd; x.fillRect(0, 27, W, H - 27);
   x.fillStyle = P.gnd2;
-  for (let ry = 27; ry < H; ry += 3) x.fillRect((ry * 7) & 7, ry, 10, 1);
-  // Winding destination road receding toward horizon!
-  for (let ry = 24; ry < H; ry++) {
-    const t = (ry - 24) / (H - 24);
-    const hw = Math.max(2, Math.round(2 + t * 11));
-    const rcx = Math.round(W * 0.5 + Math.sin(t * 4.2 + 0.5) * (1 - t * 0.35) * 4.5);
+  for (let ry = 29; ry < H; ry += 3) x.fillRect((ry * 7) & 7, ry, 12, 1);
+  for (let ry = 26; ry < H; ry++) {
+    const t = (ry - 26) / (H - 26);
+    const hw = Math.max(2, Math.round(2.5 + t * 13));
+    const rcx = Math.round(W * 0.5 + Math.sin(t * 4.2 + 0.5) * (1 - t * 0.35) * 5);
     x.fillStyle = P.road; x.fillRect(rcx - hw, ry, hw * 2, 1);
-    if (biome === 'gp' && ((ry & 3) < 2)) {
-      x.fillStyle = '#e53935'; x.fillRect(rcx - hw - 1, ry, 2, 1); x.fillRect(rcx + hw - 1, ry, 2, 1);
-    }
-    if ((ry % 4) < 2 && t > 0.12) { x.fillStyle = P.dash; x.fillRect(rcx, ry, 1, 1); }
+    if (biome === 'gp' && ((ry & 3) < 2)) { x.fillStyle = '#e53935'; x.fillRect(rcx - hw - 1, ry, 2, 1); x.fillRect(rcx + hw - 1, ry, 2, 1); }
+    if ((ry % 4) < 2 && t > 0.10) { x.fillStyle = P.dash; x.fillRect(rcx, ry, 1, 1); }
   }
-  // Crisp biome silhouette landmarks framing left & right (Snowy pines, Cacti, City towers, Trees!)
   const drawPine = (px, py, h) => {
     x.fillStyle = P.tree; x.fillRect(px, py - h, 1, h);
     for (let k = 0; k < h - 2; k += 2) {
-      const tw = 1 + Math.floor((k / h) * 3.5);
+      const tw = 1 + Math.floor((k / h) * 4);
       x.fillStyle = P.tree; x.fillRect(px - tw, py - h + k, tw * 2 + 1, 2);
       if (biome === 'snow') { x.fillStyle = P.leaf; x.fillRect(px - tw + 1, py - h + k, tw, 1); }
     }
   };
   if (biome === 'snow' || biome === 'forest') {
-    drawPine(5, 31, 16); drawPine(9, 28, 12); drawPine(32, 31, 17); drawPine(28, 28, 11); drawPine(14, 26, 8);
+    drawPine(6, 34, 18); drawPine(11, 30, 13); drawPine(37, 34, 19); drawPine(32, 30, 13); drawPine(16, 28, 9);
   } else if (biome === 'desert') {
-    x.fillStyle = P.tree; x.fillRect(6, 20, 2, 12); x.fillRect(4, 24, 2, 2); x.fillRect(8, 22, 2, 2);
-    x.fillRect(30, 19, 2, 13); x.fillRect(28, 23, 2, 2); x.fillRect(32, 21, 2, 2);
+    x.fillStyle = P.tree; x.fillRect(7, 22, 2, 13); x.fillRect(5, 26, 2, 2); x.fillRect(9, 24, 2, 2);
+    x.fillRect(35, 21, 2, 14); x.fillRect(33, 25, 2, 2); x.fillRect(37, 23, 2, 2);
   } else if (biome === 'city') {
-    [[3,10,5,16],[9,6,6,20],[24,8,6,18],[31,12,5,14]].forEach(([bx,by,bw,bh]) => {
+    [[4,10,6,18],[11,6,6,22],[28,8,6,20],[36,12,5,16]].forEach(([bx,by,bw,bh]) => {
       x.fillStyle = P.tree; x.fillRect(bx, by, bw, bh);
       x.fillStyle = P.leaf;
       for (let wy = by + 2; wy < by + bh - 2; wy += 3) for (let wx = bx + 1; wx < bx + bw - 1; wx += 2) if (((wx + wy) & 3) === 0) x.fillRect(wx, wy, 1, 1);
     });
   } else if (biome === 'gp') {
-    x.fillStyle = '#ffffff'; x.fillRect(10, 22, 18, 2);
-    x.fillStyle = '#2a5a31'; x.fillRect(4, 20, 4, 8); x.fillRect(30, 20, 4, 8);
+    x.fillStyle = '#ffffff'; x.fillRect(11, 24, 22, 2);
+    x.fillStyle = '#2a5a31'; x.fillRect(4, 21, 5, 9); x.fillRect(35, 21, 5, 9);
   }
-  // Recessed glowing inner lip tint matching portal preset
-  x.strokeStyle = cssCol(pr.bright); x.lineWidth = 2;
-  x.globalAlpha = 0.55;
-  x.strokeRect(1, 1, W - 2, H - 2);
-  x.globalAlpha = 1;
+  x.strokeStyle = cssCol(pr.bright); x.lineWidth = 2; x.globalAlpha = 0.48;
+  x.strokeRect(1, 1, W - 2, H - 2); x.globalAlpha = 1;
   _portalWinCache[key] = cv;
   return cv;
 }
-function drawPortalCenterWindow(ctx, po, px, py, scaleMul, time, curStage) {
+
+// Draw the recessed 1:1 biome window seamlessly INSIDE the open see-through core hole of the Hybrid Cone/Bowl portal!
+function drawPortalCenterWindow(ctx, po, px, py, scaleMul, time, curStage, faceAng) {
   if (po.pickup) return;
   const pr = PORTAL_PRESETS[(po.presetIdx || 0) % PORTAL_PRESETS.length];
   const biome = portalBiomeOf(po, curStage);
   const winCv = getPortalWindowCanvas(biome, po.presetIdx || 0);
-  // Center squarely inside the standing sprite-stack vortex mouth matching reference proportions!
-  const cx = Math.round(px), cy = Math.round(py - 13 * scaleMul);
-  const rx = Math.max(6, Math.round(9.0 * scaleMul)), ry = Math.max(8, Math.round(11.4 * scaleMul));
+  // Hybrid portal mouth is 34x46 wide/tall (at res:1) -> when scaled by 0.62, core center rises ~16px above anchor!
+  const pSc = scaleMul * 0.62;
+  // +X wide open concave dish faces viewer at sin(faceAng) > 0; foreshorten cleanly so window NEVER pokes past the vortex rim!
+  const ang = faceAng != null ? faceAng : Math.PI * 0.5;
+  const frontSin = Math.sin(ang);
+  if (frontSin < 0.35) return; // only reveal inside view from the open front concave dish (never poking through back cone!)
+  const rx = Math.max(3, Math.round(10.2 * pSc * Math.min(1, frontSin)));
+  const ry = Math.max(5, Math.round(12.2 * pSc));
+  const cx = Math.round(px);
+  const cy = Math.round(py - 19 * pSc);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  // Inner recessed vortex lip rings framing the seamless window
+  // Deep recessed glowing inner core lip ring matching Hybrid preset coreRing/bright
   ctx.beginPath(); ctx.ellipse(cx, cy, rx + 2, ry + 2, 0, 0, TAU);
-  ctx.fillStyle = cssCol(pr.mid); ctx.globalAlpha = 0.85; ctx.fill();
+  ctx.fillStyle = cssCol(pr.coreRing != null ? pr.coreRing : pr.mid);
+  ctx.globalAlpha = 0.88 * Math.min(1, frontSin * 1.25); ctx.fill();
   ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.clip();
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = Math.min(1, frontSin * 1.2);
   ctx.drawImage(winCv, cx - rx - 1, cy - ry - 1, (rx + 1) * 2, (ry + 1) * 2);
-  // Subtle swirling shimmer/snow/mist flecks inside window so it feels ALIVE!
   ctx.fillStyle = biome === 'snow' ? '#ffffff' : cssCol(pr.sparks);
   for (let i = 0; i < 6; i++) {
-    const fx = cx - rx + (((time * (6 + i * 2) + i * 7.3) % (rx * 2)) | 0);
-    const fy = cy - ry + (((time * (9 + i) + i * 11.1) % (ry * 2)) | 0);
-    ctx.globalAlpha = 0.55;
-    ctx.fillRect(fx, fy, 1, 1);
+    const fx = cx - rx + (((time * (6 + i * 2) + i * 7.3) % Math.max(1, rx * 2)) | 0);
+    const fy = cy - ry + (((time * (9 + i) + i * 11.1) % Math.max(1, ry * 2)) | 0);
+    ctx.globalAlpha = 0.52; ctx.fillRect(fx, fy, 1, 1);
   }
-  // Curved glowing inner glass sheen & vortex rim vignette
-  const vg = ctx.createRadialGradient(cx, cy, rx * 0.45, cx, cy, ry * 1.05);
+  const vg = ctx.createRadialGradient(cx, cy, rx * 0.40, cx, cy, ry * 1.05);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
-  vg.addColorStop(0.75, cssCol(pr.outer) + '55');
+  vg.addColorStop(0.72, cssCol(pr.outer) + '55');
   vg.addColorStop(1, cssCol(pr.sparks) + 'cc');
-  ctx.globalAlpha = 0.85; ctx.fillStyle = vg; ctx.fillRect(cx - rx - 2, cy - ry - 2, (rx + 2) * 2, (ry + 2) * 2);
+  ctx.globalAlpha = 0.82; ctx.fillStyle = vg; ctx.fillRect(cx - rx - 2, cy - ry - 2, (rx + 2) * 2, (ry + 2) * 2);
   ctx.restore();
-  // Crisp thin cyan vortex spark wisps curling over the top/bottom of the window lip
+  // Thin glowing swirling arc wisps hugging the inner core lip
   ctx.save();
-  ctx.strokeStyle = cssCol(pr.sparks); ctx.lineWidth = Math.max(1, 1.4 * scaleMul);
-  ctx.globalAlpha = 0.82;
+  ctx.strokeStyle = cssCol(pr.sparks); ctx.lineWidth = Math.max(1, 1.3 * pSc);
+  ctx.globalAlpha = 0.78 * Math.min(1, frontSin * 1.25);
   const a0 = time * 2.8 + (po.fi || 0);
-  ctx.beginPath(); ctx.ellipse(cx, cy, rx + 1, ry + 1, 0, a0, a0 + 1.5); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(cx, cy, rx + 1, ry + 1, 0, a0 + Math.PI, a0 + Math.PI + 1.5); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx + 1, ry + 1, 0, a0, a0 + 1.45); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx + 1, ry + 1, 0, a0 + Math.PI, a0 + Math.PI + 1.45); ctx.stroke();
   ctx.restore();
 }
 
 const _portalFrames = {};
-function portalModel(presetIdx, frameIdx) {
-  const key = presetIdx + '_' + frameIdx;
+function portalModel(presetIdx, frameIdx, pTypeId) {
+  const ptKey = (pTypeId && PORTAL_SHAPES[pTypeId]) ? pTypeId : 'verse';
+  const key = presetIdx + '_' + frameIdx + '_' + ptKey;
   if (!_portalFrames[key]) {
     const preset = PORTAL_PRESETS[presetIdx % PORTAL_PRESETS.length];
-    _portalFrames[key] = buildPortalVox(preset, (frameIdx / 4) * TAU).toModel({ noGround: true });
+    const pCfg = portalShapeOf(ptKey);
+    const m = buildPortalVox(preset, (frameIdx / 4) * TAU, { res: 1, cfg: pCfg, portalMode: pCfg.portalMode }).toModel({ noGround: true });
+    m._isHybridPortal = true;
+    m._pType = ptKey;
+    _portalFrames[key] = m;
   }
   return _portalFrames[key];
 }
+
 // Typed portals with rarity weights (80% default One-Way & Two-Way!)
 const PORTAL_TYPES = {
   verse:      { id: 'verse',      name: 'Verse Portal',    presetIdx: 0, weight: 10, size: 1.42, life: 9999, exitLife: 10.0, jumpFrac: 0.30, speedMul: 1.12, badge: 'VERSE PORTAL', standing: true, crossTrack: true },
@@ -2758,6 +2884,9 @@ const PORTAL_TYPES = {
   speedrift:  { id: 'speedrift',  name: 'Crimson Rift',    presetIdx: 4, weight: 10, size: 0.94, life: 8.5,  exitLife: 5.0,  jumpFrac: 0.11, speedMul: 1.18, badge: 'SPEED RIFT' },
   unstable:   { id: 'unstable',   name: 'Unstable Rift',   presetIdx: 3, weight: 7,  size: 0.88, life: 9999, exitLife: 4.0,  jumpFrac: 0.12, speedMul: 1.10, badge: 'UNSTABLE', misroute: 0.55, singleUse: true, standing: true },
   blackhole:  { id: 'blackhole',  name: 'Black Hole',      presetIdx: 1, weight: 4,  size: 1.38, life: 9.0,  exitLife: 5.5,  jumpFrac: 0.20, speedMul: 1.18, badge: 'BLACK HOLE', pull: 125 },
+  toxic:      { id: 'toxic',      name: 'Toxic Surge',     presetIdx: 7, weight: 8,  size: 1.08, life: 12.0, exitLife: 6.0,  jumpFrac: 0.14, speedMul: 1.18, nos: 1.0, badge: 'TOXIC',     twoWay: false, pull: 0, crossMap: false },
+  vaporwave:  { id: 'vaporwave',  name: 'Vaporwave Gate',  presetIdx: 8, weight: 8,  size: 1.16, life: 14.0, exitLife: 8.0,  jumpFrac: 0.16, speedMul: 1.15, nos: 1.0, badge: 'VAPOR',     twoWay: true,  pull: 0, crossMap: false },
+  voidgate:   { id: 'voidgate',   name: 'Void Gate',       presetIdx: 9, weight: 6,  size: 1.22, life: 12.0, exitLife: 7.0,  jumpFrac: 0.22, speedMul: 1.20, nos: 1.0, badge: 'VOID',      twoWay: false, pull: 0, crossMap: false },
   missile:    { id: 'missile',    name: 'Heat-Seeking Missile', presetIdx: 4, weight: 0, size: 1.00, life: 8.0, exitLife: 0, jumpFrac: 0, speedMul: 1.0, badge: 'HEAT-SEEKER', isWeapon: true, missile: true },
 };
 const PORTAL_TYPE_LIST = Object.values(PORTAL_TYPES);
@@ -2874,7 +3003,7 @@ function triggerPortalFlash(presetIdx, holdMs) {
   const pf = document.getElementById('portal-flash');
   if (!pf) return;
   const preset = PORTAL_PRESETS[(presetIdx || 0) % PORTAL_PRESETS.length];
-  pf.style.setProperty('--pcol', cssCol(preset.bright) + 'cc');
+  if (pf.style && pf.style.setProperty) pf.style.setProperty('--pcol', cssCol(preset.bright) + 'cc');
   pf.classList.add('open');
   clearTimeout(triggerPortalFlash._t);
   triggerPortalFlash._t = setTimeout(() => { pf.classList.remove('open'); }, Math.min(95, holdMs || 65));
@@ -9038,10 +9167,11 @@ function renderFrame(G, dt, opts) {
         ctx.beginPath(); ctx.arc(px, py - 8, sr, 0, TAU); ctx.stroke();
       }
       ctx.restore();
-      // Restored original proper voxel sprite-stack portal mouth + 1:1 seamless destination-biome window!
+      // Hybrid Cone/Bowl sprite-stack portal (+X flared open mouth faces player!) + seamless 1:1 core-hole biome window!
       const faceAng = Math.atan2(car.y - po.y, car.x - po.x) + cam.phi;
-      drawStackLive(ctx, portalModel(po.presetIdx, pFrame), px, py - bob, faceAng, { scale: scaleMul, outline: false });
-      drawPortalCenterWindow(ctx, po, px, py - bob, scaleMul, G.time, world && world.stage);
+      const pm = portalModel(po.presetIdx, pFrame, po.pType);
+      drawStackLive(ctx, pm, px, py - bob, faceAng, { scale: scaleMul * 0.62, spread: 0.62, subSteps: 2, smooth: false, outline: false });
+      if (typeof V === 'undefined' || V.portalWindow !== 0) drawPortalCenterWindow(ctx, po, px, py - bob, scaleMul, G.time, world && world.stage, faceAng);
     }
   }
   // --- active Heat-Seeking Missiles & pulsing Target Lock-On Reticles ---
@@ -9742,9 +9872,17 @@ window.RetroPostFX = RetroPostFX;
 // - TRUE SNES Mode-7 perspective re-projection of the destination map aligned dead-ahead along exit heading!
 // - Continuous camera crane-up (Mode-7 3rd-person highway -> flat 1:1 top-down live track!)
 const BridgeFX = (() => {
-  let active = false, t = 0, dur = 1.25, presetIdx = 0, pType = 'verse', carMdl = null;
-  let previewCv = null, fwdCv = null, lastSrcCv = null, needDestCap = false;
+  let active = false, t = 0, dur = 1.28, presetIdx = 0, pType = 'verse', carMdl = null;
+  let previewCv = null, fwdCv = null, lastSrcCv = null, needDestCap = false, holdT = 0, destLabel = '';
   let rotToUp = 0, edgeCol = '#1b2628', carScrX = 0.5, carScrY = 0.5;
+  // Zero-alloc deterministic 3D perspective spark/debris stream for seamless 2D/3D hybrid depth!
+  const _SPK3D = Array.from({ length: 28 }, (_, i) => ({
+    ang: ((i * 2.39996) % TAU),
+    rad: 0.34 + ((i * 37) % 100) / 145,
+    z0: (i / 28),
+    sz: 1 + (i % 3),
+    kind: i % 3
+  }));
   let _ditherPat = null;
 
   function ensureDitherPat(ctx) {
@@ -9811,19 +9949,23 @@ const BridgeFX = (() => {
     return c;
   }
 
-  function start(prIdx, typeId, mdl, srcCanvas) {
+  function start(prIdx, typeId, mdl, srcCanvas, label) {
+    if (typeof V !== 'undefined' && V && V.portalTransfer === 'classic') { active = false; return; }
     presetIdx = (prIdx != null ? prIdx : 0) % PORTAL_PRESETS.length;
     pType = typeId || 'verse';
     carMdl = mdl || null;
+    destLabel = label || '';
     if (srcCanvas) lastSrcCv = captureCanvas(srcCanvas);
     previewCv = null;
     fwdCv = null;
     needDestCap = true;
-    t = 0; dur = (pType === 'verse' || pType === 'wormhole') ? 1.25 : 0.90;
+    holdT = 0;
+    t = 0; dur = (pType === 'verse' || pType === 'wormhole' || pType === 'vaporwave') ? 1.32 : 0.96;
     active = true;
   }
 
-  function markNeedDestPreview() { needDestCap = true; }
+  function setDestLabel(lbl) { destLabel = lbl ? String(lbl).toUpperCase().slice(0, 26) : ''; }
+  function markNeedDestPreview() { needDestCap = true; holdT = 0; }
 
   // Called once destination track renders cleanly so the Mode-7 throat previews the REAL destination road dead ahead!
   function setDestinationPreview(destCv, world, carObj, W, H) {
@@ -9836,8 +9978,10 @@ const BridgeFX = (() => {
 
   function step(dt) {
     if (!active) return;
+    const waitingMap = !!(typeof window !== 'undefined' && window.__svPendingExitPortal && needDestCap && holdT < 1.8);
+    if (waitingMap && t >= dur * 0.42) { holdT += dt; return; }
     t += dt;
-    if (t >= dur) { active = false; t = 0; needDestCap = false; }
+    if (t >= dur) { active = false; t = 0; holdT = 0; needDestCap = false; destLabel = ''; }
   }
 
   // Hardware-accelerated 64-slice SNES Mode-7 perspective ground projection!
@@ -9894,7 +10038,9 @@ const BridgeFX = (() => {
     }
     const p = clamp(t / dur, 0, 1);
     const pr = PORTAL_PRESETS[presetIdx] || PORTAL_PRESETS[0];
-    const rim = cssCol(pr.outer || pr.glow), mid = cssCol(pr.bright || pr.glow), spk = cssCol(pr.sparks || 0xffffff), deep = cssCol(pr.core || 0x061226);
+    const pSh = (typeof portalShapeOf === 'function') ? portalShapeOf(pType) : { arms: 4, twist: 6, coneAmount: 1, bowlDepth: 0.45 };
+    const rim = cssCol(pr.outer || pr.glow), mid = cssCol(pr.bright || pr.glow), innerLip = cssCol(pr.innerLip || pr.outer || pr.glow), coreRing = cssCol(pr.coreRing || pr.mid || pr.core), spk = cssCol(pr.sparks || 0xffffff), deep = cssCol(pr.core || 0x061226);
+    const bArms = Math.max(2, pSh.arms || 4), bTwist = (pSh.twist || 6) * 0.14;
     const cx = Math.round(W * 0.5), cy = Math.round(H * 0.44), maxR = Math.hypot(W, H) * 0.62;
     const mdl = fallbackCarMdl || carMdl;
     // Smooth entry (0..0.13) and seamless crane-up crossfade directly into live top-down destination (0.84..1.0)!
@@ -9916,19 +10062,36 @@ const BridgeFX = (() => {
     ctx.fillStyle = deep;
     ctx.fillRect(0, 0, W, H);
 
-    // Concentric retro pixel-stepped relativistic throat depth bands
-    for (let i = 14; i >= 0; i--) {
-      const u = ((i / 14) + time * 1.45) % 1;
-      const r = Math.round(Math.pow(u, 1.55) * maxR / 2) * 2;
-      ctx.fillStyle = (i & 1) ? rim : (i % 3 === 0 ? '#1e1b4b' : deep);
-      ctx.globalAlpha = masterA * (0.24 + (1 - u) * 0.28) * (1 - craneU * 0.65);
-      ctx.beginPath(); ctx.ellipse(cx, cy, r, Math.round(r * 0.84), 0, 0, TAU); ctx.fill();
+    const steer = (typeof G !== 'undefined' && G.input && G.input.steer) || 0;
+    const hShiftX = Math.round(steer * 14 * (1 - craneU));
+
+    // Phase 1 Seamless Entry Dive-In: zoom captured departure frame right into the portal iris (NO jump cut!)
+    if (lastSrcCv && p < 0.24) {
+      const diveU = clamp(p / 0.24, 0, 1);
+      const diveEase = diveU * diveU * (3 - 2 * diveU);
+      const dSc = 1.0 + diveEase * 0.95;
+      ctx.save();
+      ctx.globalAlpha = masterA * (1 - diveEase);
+      ctx.translate(cx, Math.round(H * 0.5));
+      ctx.scale(dSc, dSc);
+      ctx.drawImage(lastSrcCv, -W * 0.5, -H * 0.5, W, H);
+      ctx.restore();
     }
 
-    // Relativistic radial caustic speed streaks rushing outward (crisp pixel width)
+    // Concentric retro pixel-stepped depth bands matching exact 8-stop Hybrid Portal palette & cone taper!
+    const bandCols = [deep, coreRing, innerLip, rim, mid];
+    for (let i = 14; i >= 0; i--) {
+      const u = ((i / 14) + time * 1.45) % 1;
+      const r = Math.round(Math.pow(u, 1.35 + (pSh.coneAmount || 0.7) * 0.35) * maxR / 2) * 2;
+      ctx.fillStyle = bandCols[i % bandCols.length];
+      ctx.globalAlpha = masterA * (0.26 + (1 - u) * 0.28) * (1 - craneU * 0.65);
+      ctx.beginPath(); ctx.ellipse(cx, cy, r, Math.round(r * (0.82 + (pSh.bowlDepth || 0) * 0.08)), 0, 0, TAU); ctx.fill();
+    }
+
+    // Spiral energy arms & caustic streaks driven directly by active portal's arms & twist params!
     ctx.globalCompositeOperation = 'lighter';
     for (let k = 0; k < 32; k++) {
-      const a = k * (TAU / 32) + Math.sin(time * 1.5 + k) * 0.05;
+      const a = k * (TAU / 32) + Math.sin(time * 1.5 + k * bArms) * 0.08 + time * bTwist * 0.65;
       const u = ((time * 2.2 + k * 0.13) % 1);
       const r0 = Math.max(18, W * 0.04) + Math.pow(u, 1.65) * maxR * 0.94;
       const len = (W * 0.035) + u * (W * 0.095);
@@ -9952,12 +10115,36 @@ const BridgeFX = (() => {
     }
     ctx.globalCompositeOperation = 'source-over';
 
+    // 3D perspective voxel spark/debris stream racing outward past camera inside the Hybrid tunnel!
+    if (craneU < 0.92) {
+      const spA = masterA * (1 - craneU * 0.95);
+      for (let i = 0; i < _SPK3D.length; i++) {
+        const sp = _SPK3D[i];
+        const z = 1.0 - ((sp.z0 + time * 1.15) % 1.0); // 1.0 far -> 0.0 camera
+        const invZ = 1 / Math.max(0.08, z);
+        const rr = sp.rad * invZ * (W * 0.068);
+        const ang = sp.ang + time * bTwist * 0.28 + z * 0.9;
+        const sx = Math.round(cx + hShiftX * (1 - z) + Math.cos(ang) * rr);
+        const sy = Math.round(cy + Math.sin(ang) * rr * 0.82);
+        if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
+        const zPrev = Math.min(1.0, z + 0.085);
+        const invP = 1 / Math.max(0.10, zPrev);
+        const rPrev = sp.rad * invP * (W * 0.068);
+        const px0 = Math.round(cx + hShiftX * (1 - zPrev) + Math.cos(ang - 0.06) * rPrev);
+        const py0 = Math.round(cy + Math.sin(ang - 0.06) * rPrev * 0.82);
+        ctx.strokeStyle = sp.kind === 0 ? spk : (sp.kind === 1 ? mid : innerLip);
+        ctx.lineWidth = Math.max(1, Math.min(4, Math.round(sp.sz * invZ * 0.24)));
+        ctx.globalAlpha = spA * clamp((1 - z) * 1.4, 0.15, 0.88);
+        ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(sx, sy); ctx.stroke();
+      }
+    }
+
     // Clip expanding Einstein-Rosen throat for the re-projected destination map!
     const topSrc = previewCv || lastSrcCv;
     const m7Src = fwdCv || topSrc;
     if (topSrc) {
       ctx.save();
-      ctx.beginPath(); ctx.ellipse(cx, cy, prevR, Math.round(prevR * 0.86), 0, 0, TAU); ctx.clip();
+      ctx.beginPath(); ctx.ellipse(cx + hShiftX * 0.35, cy, prevR, Math.round(prevR * 0.86), 0, 0, TAU); ctx.clip();
       ctx.imageSmoothingEnabled = false;
 
       // Upper sky/wormhole dome behind the Mode-7 horizon (recedes smoothly during crane-up!)
@@ -10016,7 +10203,6 @@ const BridgeFX = (() => {
     ctx.beginPath(); ctx.ellipse(cx, cy, prevR, Math.round(prevR * 0.86), 0, 0, TAU); ctx.stroke();
 
     // Car glides smoothly from 3rd-person chase position (bottom-center) into exact live top-down screen position during crane-up!
-    const steer = (typeof G !== 'undefined' && G.input && G.input.steer) || 0;
     const chaseX = Math.round(cx + steer * 16);
     const chaseY = Math.round(H * 0.81 + Math.sin(time * 10) * 1.5);
     const targetX = W * carScrX;
@@ -10058,17 +10244,35 @@ const BridgeFX = (() => {
       }
       drawCarRearView(ctx, _rm, carX, carY, carSc, steer * 0.07 * (1 - craneU) + Math.sin(time * 3.1) * 0.012 * (1 - craneU));
     }
+
+    // Minimal top-center transfer badge (zero overlap with corner clock, timing tower, or bottom speedo!)
+    if (p > 0.08 && p < 0.90) {
+      const bA = masterA * Math.min(1, (p - 0.08) * 6) * Math.min(1, (0.90 - p) * 6);
+      const badgeTxt = destLabel ? ('2D/3D TRANSFER  ▸  ' + destLabel) : ('2D/3D TRANSFER  ▸  ' + ((typeof portalTypeOf === 'function' ? portalTypeOf(pType).badge : pType.toUpperCase())));
+      ctx.save();
+      ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const tw = Math.ceil(ctx.measureText(badgeTxt).width);
+      const bx = Math.round(W * 0.5 - tw * 0.5 - 10), by = 14, bw = tw + 20, bh = 22;
+      ctx.globalAlpha = bA * 0.78;
+      ctx.fillStyle = deep; ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = mid; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+      ctx.globalAlpha = bA; ctx.fillStyle = spk; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(badgeTxt, Math.round(W * 0.5), by + 11);
+      ctx.restore();
+    }
     ctx.restore();
   }
 
   return {
-    start, markNeedDestPreview, setDestinationPreview, step, draw,
+    start, setDestLabel, markNeedDestPreview, setDestinationPreview, step, draw,
     isActive: () => active,
     getProgress: () => active ? clamp(t / dur, 0, 1) : 0,
-    debugSet(val, prIdx, mdl) { presetIdx = prIdx || 0; carMdl = mdl || carMdl; active = true; needDestCap = false; dur = 1.25; t = clamp(val, 0, 0.99) * dur; }
+    debugSet(val, prIdx, mdl, lbl, srcCv) { presetIdx = prIdx || 0; carMdl = mdl || carMdl; if (lbl != null) destLabel = lbl; if (srcCv) lastSrcCv = captureCanvas(srcCv); active = true; needDestCap = false; holdT = 0; dur = 1.32; t = clamp(val, 0, 0.99) * dur; }
   };
 })();
 window.BridgeFX = BridgeFX;
+window.PORTAL_SHAPES = PORTAL_SHAPES;
+window.PORTAL_PRESETS = PORTAL_PRESETS;
 function renderSplitScreen(G, dt) {
   const mainCtx = V.ctx, fullW = V.W, fullH = V.H;
   const hw = Math.floor(fullW / 2);
@@ -12003,7 +12207,7 @@ function defaultSave() {
     owned: { pikku: 1, f1: 1, fe3: 1, interceptor: 1, hopper: 1 },
     customCars: [],
     car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0,
-    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', cam2: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, hdMode: 'classic', pixelSmooth: 0, pixelSize: 1, mph: 0, ghost: 1, steer: 'buttons', assist: 1, pursuit: 1, policeFlash: 1, joyMode: 'auto', ctrlP1: 'auto', ctrlP2: 'auto', clockMode: 'local', clockDial: 'auto', clockHud: 1, clock24: 0, touchUi: 'auto', speedo: 'auto', targetFps: 100, lang: 'auto' },
+    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', cam2: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, hdMode: 'classic', pixelSmooth: 0, pixelSize: 1, portalWindow: 1, portalTransfer: 'hybrid', mph: 0, ghost: 1, steer: 'buttons', assist: 1, pursuit: 1, policeFlash: 1, joyMode: 'auto', ctrlP1: 'auto', ctrlP2: 'auto', clockMode: 'local', clockDial: 'auto', clockHud: 1, clock24: 0, touchUi: 'auto', speedo: 'auto', targetFps: 100, lang: 'auto' },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0, resets: 0, topSpeed: 0, portals: 0, wins: 0, podiums: 0, cleanRuns: 0, gpRuns: 0, rallyRuns: 0, creditsEarned: 0, carRuns: {} },
     streetCred: 0, heatTier: 0, escapes: 0, busted: 0,
     tutorialDone: false, tutorialSkipped: false,
@@ -13355,8 +13559,9 @@ const UI = (() => {
     const st = STAGE_BY_ID[sid];
     lastStage = st; results = null;
     show(''); $('hud').hidden = true;
+    const _seamXfer = !!(window.__svPendingExitPortal && typeof BridgeFX !== 'undefined' && BridgeFX.isActive());
     $('l-ss').textContent = (cfg.name || 'CUSTOM').toUpperCase() + ' · ' + (idx + 1) + '/' + activePlaylist.length;
-    $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
+    $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = _seamXfer;
     Audio2.silence();
     G.customCfg = cfg;
     loadStage(sid, carId, Save.d.paint[carId] || 0, { mode: cfg.mode === 'race' ? 'race' : 'free', customCfg: cfg }).then(() => {
@@ -13416,7 +13621,9 @@ const UI = (() => {
       if (!pool.length) return false;
       nextSid = pool[Math.floor(Math.random() * pool.length)].id;
     }
-    window.__svPendingExitPortal = { presetIdx: presetIdx != null ? presetIdx : pt.presetIdx, speed: exitSpd || 220, pType: pt.id };
+    const _nextName = (STAGE_BY_ID[nextSid] && STAGE_BY_ID[nextSid].name) || 'NEXT SECTOR';
+    try { if (typeof BridgeFX !== 'undefined' && BridgeFX.setDestLabel) BridgeFX.setDestLabel(_nextName); } catch (_) {}
+    window.__svPendingExitPortal = { presetIdx: presetIdx != null ? presetIdx : pt.presetIdx, speed: exitSpd || 220, pType: pt.id, destName: _nextName };
     triggerPortalFlash(presetIdx != null ? presetIdx : pt.presetIdx, 75);
     toast(pt.badge + ' → ' + (STAGE_BY_ID[nextSid] ? STAGE_BY_ID[nextSid].name : 'Next Track') + '!');
     // Seamlessly pull ALL online PeerJS drivers through the Blue Verse Portal together!
@@ -14001,6 +14208,8 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Controller Info &amp; Remap</b><span>Overhead diagrams for Joy-Con L/R, ROG Ally X, Xbox 360/One/PowerA &amp; DualShock/DualSense (full pads remappable)</span></div><button class="btn sm" data-a="controls" data-v="settings">Controls</button></div>' +
         '<div class="panel opt"><div><b>Graphics Mode (All Cars)</b><span>Classic = original GitHub res. HD-2 (res 2), HD-3 OG (res 3), HD-4 Dither (res 4) — all crisp non-smooth sub-slice 4× (PC recommended)</span></div>' + seg('hdMode', [['classic', 'Classic'], ['hd2', 'HD-2'], ['hd3', 'HD-3'], ['hd4', 'HD-4']]) + '</div>' +
         '<div class="panel opt"><div><b>Pixel Post-Pass &amp; Smoothing</b><span>Used with HD-3 / HD-4. Slider 1 = razor-fine, 2 = chunky retro pixelation</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + seg('pixelSize', [[1, 'Px 1'], [2, 'Px 2']]) + seg('pixelSmooth', [[1, 'Smooth'], [0, 'Sharp']]) + '</div></div>' +
+        '<div class="panel opt"><div><b>Portal Preview Window</b><span>See-through destination biome preview inside the Hybrid portal core hole (1:1). Off = pure open vortex.</span></div>' + seg('portalWindow', [[1, 'On'], [0, 'Off']]) + '</div>' +
+        '<div class="panel opt"><div><b>Portal Transfer (Exp. 2D/3D)</b><span>Seamless Hybrid 2D/3D Mode-7 wormhole bridge with dive-in, 3D sparks &amp; crane-up emergence (default). Fast Flash for legacy PCs.</span></div>' + seg('portalTransfer', [['hybrid', 'Hybrid 2D/3D'], ['classic', 'Fast Flash']]) + '</div>' +
         '<div class="panel opt"><div><b>Shadows</b><span>Turn off if the game runs slowly</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Full screen</b></div><button class="btn sm" data-a="full">Toggle</button></div>' +
         (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Reset all data</b><span>' + (confirmReset ? 'Clears championship progress, settings, ghosts, radio memory, and the welcome intro — next title visit is like a fresh install.' : 'For testing or starting completely over (you will hear the welcome voice again)') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Keep</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Reset everything</button>' : '<button class="btn sm" data-a="askerase">Reset all data</button>') + '</div>') +
@@ -14319,6 +14528,8 @@ const UI = (() => {
     V.hdMode = (s.hdMode === 'hd2' || s.hdMode === 'hd3' || s.hdMode === 'hd4') ? s.hdMode : 'classic';
     V.pixelSmooth = s.pixelSmooth ? 1 : 0;
     V.pixelSize = s.pixelSize === 1 ? 1 : (s.pixelSize === 2 ? 2 : 2);
+    V.portalWindow = s.portalWindow === 0 ? 0 : 1;
+    V.portalTransfer = s.portalTransfer === 'classic' ? 'classic' : 'hybrid';
     if (V.cv && V.cv.parentElement && prevHd !== V.hdMode) {
       const _rr = V.cv.parentElement.getBoundingClientRect();
       resizeView(Math.max(200, _rr.width), Math.max(200, _rr.height), Math.min(2, window.devicePixelRatio || 1));
@@ -14347,8 +14558,9 @@ const UI = (() => {
     const st = STAGE_BY_ID[id];
     lastStage = st; results = null;
     show(''); $('hud').hidden = true;
+    const _seamXfer = !!(window.__svPendingExitPortal && typeof BridgeFX !== 'undefined' && BridgeFX.isActive());
     $('l-ss').textContent = st.country.rally + ' · SS' + (st.si + 1) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
-    $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
+    $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = _seamXfer;
     Audio2.music(false); Audio2.silence();
     const g = set().ghost ? Save.ghost(id) : null;
     const same = G.W && G.W.stage.id === id && G.W.bakedAll;
@@ -17039,8 +17251,15 @@ const UI = (() => {
           const pg = x.createRadialGradient(160, 142, 8, 160, 142, 96);
           pg.addColorStop(0, 'rgba(46,196,255,0.62)'); pg.addColorStop(1, 'rgba(0,0,0,0)');
           x.fillStyle = pg; x.fillRect(0, 0, 320, 380);
-          x.save(); x.translate(160, 142); x.scale(2.25, 2.25);
-          if (typeof portalModel === 'function') drawStackLive(x, portalModel(Math.floor(t / 1.4) % 7, Math.floor(t * 8) % 4), 0, 0, t * 0.65, { outline: false });
+          const _ppIdx = Math.floor(t / 1.4) % PORTAL_PRESETS.length;
+          const _ppAng = t * 0.65;
+          x.save(); x.translate(160, 168); x.scale(2.25, 2.25);
+          if (typeof portalModel === 'function') {
+            drawStackLive(x, portalModel(_ppIdx, Math.floor(t * 8) % 4), 0, 0, _ppAng, { scale: 0.62, spread: 0.62, subSteps: 2, smooth: false, outline: false });
+            if (typeof drawPortalCenterWindow === 'function' && (typeof V === 'undefined' || V.portalWindow !== 0)) {
+              drawPortalCenterWindow(x, { presetIdx: _ppIdx, pickup: false, fi: 20 }, 0, 0, 1.0, t, null, _ppAng);
+            }
+          }
           x.restore();
           x.save(); x.translate(160, 256); x.scale(2.15, 2.15);
           drawStackLive(x, carModel(p.car, p.liv), 0, 0, -Math.PI / 2); x.restore();

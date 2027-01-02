@@ -319,10 +319,20 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 29. v1.3.1 Hybrid Cone Core Hole & Concave Bowl Portal System
+
+- **1:1 Port of `PROC STACK PORTAL BUILDER HYBRID`** — Full Hybrid Cone + Concave Front Dish + Open See-Through Core Hole voxel portal engine with **8-stop color palettes** (`core`, `coreRing`, `mid`, `innerLip`, `outer`, `bright`, `sparks`, `glow`), **10 curated presets** (adds `Toxic Lime`, `Vaporwave Neon`, `Void Black/White`), curved mouth energy arms, and 40+ detached floating pixel sparks.
+- **Per-Portal-Type Hybrid Shapes (`PORTAL_SHAPES`)** — All 11 in-game portal types (`verse`, `oneway`, `twoway`, `fasttravel`, `wormhole`, `speedrift`, `unstable`, `blackhole`, `toxic`, `vaporwave`, `voidgate`) now spawn actively using **all 10 curated palettes** with unique conical tapers, concave bowl depths, core-hole openings, arm counts, twist, flare, and spark density across entry, standing, and exit portals.
+- **Optional 1:1 Portal Preview Window (`portalWindow` in Settings)** — Foreshortened destination-biome windows render cleanly inside the open `+X` concave dish (`sin(faceAng) >= 0.35`) with zero overflow at side-on or rear angles, and can now be toggled **On / Off** directly in **Settings → Portal Preview Window** (default **On**, reflected live in races and the menu portal preview).
+- **`BridgeFX` — Experimental Master Seamless 2D/3D Hybrid Transfer System (`portalTransfer` in Settings)** — Driving through any portal executes a seamless **3-phase 2D → 3D → 2D transfer** (default **Hybrid 2D/3D**; toggleable to **Fast Flash** in Settings for legacy PCs): **Phase 1** zooms the departure frame straight into the portal iris (no jump cut), **Phase 2** flies through the active portal's 8-stop palette bands, `arms`/`twist`/`coneAmount`/`bowlDepth` spirals, **28 zero-alloc 3D perspective spark streaks**, and steering-linked **64-slice SNES Mode-7** road projection (while suppressing black `#loading` screens on cross-map jumps with an async `1.8 s` hold!), and **Phase 3** cranes up seamlessly to the live 1:1 top-down track keeping the **AAA Z-buffered rear chase views** intact.
+- **Updated Showcase & `portal.png`** — Regenerated `docs/showcase/portal.png` (all 8 angles + all 10 presets), `04_portal_desert_to_snow.png`, `05_portal_snow_to_desert.png`, `06_mode7_bridge_tunnel.png`, `12_settings_4tiers.png`, and `speedverse_showcase.gif`.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.3.0** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.3.1** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.3.0 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.3.1 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
