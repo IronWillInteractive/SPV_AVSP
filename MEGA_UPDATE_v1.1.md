@@ -202,10 +202,18 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 16. v1.1.8 Idle Title Climax Broadcast Reel
+
+- **Normal Previews Escalating Into High-Stakes Broadcast Climax Reels** — Sitting idle on the Title screen plays 2 normal shuffled previews first, then launches into timed action-packed climax showcase sequences synced to the broadcast announcer voice clips (`Lights Out GP`, `Verse Portal Breach`, `200 MPH Flat Spin`, `Carbon Fiber Chaos`, `Stewards & Penalty`, and `Checkered Flag`).
+- **Non-Repeating Shuffled Deck** — Uses Fisher-Yates shuffled decks for both climax scenarios and maps so no sequence or track ever repeats back-to-back, even across reshuffles.
+- **Live Synced Action & Audio Ducking** — Fires real bot NOS blasts, camera kicks, portal spawn/flash effects, mid-air flat-spin launches, collision spark bursts, golden finish sparks, crimson `#sv-reel-pill.climax` broadcast chrome, and automatic menu-music ducking (`WelcomeIntro.setDuck`), then fades out cleanly into the next sequence and cancels immediately when entering any menu or race.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.1.7** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.1.8** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.1.7 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.1.8 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
