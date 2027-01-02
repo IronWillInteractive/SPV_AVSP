@@ -255,10 +255,22 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 22. v1.2.5 Global Production AAA Release: Chronometer, Torque V3, 10-Language i18n, PWA & Perf Hardening
+
+- **Chronometer Watch System (`SvClock`) + 14 Baked RGBA PNG Sprites (`clock_ui/`)** — Live sweeping hour, minute, and red/cyan second hands synced across **LOCAL** (system time), **WORLD** (global UTC), and **GAME** (4× diurnal cycle anchored strictly to UTC midnight so every player globally stays in sync). Auto swaps Day (`red_1`) / Night (`cyan_1`) dials, supports custom `./clock_ui/mock_logo.png` drop-in, always visible on **Main Menu** & **Pause**, toggleable in-game via `Settings → In-Game Clock HUD`.
+- **3 Extra High-Impact Fonts** — Added **`Orbitron`** (`--race`: speed/time/gear/boost telemetry), **`Russo One`** (`--bold`: countdown, banners, titles, pursuit tags), and **`JetBrains Mono`** (`--mono`: clock pill, standings, radio ticker, stats, keycaps) while retaining `Saira Extra Condensed`, `Barlow Semi Condensed`, and `Silkscreen`.
+- **Native `TorqueV3` Engine Audio (`12` Unique Architectures, `84` Seamless Buffers)** — Equal-power cosine crossfades, RPM pitch mapping, 6-speed gear ratios, turbo/limiter physics, and offline-synthesized multi-harmonic banks giving every vehicle (`pikku`, `volpe`, `tundra`, `kestrel`, `sabre`, `hopper`, `f1`, `fe3`, `interceptor`, `police`, `chopper7`, `chopper_pd`) its own distinct sound with zero external WAV failures.
+- **1:1 Procedural `TorqueSpeedo` Semi-Transparent HUD** — Analog dials (`30°–330°` sweep, `#e74c3c` redzone, dual-bevel cyan needle, clickable hub toggle) as Desktop default and Digital `Orbitron` as Mobile default (`Settings → Speedometer Style: Auto / Analog / Digital / Off`).
+- **Global Multi-Language Support (`SvI18n` — 10 Languages + Auto-Detect + RTL)** — Auto-detects `navigator.languages` and switches live between **English, Español, Português, Français, Deutsch, Italiano, 日本語, 한국어, 中文, العربية** (with RTL layout support, lazy non-Latin font loading, lossless English round-trip, and zero race-loop overhead).
+- **PWA, SEO, Error Boundary & Zero-White-Flash Boot** — Installable `manifest.json` + safe network-first `sw.js` (per-asset fault tolerance), canonical/mobile-web-app meta tags, `aria-live="polite"` status announcements, `<noscript>` fallback, `#11131a` zero-white-flash boot, and global `window.__svErrors` recovery banner with `Copy Log` & `Reload`.
+- **Master Lint, Leak Fixes & 30 / 60 / 100 / 165 FPS Optimization** — Fixed per-boat-per-frame `ctx.save()` leak (`58/58`, net diff `0`), fixed `Save.save()` → `Save.store()` in Streamer Mode, cached portal glows, chopper spotlight, NOS exhaust glow & full-screen vignette offscreen sprites, tuned water caustics stride, added zero-allocation 2P camera swap, throttled `SvClock` DOM updates (`20 Hz`) + dirty-checked `TorqueSpeedo`, guarded background-tab timers, and added **`Target FPS` (`30 / 60 / 100 [default] / 165 / Max`)** + adaptive **`sv-perf-low`** fallback keeping older machines ≥30 FPS.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.2.3** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.2.5** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.2.3 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.2.5 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>

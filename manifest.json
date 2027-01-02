@@ -1,0 +1,28 @@
+{
+  "name": "Speedverse Light \u2014 Advance SP Edition",
+  "short_name": "Speedverse",
+  "description": "Retro sprite-stack top-down racer with 1:1 Grand Prix circuits, Formula, SimCade, AI cops & choppers, Verse portals, 2P split-screen, Torque V3 engines, and online lobbies.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#11131a",
+  "theme_color": "#11131a",
+  "categories": [
+    "games",
+    "racing"
+  ],
+  "icons": [
+    {
+      "src": "./favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "./app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

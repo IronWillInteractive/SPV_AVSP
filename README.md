@@ -10,12 +10,12 @@
 
 <p>
   <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Windows%20(.exe)-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Latest for Windows" /></a>
-  <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.2.4_all.deb"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Linux%20(.deb)-0078d4?style=for-the-badge&logo=linux&logoColor=white" alt="Download Latest for Linux" /></a>
+  <a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.2.5_all.deb"><img src="https://img.shields.io/badge/DOWNLOAD%20LATEST-Linux%20(.deb)-0078d4?style=for-the-badge&logo=linux&logoColor=white" alt="Download Latest for Linux" /></a>
 </p>
 <p>
   <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe">Download Latest for Windows (.exe — Single File)</a></strong>
   &nbsp;•&nbsp;
-  <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.2.4_all.deb">Download Latest for Linux (.deb — Ubuntu / Debian / Mint)</a></strong>
+  <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.2.5_all.deb">Download Latest for Linux (.deb — Ubuntu / Debian / Mint)</a></strong>
   &nbsp;•&nbsp;
   <strong><a href="https://github.com/IronWillInteractive/SPV_AVSP/releases/latest">All Releases</a></strong>
   &nbsp;•&nbsp;
@@ -50,7 +50,7 @@
 
 ## Table of Contents
 
-- [Mega Update v1.2.4 (More Info)](MEGA_UPDATE_v1.1.md)
+- [Mega Update v1.2.5 (More Info)](MEGA_UPDATE_v1.1.md)
 - [Overview](#overview)
 - [Desktop Launchers (Windows & Debian Linux)](#desktop-launchers-windows--debian-linux)
 - [Screenshots & 1:1 Blender Circuits](#screenshots--11-blender-circuits)
@@ -67,10 +67,10 @@
 
 ---
 
-> ### Mega Update v1.2.4 Is Live
+> ### Mega Update v1.2.5 Is Live
 > **New Liberty Open-World Metropolis** (100 distinct 3D skyscrapers + 4 landmarks, NFS-style Heat-0 pursuit w/ max 3 units, directional awareness arcs, Chopper 7 LOS evasion & Street Cred, building-occluded voxel light cones, day/night + weather, auto-music routing), **Full Controller & Single Joy-Con Navigation + Custom Auto-Hide Cursor**, **4×3 No-Scroll Modes Hub & Custom Scrollbars**, **`PLAY | STATS | GOALS` Header Tabs** (12 global stats, 3-tier Rally → Street → GP qualification ladder, **44 vector Nation Flags**, & `retro_rendering.js`-style Bayer 4×4 photo pixelation on the 3D Driver's License), **Volumetric 3-Layer Puff Clouds & Wisp Ribbons**, **Zero Invisible Start/Finish Walls**, **Universal Cross-Track Verse Portals** (leader-weighted P1 / close-2nd odds + instant deploy-in-front suck-in + PeerJS warp), **Pack Catch-Up Heat-Seeking Missiles** (randomly lock onto **1st or 2nd place** w/ homing reticle, shield-aware blast & PeerJS sync), and a **Zero-Latency Dual-Channel Announcer Mixer** (22 pre-decoded Web Audio MP3 clips, silence trimming, overlay ducking, 640 px forward apex trigger, & 6 non-repeating climax attract reels), **1:1 Baked Mobile Touch UI** (14 transparent RGBA sprites, **3-layer analog joystick** w/ rotating apex chevron, 1:1 sideways Left Joy-Con P1 parity, Settings/Pause Camera Mode switcher, & `Auto / On / Off` Touch UI toggle), and a **Skippable Pre-Qualification Tutorial** (hands-on 4-step guide for Steer, Drift, NOS & Portals/Heat-Seekers — skipping never skips the 3-tier Qualification ladder).
 >
-> **[More Info — Read the Full Mega Update v1.2.4 Feature List →](MEGA_UPDATE_v1.1.md)**
+> **[More Info — Read the Full Mega Update v1.2.5 Feature List →](MEGA_UPDATE_v1.1.md)**
 
 ## Overview
 
@@ -88,7 +88,7 @@ The **entire game runs seamlessly across both Windows and Linux (specifically De
 | Platform | Package | Install / Run |
 | :--- | :--- | :--- |
 | **Windows 10/11** | **[`SpeedverseLight-AdvanceSP-Windows.exe`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/SpeedverseLight-AdvanceSP-Windows.exe)** | Double-click to open the branded launcher with built-in GitHub update check & `PLAY NOW` button (opens in a borderless desktop app window with the real in-game icon). |
-| **Debian / Ubuntu / Mint / Pop!_OS / SteamOS** | **[`speedverse-light-advance-sp_1.2.4_all.deb`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.2.4_all.deb)** | `sudo dpkg -i speedverse-light-advance-sp_1.2.4_all.deb` — adds the `512×512` app icon & menu shortcut and launches directly in Chromium/Chrome/Brave app mode. |
+| **Debian / Ubuntu / Mint / Pop!_OS / SteamOS** | **[`speedverse-light-advance-sp_1.2.5_all.deb`](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest/download/speedverse-light-advance-sp_1.2.5_all.deb)** | `sudo dpkg -i speedverse-light-advance-sp_1.2.5_all.deb` — adds the `512×512` app icon & menu shortcut and launches directly in Chromium/Chrome/Brave app mode. |
 | **Any Browser** | **[`ironwillinteractive.github.io/SPV_AVSP`](https://ironwillinteractive.github.io/SPV_AVSP/)** | Zero install — play directly online with automatic updates. |
 
 > Both desktop launchers stream the live edition directly from GitHub Pages, so every track update, car tweak, radio station, and multiplayer fix arrives **automatically** with no manual re-installs.
