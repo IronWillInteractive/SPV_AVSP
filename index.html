@@ -1,6 +1,6 @@
 <!doctype html><html><head>
 <meta name="game-relay" content="">
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}body.sv-racing, body.sv-racing * { cursor: none !important; }
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}html,body,#stage,#game{cursor:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2228%22%20height=%2228%22%20viewBox=%220%200%2028%2028%22%3E%3Cpath%20d=%22M3%202%20L24%2012.5%20L14.5%2015%20L11.5%2024.5%20Z%22%20fill=%22%23090a0e%22%20stroke=%22%23ff1e2a%22%20stroke-width=%222.2%22%20stroke-linejoin=%22round%22/%3E%3Cpolygon%20points=%228.6,8.2%2015.8,12.1%2011.9,13.6%2010.6,17.2%22%20fill=%22%23ffffff%22/%3E%3C/svg%3E") 3 2, auto}button,a[href],select,summary,label,input[type=checkbox],input[type=range],input[type=color],[data-a],.mtile,.plate.rally,.swatch,.sv-cbtn,.gta-st{cursor:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2228%22%20height=%2228%22%20viewBox=%220%200%2028%2028%22%3E%3Cpath%20d=%22M3%202%20L24.5%2012%20L15%2015%20L12%2025%20Z%22%20fill=%22%2307080c%22%20stroke=%22%23ff3b4f%22%20stroke-width=%222.4%22%20stroke-linejoin=%22round%22/%3E%3Cpolygon%20points=%228.4,7.8%2016.4,11.9%2012.1,13.8%2010.6,17.8%22%20fill=%22%23ffffff%22/%3E%3Ccircle%20cx=%223.2%22%20cy=%222.2%22%20r=%221.4%22%20fill=%22%23ffffff%22/%3E%3C/svg%3E") 3 2, pointer!important}input[type=text],input[type=search],textarea{cursor:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2220%22%20height=%2228%22%20viewBox=%220%200%2020%2028%22%3E%3Cpath%20d=%22M5%204%20H15%20M10%204%20V24%20M5%2024%20H15%22%20stroke=%22%23ff1e2a%22%20stroke-width=%224.2%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M5%204%20H15%20M10%204%20V24%20M5%2024%20H15%22%20stroke=%22%23090a0e%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M10%207%20V21%22%20stroke=%22%23ffffff%22%20stroke-width=%221.2%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 10 14, text!important}html.sv-racing,html.sv-racing *,body.sv-racing,body.sv-racing *,html.sv-hide-cursor,html.sv-hide-cursor *,body.sv-hide-cursor,body.sv-hide-cursor *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%221%22%20height=%221%22%3E%3C/svg%3E") 0 0, none!important}
 </style>
 <link rel="shortcut icon" type="image/x-icon" href="./favicon.ico?v=1.1">
 <link rel="icon" type="image/x-icon" href="./favicon.ico?v=1.1" sizes="any">
@@ -9532,10 +9532,20 @@ const UI = (() => {
   }
 
   // ----- screens -----
+  let _svLastMouseX = null, _svLastMouseY = null, _svMouseIgnoreUntil = 0;
+  function svSetHideCursor(hide) {
+    try {
+      const on = !!hide && !touchMode;
+      document.documentElement.classList.toggle('sv-hide-cursor', on);
+      document.body.classList.toggle('sv-hide-cursor', on);
+    } catch (_) {}
+  }
   function svSyncCursor(racing) {
     try {
       const hide = !!racing && !touchMode;
+      document.documentElement.classList.toggle('sv-racing', hide);
       document.body.classList.toggle('sv-racing', hide);
+      svSetHideCursor(hide || _svPadActiveUI);
       if (!hide && document.pointerLockElement && document.exitPointerLock) {
         document.exitPointerLock();
       }
@@ -10524,6 +10534,7 @@ const UI = (() => {
       for (const s of tr.splits) { const b = document.createElement('b'); b.style.left = ((s - tr.startI) / (tr.finishI - tr.startI) * 100) + '%'; pr.appendChild(b); }
       mapBase = makeCanvas(240, 240); mapBase.info = drawMini(mapBase, st, 24, 5.2);
       applySettings();
+      svSyncCursor(true);
       G.W.bakedAll = true;
       try { RaceRadio.onRaceStart(); } catch (_) {}
     };
@@ -10544,6 +10555,7 @@ const UI = (() => {
       const hs = $('h-split'); if (hs) hs.hidden = false;
       mapBase = makeCanvas(240, 240); mapBase.info = drawMini(mapBase, st, 24, 5.2);
       applySettings();
+      svSyncCursor(true);
       G.W.bakedAll = true;
       toast('2P Ready! P1: L Joy-Con/WASD · P2: R Joy-Con/Arrows');
     });
@@ -12208,7 +12220,11 @@ const UI = (() => {
     const ePause = edgeK('pa', uiPad.pause);
     if (_svPadLockT > 0) return;
     const anyAct = eConfirm || eBack || eAlt || eTabP || eTabN || ePause || Math.abs(uiPad.axX) > 0.45 || Math.abs(uiPad.axY) > 0.45;
-    if (anyAct && !_svPadActiveUI) _svPadActiveUI = true;
+    if (anyAct) {
+      if (!_svPadActiveUI) { _svPadActiveUI = true; }
+      svSetHideCursor(true);
+      _svMouseIgnoreUntil = performance.now() + 280;
+    }
     if (_svPadActiveUI && scope.kind === 'screen' && scope.root && !scope.root.querySelector('.sv-pad-focus')) {
       const list0 = svGetFocusables(scope.root);
       const def0 = svCurrentFocus(scope.root, list0) || svDefaultFocus(scope.root, list0);
@@ -12316,9 +12332,10 @@ const UI = (() => {
       svStepMenuPad(u, scope, dt);
       return;
     }
-    // Active racing mode — hide menu bar & clear focus ring
+    // Active racing mode — hide menu bar, clear focus ring, keep cursor hidden
     const pb = $('sv-pad-bar'); if (pb && !pb.hidden) pb.hidden = true;
     _svNavState.dir = '';
+    if (G.state === 'race' && !touchMode) svSetHideCursor(true);
     if (jc.isJoyCon) {
       pad.on = true;
       pad.steer = jc.steer; pad.thr = jc.thr; pad.brk = jc.brk; pad.hb = jc.hb; pad.nos = !!jc.nos;
@@ -12392,7 +12409,7 @@ const UI = (() => {
         return;
       }
       if (e.code === 'Escape' && spvScreen === 'controls' && window._svRemapKey) { window._svRemapKey = null; show('controls', window._svCtrlFrom || 'settings'); toast('Remap cancelled'); return; }
-      if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) pause(); else if (G.state === 'paused' && spvScreen === 'pause') resume(); else if (!$('sv-studio-ov').hidden) svCloseLicenseStudio(); else if (!$('sv-profile-ov').hidden) svCloseProfileCard(); else if (spvScreen && spvScreen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }
+      if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) { _svPadActiveUI = false; pause(); } else if (G.state === 'paused' && spvScreen === 'pause') resume(); else if (!$('sv-studio-ov').hidden) svCloseLicenseStudio(); else if (!$('sv-profile-ov').hidden) svCloseProfileCard(); else if (spvScreen && spvScreen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }
       else if (e.code === 'KeyR' && racing) { resetCar(G.run, 0); toast('Car reset & repaired'); }
       else if (e.code === 'KeyX' && racing && G.run && G.run.car) {
         const c = G.run.car;
@@ -12411,11 +12428,35 @@ const UI = (() => {
     window.addEventListener('blur', () => { for (const k in keys) if (k !== 'raw') keys[k] = false; keys.raw = {}; for (const k in tb) tb[k] = 0; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.state === 'race') pause(); Audio2.suspend(true); CustomMusic.suspend(true); try { RaceRadio.suspend(true); } catch (_) {} WelcomeIntro.suspend(true); } else { Audio2.suspend(false); CustomMusic.suspend(false); try { RaceRadio.suspend(false); } catch (_) {} WelcomeIntro.suspend(false); } });
     $('ui').addEventListener('click', (e) => { if (spvScreen === 'title') WelcomeIntro.unlockFromUser(); const el = e.target.closest('[data-a]'); if (el && !el.disabled) act(el.dataset.a, el.dataset.v, el); });
-    document.addEventListener('pointerdown', () => { _svPadActiveUI = false; document.querySelectorAll('.sv-pad-focus').forEach(n => n.classList.remove('sv-pad-focus')); const pb = $('sv-pad-bar'); if (pb) pb.hidden = true; try { Audio2.init(); if (typeof RaceRadio !== 'undefined' && RaceRadio.ensureAutoOnGesture) RaceRadio.ensureAutoOnGesture(); } catch (_) {} }, { passive: true });
+    const svWakeMouse = () => {
+      _svPadActiveUI = false;
+      svSetHideCursor(false);
+      document.querySelectorAll('.sv-pad-focus').forEach(n => n.classList.remove('sv-pad-focus'));
+      const pb = $('sv-pad-bar'); if (pb) pb.hidden = true;
+    };
+    document.addEventListener('pointerdown', (e) => {
+      try { Audio2.init(); if (typeof RaceRadio !== 'undefined' && RaceRadio.ensureAutoOnGesture) RaceRadio.ensureAutoOnGesture(); } catch (_) {}
+      const racingNow = (spvScreen === '' && G && G.state === 'race');
+      if (racingNow) { svSetHideCursor(true); return; }
+      if (!e || e.pointerType === 'mouse' || e.pointerType === 'pen' || !e.pointerType) svWakeMouse();
+    }, { passive: true });
+    document.addEventListener('pointermove', (e) => {
+      if (!e || (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+      const racingNow = (spvScreen === '' && G && G.state === 'race');
+      if (racingNow) return;
+      const lx = _svLastMouseX, ly = _svLastMouseY;
+      _svLastMouseX = e.clientX; _svLastMouseY = e.clientY;
+      if (lx == null || ly == null) return;
+      const moved = Math.hypot(e.movementX || (e.clientX - lx), e.movementY || (e.clientY - ly));
+      if (moved > 5 && performance.now() > _svMouseIgnoreUntil && (_svPadActiveUI || document.documentElement.classList.contains('sv-hide-cursor'))) {
+        svWakeMouse();
+      }
+    }, { passive: true });
     window.addEventListener('gamepadconnected', (e) => {
       const gp = e.gamepad;
       const nm = gp && gp.id ? gp.id.replace(/\s*\([^)]*\)\s*/g, ' ').trim().slice(0, 32) : 'Controller';
       _svPadActiveUI = true;
+      svSetHideCursor(true);
       toast('Controller ready: ' + nm);
       const jcEl = $('jc-status'); if (jcEl) jcEl.textContent = JoyConSV.statusText(JoyConSV.status());
       svUpdatePadBar();
@@ -12429,10 +12470,10 @@ const UI = (() => {
     window.addEventListener('gamepaddisconnected', () => {
       const jcEl = $('jc-status'); if (jcEl) jcEl.textContent = JoyConSV.statusText(JoyConSV.status());
       const srcMode = (Save.d && Save.d.set && Save.d.set.joyMode) || 'auto';
-      if (!JoyConSV.readActive(srcMode)) { _svPadActiveUI = false; const pb = $('sv-pad-bar'); if (pb) pb.hidden = true; document.querySelectorAll('.sv-pad-focus').forEach(n => n.classList.remove('sv-pad-focus')); }
+      if (!JoyConSV.readActive(srcMode)) { _svPadActiveUI = false; if (!(spvScreen === '' && G && G.state === 'race')) svSetHideCursor(false); const pb = $('sv-pad-bar'); if (pb) pb.hidden = true; document.querySelectorAll('.sv-pad-focus').forEach(n => n.classList.remove('sv-pad-focus')); }
       toast('Controller disconnected');
     });
-    $('h-pause').addEventListener('click', () => { Audio2.init(); pause(); });
+    $('h-pause').addEventListener('click', () => { Audio2.init(); _svPadActiveUI = false; pause(); });
     $('h-reset').addEventListener('click', () => { if (G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); } });
     const setTouch = () => { if (!touchMode) { touchMode = true; applySettings(); } };
     window.addEventListener('touchstart', setTouch, { passive: true });
@@ -12463,7 +12504,7 @@ const UI = (() => {
     try { RaceRadio.wireHud(); RaceRadio.load(); } catch (_) {}
     try {
       const initPad = JoyConSV.readActive((Save.d && Save.d.set && Save.d.set.joyMode) || 'auto');
-      if (initPad) _svPadActiveUI = true;
+      if (initPad) { _svPadActiveUI = true; svSetHideCursor(true); }
     } catch (_) {}
     show('title');
     svUpdatePadBar();

@@ -184,10 +184,18 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 14. v1.1.6 Custom Racing Cursor & Seamless Controller Auto-Hide
+
+- **Custom Black / Red-Outline / White-Center Cursors** — Replaced the default OS cursor across menus with crisp SVG racing cursors (black body, vivid `#ff1e2a` red outline, pure white center diamond), plus matching hover pointer and text I-beam variants.
+- **Unconditional Hide While Racing & Using Controller** — Applies a 1×1 transparent SVG cursor + `none !important` to both `<html>` and `<body>` (`sv-racing` and `sv-hide-cursor`) so Chromium/Windows hides the hardware cursor immediately even without mouse movement, including when launching directly from a controller.
+- **Seamless Mouse ↔ Controller Switching** — Touching any stick/D-pad/button instantly hides the cursor (and keeps it hidden through Pause until you move or click the mouse); moving the mouse > 5 px or clicking in a menu smoothly brings the custom cursor back.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.1.5** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.1.6** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.1.5 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.1.6 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
