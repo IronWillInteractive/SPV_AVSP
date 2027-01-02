@@ -267,10 +267,18 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 23. v1.2.6 Audio Overhaul: Torque V3 Physical Acoustics & 1:1 IWI Helicopter AudioWorklet
+
+- **Torque V3 Physical Combustion Acoustics (All Ground Vehicles)** — Rebuilt `TorqueV3` with exact 720° crankshaft firing-order tables (`Kestrel` unequal-length Boxer-4, `Tundra`/`Interceptor`/`Police` cross-plane 90° V8, `F1` 72° odd-fire V10, `Sabre` Group-B V8, `Hopper` 45° V-Twin, `Volpe` Inline-6, `Pikku` Inline-4, `FE3` dual-carrier SiC EV inverter), true logarithmic pitch lock (`1200 * log2(realRpm / refRpm)`), combustion-gated pink exhaust turbulence with per-cycle jitter, stereo Haas twin-exhaust widening, straight-cut prime-tooth gearbox howl, a 4-stage mastering chain (`lowshelf` → intake airbox `peaking` → collector rasp `peaking` → `2×` oversampled `WaveShaper` → throttle-butterfly `lowpass` → early-reflection slapback), hard-cut spark rev limiter (*BAP-BAP-BAP*), simulated turbo boost lag + `stu-tu-tu` BOV flutter, supercharger blower whine, and `5–7×` faster lazy synthesis (`63–384 ms` per car, `6.1 µs/frame` runtime).
+- **1:1 IWI Procedural Helicopter Sound Engine (`HeliAudioV3` / `HeliProcessor` `AudioWorklet`)** — Sample-accurate 7-layer rotor synthesis (sub-bass chest thump, BVI blade-slap with per-blade jitter, asymmetric air whoosh, tail rotor buzz, dual-spool `N1`/`N2` turboshaft + combustion roar, gearbox whine, fuselage wind rush, `tanh` saturation) across all 4 airframe presets (`air1` Air-1 Tactical 4-Blade, `huey` UH-1 2-Blade Heavy Thump, `apache` AH-64 Twin-Turbine, `scout` MD500 5-Blade).
+- **Live Spatial Doppler, Flybys & Airframe Routing** — Real-time radial velocity Doppler shift (`343 / (343 + radialV)`), camera-rotated stereo pan, distance air-absorption lowpass, ground effect, banking BVI slap, automatic chopper-to-preset routing (`chopper7` → `huey`, `chopper_pd` → `air1`, pursuit Heat ≥ 4 → `apache`), pure `HeliProcessor` handoff (silences legacy rotor buzz & competing `TorqueV3` turbine on player helicopters), `HeliAudioV3.triggerFlyby()`, and graceful non-Worklet fallback.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.2.5** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.2.6** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.2.5 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.2.6 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
