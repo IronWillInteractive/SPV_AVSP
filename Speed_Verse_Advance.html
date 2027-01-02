@@ -234,24 +234,196 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-surf{position:absolute;left:var(--gl);bottom:calc(var(--sb) + 14px);color:var(--paper);background:rgba(13,15,21,.6);padding:4px 7px;border-radius:3px}
 #toast{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:var(--paper);color:#15171c;font-family:var(--disp);font-weight:900;font-size:30px;padding:5px 16px 6px;border-radius:3px;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
-/* touch pads */
-#touch{position:absolute;inset:0;pointer-events:none}
-.tb{position:absolute;pointer-events:auto;width:86px;height:86px;border-radius:50%;background:rgba(13,15,21,.42);border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;box-sizing:border-box;touch-action:none}
-.tb svg{width:34px;height:34px;opacity:.9}
-.tb.on{background:rgba(255,90,31,.6);border-color:#fff}
-.tb span{font-family:var(--pix);font-size:10px;text-transform:uppercase}
-#t-left{left:calc(var(--gl) + 2px);bottom:calc(var(--sb) + 30px)}
-#t-right{left:calc(var(--gl) + 100px);bottom:calc(var(--sb) + 30px)}
-#t-gas{right:calc(var(--gr) + 2px);bottom:calc(var(--sb) + 30px)}
-#t-brake{right:calc(var(--gr) + 100px);bottom:calc(var(--sb) + 30px)}
-#t-hb{right:calc(var(--gr) + 108px);bottom:calc(var(--sb) + 128px);width:70px;height:70px}
+/* mobile touch UI — frosted-glass 1:1 sideways Left Joy-Con (P1) parity */
+#touch{position:absolute;inset:0;pointer-events:none;z-index:16;--jc-sz:152px;--tb-use:88px;--tb-hb:82px;--tb-nos:86px;--tb-brk:62px;--tb-gas-w:66px;--tb-gas-h:112px}
+#touch[hidden]{display:none!important}
+.tb{position:absolute;pointer-events:auto;border:none;padding:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.tb .lbl{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font:700 9px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:1.1px;color:rgba(226,232,240,.82);text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none}
+.tb .ring{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;position:relative;box-sizing:border-box;transition:transform .08s ease,box-shadow .14s ease,border-color .14s ease,opacity .16s ease}
+.tb.on .ring{transform:scale(.92)}
+
+/* Top-Right Utility Row: CHAT / CAM / RESET / PAUSE */
+#t-util{position:absolute;right:var(--gr);top:calc(var(--st) + 8px);display:flex;align-items:flex-start;gap:10px;pointer-events:none;z-index:20}
+.t-u{position:relative;pointer-events:auto;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(71,85,105,.62),rgba(15,23,42,.82) 72%);border:1.5px solid rgba(255,255,255,.34);box-shadow:0 4px 14px rgba(0,0,0,.48),inset 0 1px 1px rgba(255,255,255,.28);backdrop-filter:blur(8px);display:grid;place-items:center;color:#f1f5f9;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,background .12s ease}
+.t-u svg{width:22px;height:22px;display:block}
+.t-u span{position:absolute;top:49px;left:50%;transform:translateX(-50%);font:700 8px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.9px;color:rgba(226,232,240,.82);text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.95);white-space:nowrap;pointer-events:none}
+.t-u:active,.t-u.on{transform:scale(.9);background:rgba(56,189,248,.42);border-color:#e0f2fe}
+.t-u[hidden]{display:none!important}
+body.sv-touch #h-pause,body.sv-touch #h-reset{display:none!important}
+body.sv-touch #h-nos{display:none!important}
+body.sv-touch #h-portal:not(.sv-warn){display:none!important}
+body.sv-touch #h-portal.sv-warn{right:auto!important;left:50%!important;top:calc(var(--st) + 64px)!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:22}
+
+/* Top-Left Radio Pill + Now Playing + Minimap */
+body.sv-touch #h-radio{left:var(--gl)!important;right:auto!important;top:calc(var(--st) + 8px)!important;bottom:auto!important;min-width:0!important;max-width:210px!important;padding:0!important;background:none!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;z-index:19!important}
+body.sv-touch #h-radio .rbtns{display:flex!important;align-items:center!important;gap:2px!important;padding:4px 10px!important;border-radius:999px!important;background:linear-gradient(180deg,rgba(71,85,105,.62),rgba(15,23,42,.84))!important;border:1.5px solid rgba(255,255,255,.28)!important;box-shadow:0 4px 16px rgba(0,0,0,.48),inset 0 1px 1px rgba(255,255,255,.25)!important;backdrop-filter:blur(8px)!important;order:-1!important}
+body.sv-touch #h-radio .rbtns button{background:none!important;border:none!important;color:#f1f5f9!important;font-size:14px!important;padding:4px 8px!important;min-width:30px!important;box-shadow:none!important;text-shadow:0 1px 3px rgba(0,0,0,.6)!important}
+body.sv-touch #h-radio .rbtns button:active{color:#38bdf8!important;transform:scale(.9)}
+body.sv-touch #h-radio .rst,body.sv-touch #h-radio .rtrk{font-size:9px!important;line-height:1.15!important;letter-spacing:.7px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:210px!important}
+body.sv-touch #h-radio .rtrk{padding:4px 10px!important;border-radius:999px!important;background:rgba(15,23,42,.74)!important;border:1px solid rgba(255,255,255,.2)!important;color:#e2e8f0!important;backdrop-filter:blur(6px)!important}
+body.sv-touch #h-radio .rst{color:rgba(186,230,253,.88)!important;padding-left:4px!important;font-weight:700!important}
+body.sv-touch #h-map{left:var(--gl)!important;right:auto!important;top:calc(var(--st) + 98px)!important;bottom:auto!important;width:128px!important;height:86px!important;border-radius:14px!important;border:1.5px solid rgba(255,255,255,.26)!important;background:rgba(15,23,42,.62)!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important;backdrop-filter:blur(6px)!important;display:block!important}
+body.sv-touch #h-tl{left:50%!important;transform:translateX(-50%)!important;top:calc(var(--st) + 6px)!important;text-align:center!important}
+body.sv-touch #h-tr{right:var(--gr)!important;top:calc(var(--st) + 74px)!important;text-align:right!important}
+body.sv-touch #h-race-pill{left:calc(var(--gl) + 138px)!important;top:calc(var(--st) + 98px)!important}
+body.sv-touch #h-pursuit{left:50%!important;transform:translateX(-50%)!important;top:calc(var(--st) + 70px)!important}
+
+/* Bottom-Left Analog Joystick (STEER) */
+#t-stick{position:absolute;pointer-events:auto;left:calc(var(--gl) + 10px);bottom:calc(var(--sb) + 26px);width:var(--jc-sz);height:var(--jc-sz);touch-action:none;user-select:none;-webkit-user-select:none}
+#t-stick-pad{position:relative;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(51,65,85,.74),rgba(15,23,42,.88) 76%);border:1.5px solid rgba(255,255,255,.26);box-shadow:0 10px 28px rgba(0,0,0,.58),inset 0 2px 12px rgba(0,0,0,.62),inset 0 1px 1px rgba(255,255,255,.22);backdrop-filter:blur(8px);display:grid;place-items:center}
+#t-stick-arc{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);pointer-events:none;overflow:visible}
+#t-stick-chev{transform-box:view-box;transform-origin:100px 100px;transition:transform .04s linear}
+#t-stick-cap{position:absolute;width:44%;height:44%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#e2e8f0,#94a3b8 68%,#475569 100%);border:2px solid rgba(255,255,255,.65);box-shadow:0 6px 16px rgba(0,0,0,.62),inset 0 2px 3px rgba(255,255,255,.72);pointer-events:none;transform:translate(0px,0px);transition:transform .06s ease-out}
+#t-stick.drag #t-stick-cap{transition:none}
+#t-stick-pad .dir{position:absolute;color:rgba(226,232,240,.52);font-size:10px;line-height:1;pointer-events:none}
+#t-stick-pad .du{top:8px;left:50%;transform:translateX(-50%)}
+#t-stick-pad .dd{bottom:8px;left:50%;transform:translateX(-50%)}
+#t-stick-pad .dl{left:9px;top:50%;transform:translateY(-50%)}
+#t-stick-pad .dr{right:9px;top:50%;transform:translateY(-50%)}
+#t-stick .lbl{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font:700 9px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:1.2px;color:rgba(226,232,240,.82);text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none}
+
+/* Bottom-Right Action Diamond + Pedals */
+#t-hb{right:calc(var(--gr) + 126px);bottom:calc(var(--sb) + 132px);width:var(--tb-hb);height:var(--tb-hb)}
+#t-hb .ring{background:radial-gradient(circle at 50% 35%,rgba(14,116,144,.42),rgba(8,26,38,.86) 76%);border:2.5px solid #22d3ee;box-shadow:0 0 18px rgba(34,211,238,.45),inset 0 0 12px rgba(34,211,238,.25);color:#cffafe}
+#t-hb.on .ring{background:radial-gradient(circle,rgba(34,211,238,.7),rgba(8,51,68,.92));box-shadow:0 0 28px rgba(34,211,238,.85)}
+#t-hb-arc{position:absolute;left:-20px;top:-18px;width:calc(100% + 28px);height:calc(100% + 28px);pointer-events:none;overflow:visible}
+
+#t-use{right:calc(var(--gr) + 18px);bottom:calc(var(--sb) + 158px);width:var(--tb-use);height:var(--tb-use);--ucol:#e879f9;--uglow:rgba(232,121,249,.65);--ubg:rgba(88,28,135,.48)}
+#t-use .ring{background:radial-gradient(circle at 50% 36%,var(--ubg),rgba(18,12,32,.88) 76%);border:3.5px solid var(--ucol);box-shadow:0 0 22px var(--uglow),inset 0 0 14px var(--uglow);color:#f5d0fe}
+#t-use.empty .ring{opacity:.28;border-style:dashed;box-shadow:none;filter:saturate(.35)}
+#t-use.ready .ring{animation:tUsePulse 1.1s ease-in-out infinite alternate}
+@keyframes tUsePulse{from{box-shadow:0 0 16px var(--uglow),inset 0 0 10px var(--uglow)}to{box-shadow:0 0 32px var(--uglow),inset 0 0 18px var(--uglow)}}
+
+#t-nos{right:calc(var(--gr) + 92px);bottom:calc(var(--sb) + 28px);width:var(--tb-nos);height:var(--tb-nos)}
+#t-nos .ring{background:radial-gradient(circle at 50% 40%,rgba(29,78,216,.44),rgba(10,18,40,.90) 76%);border:2.5px solid rgba(59,130,246,.55);box-shadow:0 0 20px rgba(59,130,246,.55),inset 0 0 14px rgba(56,189,248,.32);color:#60a5fa}
+#t-nos.on .ring{background:radial-gradient(circle,rgba(56,189,248,.78),rgba(29,78,216,.9));box-shadow:0 0 34px rgba(56,189,248,.95),inset 0 0 18px #fff;color:#fff}
+#t-nos.low .ring{opacity:.55;border-color:rgba(148,163,184,.5)}
+#t-nos-ring{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);transform:rotate(-90deg);pointer-events:none}
+
+#t-brake{right:calc(var(--gr) + 194px);bottom:calc(var(--sb) + 32px);width:var(--tb-brk);height:var(--tb-brk)}
+#t-brake .ring{background:radial-gradient(circle at 38% 30%,rgba(71,85,105,.72),rgba(15,23,42,.92) 76%);border:1.5px solid rgba(255,255,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.52),inset 0 1px 1px rgba(255,255,255,.25);color:#e2e8f0}
+#t-brake.on .ring{background:radial-gradient(circle,rgba(239,68,68,.72),rgba(127,29,29,.92));border-color:#fca5a5}
+
+#t-gas{right:calc(var(--gr) + 10px);bottom:calc(var(--sb) + 26px);width:var(--tb-gas-w);height:var(--tb-gas-h)}
+#t-gas .pedal{width:100%;height:100%;border-radius:14px;background:linear-gradient(180deg,#e2e8f0 0%,#94a3b8 42%,#475569 100%);border:2px solid rgba(255,255,255,.62);box-shadow:0 8px 22px rgba(0,0,0,.58),inset 0 2px 3px rgba(255,255,255,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#1e293b;transition:transform .08s ease,filter .1s ease}
+#t-gas.on .pedal{transform:scale(.93) translateY(3px);filter:brightness(1.18);box-shadow:0 0 22px rgba(56,189,248,.65),inset 0 2px 4px #fff}
+
+/* Auto-Gas mode hides right pedal and slides BRAKE into an ergonomic larger right slot */
 #touch.auto #t-gas{display:none}
-#touch.auto #t-brake{right:calc(var(--gr) + 2px);width:96px;height:96px}
-#touch.auto #t-hb{right:calc(var(--gr) + 15px);bottom:calc(var(--sb) + 138px)}
-@media (max-height:480px){.tb{width:76px;height:76px}#t-right{left:calc(var(--gl) + 88px)}#t-brake{right:calc(var(--gr) + 88px);bottom:calc(var(--sb) + 18px)}#t-gas,#t-left,#t-right{bottom:calc(var(--sb) + 18px)}#t-hb{right:calc(var(--gr) + 94px);bottom:calc(var(--sb) + 104px);width:64px;height:64px}#touch.auto #t-brake{width:84px;height:84px;bottom:calc(var(--sb) + 18px)}#touch.auto #t-hb{right:calc(var(--gr) + 12px);bottom:calc(var(--sb) + 112px)}#h-map{display:none}}
-@media (max-width:420px){#touch:not(.auto) .tb{width:78px;height:78px}#touch:not(.auto) #t-right{left:calc(var(--gl) + 84px)}#touch:not(.auto) #t-brake{right:calc(var(--gr) + 86px)}#touch:not(.auto) #t-hb{right:calc(var(--gr) + 92px);bottom:calc(var(--sb) + 118px);width:66px;height:66px}}
+#touch.auto #t-nos{right:calc(var(--gr) + 106px)}
+#touch.auto #t-brake{right:calc(var(--gr) + 14px);bottom:calc(var(--sb) + 28px);width:80px;height:80px}
+#touch.auto #t-hb{right:calc(var(--gr) + 114px);bottom:calc(var(--sb) + 132px)}
+
+/* Short landscape phones (e.g. iPhone/Android 360–430px tall) */
+@media (max-height:480px){
+  #touch{--jc-sz:124px;--tb-use:70px;--tb-hb:66px;--tb-nos:68px;--tb-brk:52px;--tb-gas-w:54px;--tb-gas-h:90px}
+  #t-stick{bottom:calc(var(--sb) + 18px)}
+  #t-nos{right:calc(var(--gr) + 74px);bottom:calc(var(--sb) + 20px)}
+  #t-brake{right:calc(var(--gr) + 152px);bottom:calc(var(--sb) + 22px)}
+  #t-gas{bottom:calc(var(--sb) + 18px)}
+  #t-hb{right:calc(var(--gr) + 96px);bottom:calc(var(--sb) + 102px)}
+  #t-use{right:calc(var(--gr) + 14px);bottom:calc(var(--sb) + 122px)}
+  #touch.auto #t-nos{right:calc(var(--gr) + 86px)}
+  #touch.auto #t-brake{width:64px;height:64px;right:calc(var(--gr) + 10px);bottom:calc(var(--sb) + 20px)}
+  #touch.auto #t-hb{right:calc(var(--gr) + 92px);bottom:calc(var(--sb) + 102px)}
+  body.sv-touch #h-map{top:calc(var(--st) + 84px)!important;width:108px!important;height:68px!important}
+  body.sv-touch #h-race-pill{left:calc(var(--gl) + 118px)!important;top:calc(var(--st) + 84px)!important}
+  .t-u{width:38px;height:38px}.t-u svg{width:19px;height:19px}.t-u span{top:42px;font-size:7px}
+}
+@media (max-width:420px){
+  #touch{--jc-sz:118px;--tb-use:64px;--tb-hb:60px;--tb-nos:64px;--tb-brk:48px;--tb-gas-w:48px;--tb-gas-h:84px}
+  #t-stick{left:calc(var(--gl) + 4px);bottom:calc(var(--sb) + 20px)}
+  #t-nos{right:calc(var(--gr) + 64px)}
+  #t-brake{right:calc(var(--gr) + 136px)}
+  #t-hb{right:calc(var(--gr) + 82px);bottom:calc(var(--sb) + 108px)}
+  #t-use{right:calc(var(--gr) + 8px);bottom:calc(var(--sb) + 128px)}
+  body.sv-touch #h-map{width:98px!important;height:64px!important}
+  #h-time,#h-speed{font-size:30px}
+}
 @media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}}
 @media (max-height:480px) and (orientation:landscape){#s-title{flex-direction:row;align-items:flex-end;gap:20px}.logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}.logo h1{font-size:clamp(56px,30vh,120px)}.logo p{font-size:14px;margin-top:8px}.tmenu{max-width:360px;padding-left:0}.tmenu .btn.go{font-size:28px;min-height:58px}.rtime .big{font-size:56px}.rtime{padding:8px 14px 10px}}
+
+/* 1:1 baked mobile UI sprite layering & interactive feedback */
+.t-spr img,.t-spr .spr{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.t-u.t-spr{background:none!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;width:46px;height:46px}
+.t-u.t-spr img{transition:transform .08s ease,filter .12s ease}
+.t-u.t-spr:active img,.t-u.t-spr.on img{transform:scale(.9);filter:brightness(1.32) drop-shadow(0 0 10px rgba(56,189,248,.75))}
+#t-stick-pad{background:none!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important}
+#t-stick-base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#t-stick-cap{position:absolute;left:50%;top:50%;width:43.2%;height:43.2%;margin-left:-21.6%;margin-top:-21.6%;border-radius:50%;background:none!important;border:none!important;box-shadow:none!important;object-fit:contain;pointer-events:none;transform:translate(0px,0px);transition:transform .06s ease-out;-webkit-user-drag:none}
+#t-stick.drag #t-stick-cap{transition:none;filter:brightness(1.12)}
+#t-stick-chev{position:absolute;left:50%;top:-19%;width:24.8%;height:17.7%;margin-left:-12.4%;object-fit:contain;pointer-events:none;transform-origin:50% 390%;transition:transform .04s linear;-webkit-user-drag:none}
+#t-hb .spr,#t-use .spr,#t-brake .spr,#t-nos .spr,#t-gas .spr{transition:transform .08s ease,filter .14s ease,opacity .16s ease}
+#t-hb.on .spr{transform:scale(.92);filter:brightness(1.35) drop-shadow(0 0 16px rgba(34,211,238,.9))}
+#t-hb{right:calc(var(--gr) + 120px)!important;bottom:calc(var(--sb) + 126px)!important;width:98px!important;height:98px!important}
+#t-hb .drift-glow{position:absolute;inset:12px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 0 rgba(34,211,238,0);transition:box-shadow .12s ease}
+#t-hb.drifting .drift-glow{box-shadow:0 0 28px 6px rgba(34,211,238,.55)}
+#t-use{right:calc(var(--gr) + 16px)!important;bottom:calc(var(--sb) + 154px)!important;width:94px!important;height:94px!important}
+#t-use.empty .spr{opacity:.30;filter:saturate(.35)}
+#t-use.ready .spr{opacity:1;animation:tUseSprPulse 1.05s ease-in-out infinite alternate}
+#t-use.on .spr{transform:scale(.91)}
+#t-use-reticle{position:absolute;inset:10%;width:80%;height:80%;pointer-events:none;filter:drop-shadow(0 0 8px #ff3d00)}
+#t-use-reticle[hidden]{display:none!important}
+@keyframes tUseSprPulse{from{filter:var(--ufilt,none) brightness(1)}to{filter:var(--ufilt,none) brightness(1.28) drop-shadow(0 0 14px var(--uglow,rgba(232,121,249,.85)))}}
+#t-nos{right:calc(var(--gr) + 84px)!important;bottom:calc(var(--sb) + 24px)!important;width:94px!important;height:94px!important}
+#t-nos.on .spr{transform:scale(.93);filter:brightness(1.36) drop-shadow(0 0 18px #38bdf8)}
+#t-nos.low .spr{opacity:.52;filter:saturate(.4)}
+#t-nos-ring{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);transform:rotate(-90deg);pointer-events:none;opacity:.88}
+#t-brake{right:calc(var(--gr) + 188px)!important;bottom:calc(var(--sb) + 32px)!important;width:62px!important;height:62px!important}
+#t-brake.on .spr{transform:scale(.90);filter:brightness(1.28) drop-shadow(0 0 12px rgba(239,68,68,.85))}
+#t-gas{right:calc(var(--gr) + 10px)!important;bottom:calc(var(--sb) + 22px)!important;width:72px!important;height:102px!important}
+#t-gas.on .spr{transform:scale(.93) translateY(2px);filter:brightness(1.22) drop-shadow(0 0 14px rgba(56,189,248,.65))}
+#touch.auto #t-nos{right:calc(var(--gr) + 102px)!important}
+#touch.auto #t-brake{right:calc(var(--gr) + 14px)!important;bottom:calc(var(--sb) + 26px)!important;width:78px!important;height:78px!important}
+#touch.auto #t-hb{right:calc(var(--gr) + 110px)!important;bottom:calc(var(--sb) + 128px)!important}
+
+/* Top-left 1:1 Radio Pill sprite + music note icon */
+body.sv-touch #h-radio .rbtns{position:relative!important;width:152px!important;height:54px!important;padding:0!important;border:none!important;background:url('./mobile_ui/radio_pill.png') center/100% 100% no-repeat!important;box-shadow:none!important;backdrop-filter:none!important;gap:0!important;justify-content:space-between!important;align-items:stretch!important}
+body.sv-touch #h-radio .rbtns button{flex:1!important;color:transparent!important;text-shadow:none!important;padding:0!important;min-width:0!important;border-radius:999px!important}
+body.sv-touch #h-radio .rbtns button:active{background:rgba(56,189,248,.22)!important}
+body.sv-touch #h-radio #h-radio-prev{order:1!important}
+body.sv-touch #h-radio #h-radio-song{order:2!important}
+body.sv-touch #h-radio #h-radio-next{order:3!important}
+body.sv-touch #h-radio .rtrk::before{content:'';display:inline-block;width:13px;height:15px;margin-right:6px;vertical-align:-3px;background:url('./mobile_ui/music_note.png') center/contain no-repeat}
+
+@media (max-height:480px){
+  #t-hb{right:calc(var(--gr) + 92px)!important;bottom:calc(var(--sb) + 96px)!important;width:76px!important;height:76px!important}
+  #t-use{right:calc(var(--gr) + 12px)!important;bottom:calc(var(--sb) + 116px)!important;width:74px!important;height:74px!important}
+  #t-nos{right:calc(var(--gr) + 68px)!important;bottom:calc(var(--sb) + 18px)!important;width:74px!important;height:74px!important}
+  #t-brake{right:calc(var(--gr) + 150px)!important;bottom:calc(var(--sb) + 22px)!important;width:52px!important;height:52px!important}
+  #t-gas{right:calc(var(--gr) + 8px)!important;bottom:calc(var(--sb) + 16px)!important;width:58px!important;height:82px!important}
+  #touch.auto #t-nos{right:calc(var(--gr) + 82px)!important}
+  #touch.auto #t-brake{width:64px!important;height:64px!important;right:calc(var(--gr) + 10px)!important;bottom:calc(var(--sb) + 18px)!important}
+  #touch.auto #t-hb{right:calc(var(--gr) + 90px)!important;bottom:calc(var(--sb) + 98px)!important}
+  .t-u.t-spr{width:40px;height:40px}
+  body.sv-touch #h-radio .rbtns{width:128px!important;height:46px!important}
+  body.sv-touch #h-map{top:calc(var(--st) + 78px)!important}
+}
+
+/* Pre-Qualification Interactive Tutorial Modal & Live HUD */
+#sv-tut-hud{position:fixed;top:calc(var(--st) + 64px);left:50%;transform:translateX(-50%);z-index:26;min-width:min(380px,88vw);max-width:520px;padding:10px 14px;border-radius:14px;background:rgba(10,14,24,.90);border:1.5px solid rgba(56,189,248,.65);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 22px rgba(56,189,248,.28);backdrop-filter:blur(10px);color:#f8fafc;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+#sv-tut-hud[hidden]{display:none!important}
+#sv-tut-hud .th-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sv-tut-hud .th-dots{display:flex;gap:5px}
+#sv-tut-hud .th-dots i{width:9px;height:9px;border-radius:50%;background:rgba(148,163,184,.35);display:block}
+#sv-tut-hud .th-dots i.on{background:#38bdf8;box-shadow:0 0 8px #38bdf8}
+#sv-tut-hud .th-dots i.done{background:#22c55e}
+#sv-tut-hud b{font-family:var(--disp);font-size:19px;letter-spacing:.4px;color:#fff}
+#sv-tut-hud .th-desc{font-size:12px;color:#cbd5e1;line-height:1.35}
+#sv-tut-hud .th-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+#sv-tut-hud .th-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .12s linear}
+#sv-tut-hud .th-key{display:inline-block;padding:1px 6px;border-radius:5px;background:rgba(56,189,248,.2);border:1px solid #38bdf8;color:#e0f2fe;font:700 11px monospace}
+#sv-tut-modal{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:rgba(4,7,14,.74);backdrop-filter:blur(8px);padding:16px}
+#sv-tut-modal[hidden]{display:none!important}
+.sv-tut-card{max-width:480px;width:100%;padding:22px 24px;border-radius:16px;background:linear-gradient(160deg,rgba(15,23,42,.97),rgba(8,12,22,.98));border:1.5px solid rgba(56,189,248,.52);box-shadow:0 18px 48px rgba(0,0,0,.65),0 0 28px rgba(56,189,248,.18);color:#f8fafc;display:flex;flex-direction:column;gap:12px;text-align:center}
+.sv-tut-card .badge{display:inline-block;align-self:center;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,.18);border:1px solid #38bdf8;font:700 10px/1.2 monospace;letter-spacing:1.1px;color:#7dd3fc}
+.sv-tut-card h3{margin:0;font-family:var(--disp);font-size:32px;letter-spacing:.5px;color:#fff}
+.sv-tut-card p{margin:0;font-size:13px;line-height:1.45;color:#cbd5e1}
+.sv-tut-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:left}
+.sv-tut-steps div{padding:8px;border-radius:10px;background:rgba(30,41,59,.62);border:1px solid rgba(255,255,255,.1);font-size:11px;color:#cbd5e1}
+.sv-tut-steps b{display:block;font-size:10px;letter-spacing:.7px;color:#facc15;margin-bottom:2px}
+.sv-tut-btns{display:flex;gap:10px;margin-top:4px}
+.sv-tut-btns .btn{flex:1}
 #h-pursuit{position:fixed;left:var(--gl);top:calc(var(--st) + 74px);z-index:12;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(15,18,28,.82);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);font-size:12px;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 #h-pursuit[hidden]{display:none!important}
 #h-pursuit .stars{letter-spacing:2px;font-size:13px;color:#ffd23f}
@@ -546,13 +718,77 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       <div class="rwarn" id="h-radio-warn" hidden>DEV: DO NOT SHIP TRACK</div>
     </div>
     <div id="touch" hidden>
-      <button class="tb" id="t-left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></button>
-      <button class="tb" id="t-right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z" fill="currentColor"/></svg></button>
-      <button class="tb" id="t-brake" aria-label="Brake"><span>Brake</span></button>
-      <button class="tb" id="t-gas" aria-label="Accelerate"><span>Gas</span></button>
-      <button class="tb" id="t-hb" aria-label="Handbrake"><span>Hand<br>brake</span></button>
+      <!-- Top-right 1:1 frosted circular utility row -->
+      <div id="t-util">
+        <button type="button" class="t-u t-spr" id="t-chat" hidden aria-label="Chat">
+          <img src="./mobile_ui/btn_chat.png" alt="Chat" draggable="false">
+          <span>Chat</span>
+        </button>
+        <button type="button" class="t-u t-spr" id="t-cam" aria-label="Camera">
+          <img src="./mobile_ui/btn_cam.png" alt="Camera" draggable="false">
+          <span>Cam</span>
+        </button>
+        <button type="button" class="t-u t-spr" id="t-reset" aria-label="Reset">
+          <img src="./mobile_ui/btn_reset.png" alt="Reset" draggable="false">
+          <span>Reset</span>
+        </button>
+        <button type="button" class="t-u t-spr" id="t-pause" aria-label="Pause">
+          <img src="./mobile_ui/btn_pause.png" alt="Pause" draggable="false">
+          <span>Pause</span>
+        </button>
+      </div>
+      <!-- Bottom-left 3-layer analog joystick (1:1 sideways Left Joy-Con stick) -->
+      <div id="t-stick" aria-label="Steer joystick">
+        <div id="t-stick-pad">
+          <img id="t-stick-chev" src="./mobile_ui/stick_chev.png" alt="" draggable="false">
+          <img id="t-stick-base" src="./mobile_ui/stick_base.png" alt="" draggable="false">
+          <img id="t-stick-cap" src="./mobile_ui/stick_cap.png" alt="" draggable="false">
+        </div>
+        <span class="lbl">Steer</span>
+      </div>
+      <!-- Bottom-right 1:1 action diamond + pedals -->
+      <button type="button" class="tb t-spr" id="t-hb" aria-label="Drift / Handbrake">
+        <img class="spr" src="./mobile_ui/btn_drift.png" alt="Drift" draggable="false">
+        <div class="drift-glow" id="t-hb-glow"></div>
+        <span class="lbl">Drift</span>
+      </button>
+      <button type="button" class="tb t-spr empty" id="t-use" aria-label="Use Portal or Missile">
+        <img class="spr" id="t-use-img" src="./mobile_ui/btn_use.png" alt="Use" draggable="false">
+        <svg id="t-use-reticle" viewBox="0 0 80 80" hidden>
+          <circle cx="40" cy="40" r="24" fill="none" stroke="#ff3d00" stroke-width="4"/>
+          <circle cx="40" cy="40" r="5" fill="#fef08a"/>
+          <path d="M40 8v12M40 60v12M8 40h12M60 40h12" stroke="#ff5a1f" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <span class="lbl" id="t-use-lbl">Use</span>
+      </button>
+      <button type="button" class="tb t-spr" id="t-brake" aria-label="Brake">
+        <img class="spr" src="./mobile_ui/btn_brake.png" alt="Brake" draggable="false">
+        <span class="lbl">Brake</span>
+      </button>
+      <button type="button" class="tb t-spr" id="t-nos" aria-label="NOS Boost">
+        <img class="spr" src="./mobile_ui/btn_nos.png" alt="NOS" draggable="false">
+        <svg id="t-nos-ring" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(56,189,248,.16)" stroke-width="3.5"/>
+          <circle id="t-nos-prog" cx="50" cy="50" r="46" fill="none" stroke="#38bdf8" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/>
+        </svg>
+        <span class="lbl">NOS</span>
+      </button>
+      <button type="button" class="tb t-spr" id="t-gas" aria-label="Accelerate">
+        <img class="spr" src="./mobile_ui/btn_accel.png" alt="Accel" draggable="false">
+        <span class="lbl">Accel</span>
+      </button>
     </div>
   </div>
+  <div id="sv-tut-hud" hidden>
+    <div class="th-top">
+      <div style="display:flex;align-items:center;gap:8px"><div class="th-dots" id="tut-dots"></div><span class="pix" id="tut-step-lbl" style="color:#7dd3fc;font-size:9px">TUTORIAL 1/4</span></div>
+      <button type="button" class="btn sm" id="tut-skip-btn" style="padding:3px 9px;min-height:26px;font-size:12px">Skip</button>
+    </div>
+    <b id="tut-title">Steer &amp; Accelerate</b>
+    <div class="th-desc" id="tut-desc"></div>
+    <div class="th-bar"><i id="tut-fill"></i></div>
+  </div>
+  <div id="sv-tut-modal" hidden></div>
   <div id="attract-fade"></div>
   <div id="sv-reel-pill" hidden><i></i><span class="sv-ticker"><span id="sv-reel-txt"></span></span></div>
   <div id="ui"></div>
@@ -6545,6 +6781,7 @@ const SV_CTRL_LIST = [
   { id: 'xbox', lbl: 'XBOX' },
   { id: 'ally', lbl: 'ALLY X' },
   { id: 'ds',   lbl: 'PS5/DS' },
+  { id: 'touch', lbl: 'TOUCH' },
 ];
 function svResolveCtrl(playerNum) {
   const st = (typeof Save !== 'undefined' && Save.d && Save.d.set) ? Save.d.set : {};
@@ -6554,6 +6791,7 @@ function svResolveCtrl(playerNum) {
   if (playerNum === 2) return jc.R ? 'jc_r' : 'kb';
   if (st.joyMode === 'left' || (st.joyMode === 'auto' && jc.L)) return 'jc_l';
   if (st.joyMode === 'right' || (st.joyMode === 'auto' && jc.R && !jc.L)) return 'jc_r';
+  if (typeof touchMode !== 'undefined' && touchMode && playerNum !== 2) return 'touch';
   try {
     const gps = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
     const gp = gps[0];
@@ -6578,6 +6816,7 @@ function svBtnLabel(ctrl, btnIdx) {
 function svHintKey(action, playerNum) {
   const ctrl = svResolveCtrl(playerNum || 1);
   const pm = (typeof svGetPadMap === 'function') ? svGetPadMap() : { gas: 1, brk: 0, hb: 2, nos: 5, rst: 3, cam: 10, pau: 9 };
+  if (ctrl === 'touch') return ({ portal: 'USE', nos: 'NOS', reset: 'RESET', hb: 'DRIFT', pause: 'PAUSE', cam: 'CAM', chat: 'CHAT' })[action] || 'TAP';
   if (ctrl === 'jc_l') return ({ portal: 'L-TOP', nos: 'L-SR', reset: 'L-SL', hb: 'L-↓', pause: 'L−', cam: 'L-STICK', chat: 'T' })[action] || 'L';
   if (ctrl === 'jc_r') return ({ portal: 'R-Y', nos: 'R-SR', reset: 'R-SL', hb: 'R-↓', pause: 'R+', cam: 'R-STICK', chat: 'T' })[action] || 'R';
   if (ctrl === 'xbox' || ctrl === 'ally' || ctrl === 'ds') {
@@ -6984,7 +7223,7 @@ function svRaceRulesOn(run) {
   if (pref === 'on') return true;
   if (pref === 'off') return false;
   // 'auto': ON in Race modes only; OFF in Free Play so players can explore freely
-  return run && run.mode !== 'free';
+  return run && run.mode !== 'free' && run.mode !== 'tutorial';
 }
 function resetCar(run, penalty, targetFi) {
   const tr = run.W.track, car = run.car;
@@ -7018,6 +7257,7 @@ function stepRun(run, inp, fx) {
     if (car.dmgStage >= 3 && Math.random() < 0.35) spawnP(hx, hy, 6, (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18, 28, 0.28, 0xff7a1f, 2.6);
   }
   stepCar(run, car, inp, dt, fx);
+  if (run.mode === 'tutorial' && typeof SvTutorial !== 'undefined') SvTutorial.tick(run, inp, dt);
   stepPursuit(run, dt, fx);
   stepTraffic(run, dt, fx);
   // Exclusive Portal Pickup, Guaranteed Deploy-and-Enter, Open Follower Entry & Matching Exit Portal
@@ -9913,6 +10153,7 @@ function defaultSave() {
     set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', cam2: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, steer: 'buttons', assist: 1, pursuit: 1, policeFlash: 1, joyMode: 'auto', ctrlP1: 'auto', ctrlP2: 'auto' },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0, resets: 0, topSpeed: 0, portals: 0, wins: 0, podiums: 0, cleanRuns: 0, gpRuns: 0, rallyRuns: 0, creditsEarned: 0, carRuns: {} },
     streetCred: 0, heatTier: 0, escapes: 0, busted: 0,
+    tutorialDone: false, tutorialSkipped: false,
     license: { issued: false, name: 'RACER', age: '', country: 'USA', tag: 'NLC-01', district: 'DT', foil: 'cyan', carId: 'pikku', photo: null, sheet: null, issuedAt: 0 },
     stamp: 0,
   };
@@ -10101,7 +10342,7 @@ const UI = (() => {
   const U = {};
   let touchMode = false, results = null, curCountry = 0, garageIdx = 0, garageFrom = 'title', settingsFrom = 'title', ang = 0;
   let noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, lastStage = null, confirmReset = false;
-  const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0 };
+  const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0, nos: 0, portal: 0, steer: 0 };
   const set = () => Save.d.set;
   const fmtCr = (n) => Math.round(n).toLocaleString('en-GB');
   const ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
@@ -10611,6 +10852,167 @@ const UI = (() => {
       clipDurMs, _clips: CLIPS, _channels: chState,
     };
   })();
+
+
+  // ----- Pre-Qualification Interactive Tutorial (Optional, Strictly BEFORE 3-Tier Qualification!) -----
+  const SvTutorial = (() => {
+    const STEPS = [
+      { id: 'drive', title: 'Steer & Accelerate', key: () => 'STEER + GAS', desc: (k) => 'Steer smoothly and reach <b>85 km/h</b> to warm up your tires. (' + k.steer + ')' },
+      { id: 'drift', title: 'Drift / Handbrake', key: () => svHintKey('hb', 1), desc: (k) => 'Hold <span class="th-key">' + k.hb + '</span> while turning to kick the tail out and slide.' },
+      { id: 'nos',   title: 'NOS Boost', key: () => svHintKey('nos', 1), desc: (k) => 'Hold <span class="th-key">' + k.nos + '</span> to ignite your boost flame and surge ahead!' },
+      { id: 'use',   title: 'Portals & Heat-Seeker', key: () => svHintKey('portal', 1), desc: (k) => 'Drive into the glowing Portal pickup ahead, then press <span class="th-key">' + k.portal + '</span>! <i>1st / close 2nd earn Verse Portals · Pack drivers earn Heat-Seekers targeting P1/P2.</i>' },
+    ];
+    let active = false, step = 0, prog = 0, steered = false, portalSpawned = false, portalUsed = false;
+    function keysInfo() {
+      const ctrl = svResolveCtrl(1);
+      const steer = ctrl === 'touch' ? 'Left Joystick' : (ctrl === 'kb' ? 'A/D or ←/→' : 'Left Stick');
+      return { steer, hb: svHintKey('hb', 1), nos: svHintKey('nos', 1), portal: svHintKey('portal', 1) };
+    }
+    function renderHud() {
+      const el = $('sv-tut-hud'); if (!el) return;
+      el.hidden = !active;
+      if (!active) return;
+      const dots = $('tut-dots'), st = STEPS[Math.min(step, STEPS.length - 1)];
+      if (dots) dots.innerHTML = STEPS.map((_, i) => '<i class="' + (i < step ? 'done' : (i === step ? 'on' : '')) + '"></i>').join('');
+      const lbl = $('tut-step-lbl'); if (lbl) lbl.textContent = 'TUTORIAL ' + (Math.min(step, STEPS.length - 1) + 1) + '/' + STEPS.length;
+      const ttl = $('tut-title'); if (ttl) ttl.textContent = st.title;
+      const dsc = $('tut-desc'); if (dsc) dsc.innerHTML = st.desc(keysInfo());
+      const fl = $('tut-fill'); if (fl) fl.style.width = Math.round(clamp(prog, 0, 1) * 100) + '%';
+    }
+    function closeModal() { const m = $('sv-tut-modal'); if (m) m.hidden = true; }
+    function showIntroModal() {
+      const m = $('sv-tut-modal'); if (!m) return;
+      window._svTutPromptShown = true;
+      m.hidden = false;
+      m.innerHTML = '<div class="sv-tut-card">' +
+        '<span class="badge">STEP 0 · PRE-QUALIFICATION</span>' +
+        '<h3>Welcome to Speedverse</h3>' +
+        '<p>Take a quick 60-second hands-on tutorial covering steering, drifting, NOS, Portals &amp; Heat-Seekers before starting your qualification.</p>' +
+        '<div class="sv-tut-steps">' +
+          '<div><b>0. TUTORIAL</b>Optional basics (skippable anytime)</div>' +
+          '<div><b>1–3. QUALIFY</b>Rally → Street → Grand Prix required</div>' +
+          '<div><b>LICENSE</b>Unlock 3D dithered Driver\'s License</div>' +
+        '</div>' +
+        '<p style="font-size:11px;color:#94a3b8">Skipping the tutorial does <b>not</b> skip qualification — all 3 tiers remain required to earn your license.</p>' +
+        '<div class="sv-tut-btns"><button type="button" class="btn go" id="tut-m-start">Start Tutorial</button><button type="button" class="btn" id="tut-m-skip">Skip Tutorial</button></div>' +
+      '</div>';
+      const bs = $('tut-m-start'), bk = $('tut-m-skip');
+      if (bs) bs.onclick = () => { Audio2.click(); closeModal(); start(); };
+      if (bk) bk.onclick = () => { Audio2.back(); closeModal(); skipFromPrompt(); };
+    }
+    function showCompleteModal() {
+      const m = $('sv-tut-modal'); if (!m) return;
+      const q = svQualificationStatus();
+      m.hidden = false;
+      m.innerHTML = '<div class="sv-tut-card" style="border-color:rgba(34,197,94,.65)">' +
+        '<span class="badge" style="color:#4ade80;border-color:#22c55e;background:rgba(34,197,94,.16)">TUTORIAL COMPLETE ✓</span>' +
+        '<h3>Ready for Qualification!</h3>' +
+        '<p>You\'ve mastered the controls. Now complete the <b>3 Qualification Tiers</b> to earn your official Speedverse Driver\'s License (' + q.doneCount + '/3 done).</p>' +
+        '<div class="sv-tut-steps">' +
+          '<div><b>01 RALLY</b>' + (q.rallyOk ? '✓ Passed' : '2 stages + 1 medal') + '</div>' +
+          '<div><b>02 STREET</b>' + (q.streetOk ? '✓ Passed' : 'Escape or 150 CRED') + '</div>' +
+          '<div><b>03 GRAND PRIX</b>' + (q.gpOk ? '✓ Passed' : '1 GP finish') + '</div>' +
+        '</div>' +
+        '<div class="sv-tut-btns"><button type="button" class="btn go" id="tut-c-rally">Start Rally Qualifier</button><button type="button" class="btn" id="tut-c-goals">View Goals</button></div>' +
+      '</div>';
+      const br = $('tut-c-rally'), bg = $('tut-c-goals');
+      if (br) br.onclick = () => { Audio2.click(); closeModal(); window._svModesTab = 'goals'; show('rallies'); };
+      if (bg) bg.onclick = () => { Audio2.click(); closeModal(); window._svModesTab = 'goals'; show('modes'); };
+    }
+    function skipFromPrompt() {
+      // Skipping tutorial NEVER unlocks or skips Qualification!
+      if (Save && Save.d) { Save.d.tutorialSkipped = true; Save.store(); }
+      window._svModesTab = 'goals';
+      show('modes');
+      toast('Tutorial skipped — Qualification still required');
+    }
+    function skipActive() {
+      active = false;
+      renderHud();
+      if (Save && Save.d) { Save.d.tutorialSkipped = true; Save.store(); }
+      window._svModesTab = 'goals';
+      show('modes');
+      toast('Tutorial skipped — complete Qualification to earn License');
+    }
+    function start() {
+      active = true; step = 0; prog = 0; steered = false; portalSpawned = false; portalUsed = false;
+      closeModal();
+      const tutStageId = STAGE_BY_ID['fi1'] ? 'fi1' : STAGES[0].id;
+      cmLaunch({ name: 'Tutorial', mode: 'free', pursuit: 0, heat: 0, traffic: 0, raceRules: 'off', policeFlash: 0, portalMode: 'warp', car: Save.d.car || 'pikku', playlist: [tutStageId] }, 0);
+      const hook = setInterval(() => {
+        if (!active) { clearInterval(hook); return; }
+        if (G && G.run && G.run.car && G.state === 'race') {
+          G.run.mode = 'tutorial';
+          G.run.state = 'run';
+          G.run.car.nos = 1.0;
+          G.run.pursuit = makePursuit(0, true);
+          G.run.traffic = { on: false, cars: [], boats: [] };
+          renderHud();
+          clearInterval(hook);
+        }
+      }, 60);
+    }
+    function ensureTutorialPortal(run) {
+      if (portalSpawned || !run || !run.car) return;
+      portalSpawned = true;
+      if (!run.portals) run.portals = [];
+      const c = run.car, pt = PORTAL_TYPES.oneway;
+      run.portals.push({
+        x: c.x + Math.cos(c.a) * 190, y: c.y + Math.sin(c.a) * 190, a: c.a, fi: (c.fi || 10) + 12,
+        targetFi: Math.min((run.W.track.finishI || 120) - 10, (c.fi || 10) + 38),
+        presetIdx: pt.presetIdx, preset: PORTAL_PRESETS[pt.presetIdx], pType: pt.id, size: 1.15,
+        cd: 0, pickup: true, kind: 'pickup', active: true, age: 0,
+      });
+      toast('Drive into the glowing Portal ahead!');
+    }
+    function tick(run, inp, dt) {
+      if (!active || !run || !run.car) return;
+      const car = run.car;
+      const kmh = (car.speed || 0) / 7.5 * 3.6;
+      car.nos = Math.max(car.nos || 0, step < 2 ? 1.0 : 0.35);
+      if (step === 0) {
+        if (Math.abs(inp.steer || 0) > 0.2) steered = true;
+        if (steered && kmh >= 55) prog += dt * 0.9;
+        else if (kmh >= 85) prog += dt * 0.55;
+        if (prog >= 1) { step = 1; prog = 0; Audio2.chime(); toast('Nice! Now try Drifting!'); }
+      } else if (step === 1) {
+        if ((inp.hb || (car.slip || 0) > 18) && (car.speed || 0) > 55) prog += dt * 2.4;
+        if (prog >= 1) { step = 2; prog = 0; car.nos = 1.0; Audio2.chime(); toast('Great slide! Fire NOS next!'); }
+      } else if (step === 2) {
+        if (inp.nos || car.nosOn) prog += dt * 2.6;
+        if (prog >= 1) { step = 3; prog = 0; ensureTutorialPortal(run); Audio2.chime(); }
+      } else if (step === 3) {
+        ensureTutorialPortal(run);
+        if (run.portalOwner === 'p1') prog = Math.max(prog, 0.55);
+        if ((run.portalCd || 0) > 0.2) portalUsed = true;
+        if (portalUsed) prog = 1;
+        if (prog >= 1) {
+          active = false;
+          if (Save && Save.d) { Save.d.tutorialDone = true; Save.store(); }
+          renderHud();
+          Audio2.finish();
+          showCompleteModal();
+          return;
+        }
+      }
+      renderHud();
+    }
+    return {
+      isActive: () => active,
+      getStep: () => step,
+      start,
+      skip: skipActive,
+      skipFromPrompt,
+      showIntroModal,
+      tick,
+      status() {
+        const d = (typeof Save !== 'undefined' && Save.d) ? Save.d : {};
+        return { done: !!d.tutorialDone, skipped: !!d.tutorialSkipped, qualified: svQualificationStatus().qualified };
+      },
+      _steps: STEPS,
+    };
+  })();
+  window.SvTutorial = SvTutorial;
 
   // ----- screens -----
   let _svLastMouseX = null, _svLastMouseY = null, _svMouseIgnoreUntil = 0;
@@ -11149,6 +11551,9 @@ const UI = (() => {
         };
         return '<section class="screen">' + _hdr +
           '<div class="scroll"><div class="wrap modes-wrap" style="gap:10px">' +
+          '<div class="sv-lic-banner" style="border-color:rgba(56,189,248,.48);background:rgba(12,24,44,.76)"><div><b style="font-family:var(--disp);font-size:19px;color:#7dd3fc">STEP 0 · PRE-QUALIFICATION TUTORIAL ' + (Save.d.tutorialDone ? '✓ COMPLETED' : (Save.d.tutorialSkipped ? '(SKIPPED — QUALIFICATION STILL REQUIRED)' : '(RECOMMENDED FIRST)')) + '</b>' +
+          '<div style="font-size:11px;color:#cbd5e1">Optional hands-on controls guide (Steer · Drift · NOS · Portals &amp; Heat-Seekers). Skipping never skips the 3 qualification tiers below.</div></div>' +
+          '<button class="btn sm' + (!Save.d.tutorialDone && !Save.d.tutorialSkipped ? ' go' : '') + '" data-a="tutorial">' + (Save.d.tutorialDone ? 'Replay Tutorial' : 'Start Tutorial →') + '</button></div>' +
           '<div class="sv-tier-row">' +
             tier('01', 'Rally Qualifier', 'Clear 2 Rally stages and earn at least 1 medal (Bronze+) to prove gravel pace.', _q.rallyOk, _q.rallyCount + '/2 stages · ' + _q.medals + '/1 medal', (_q.rallyCount / 2 + Math.min(1, _q.medals)) * 0.5, 'rallies', _q.rallyOk ? 'Race Rallies →' : 'Start Rally →', false) +
             tier('02', 'Street Qualifier', 'Survive New Liberty: escape 1 police pursuit or reach 150 Street Cred.', _q.streetOk, _q.streetEscapes + '/1 escape · ' + _q.streetCred + '/150 CRED', Math.max(_q.streetEscapes, _q.streetCred / 150), 'pursuitmode', _q.streetOk ? 'Enter New Liberty →' : 'Run Streets →', !_q.rallyOk) +
@@ -11352,6 +11757,8 @@ const UI = (() => {
       const s = set(), seg = (key, opts) => '<div class="seg">' + opts.map(o => '<button data-a="set" data-k="' + key + '" data-v="' + o[0] + '" class="' + (String(s[key]) === String(o[0]) ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
       const auto = s.auto == null ? (touchMode ? 1 : 0) : s.auto;
       return '<section class="screen">' + bar('Settings', settingsFrom === 'pause' ? 'pause' : 'title', '<span></span>') + '<div class="scroll"><div class="set">' +
+        '<div class="panel opt"><div><b>Camera Mode</b><span>Fixed keeps north up. Steady follows the road. Tight locks behind your car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
+        '<div class="panel opt"><div><b>Mobile Touch UI</b><span>3-layer analog joystick &amp; frosted controls (Left Joy-Con P1 parity)</span></div>' + seg('touchUi', [['auto', 'Auto'], [1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Volume</b></div><input id="vol" type="range" min="0" max="1" step="0.05" value="' + s.vol + '" aria-label="Volume"></div>' +
         '<div class="panel opt"><div><b>Menu music</b></div>' + seg('music', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt cust-music"><div><b>Your music</b><span>MP3/OGG from your PC, or drop files in C:\\SPVA\\music\\ (served as music/ via junction)</span></div>' +
@@ -11360,7 +11767,6 @@ const UI = (() => {
         '<span id="cust-music-status">Load music/playlist.json or pick a file</span></div></div>' +
         '<div class="panel opt"><div><b>Co-driver voice</b><span>' + 'Calls hairpins, square corners, crests, water and bridges' + '</span></div>' + seg('voice', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Pace notes</b><span>Arrows for the corners ahead: 1 is tightest, 6 is flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Camera</b><span>Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
         '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Ghost car</b><span>Race your own best run</span></div>' + seg('ghost', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Speed in</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
@@ -11379,7 +11785,7 @@ const UI = (() => {
     help(stageId) {
       const auto = set().auto == null ? touchMode : !!set().auto;
       return '<section class="screen"><div class="panel dlg"><h2>How to drive</h2>' +
-        (touchMode ? '<div class="keys"><kbd>Left pad</kbd><span>Steer. Slide your thumb between the two arrows</span><kbd>Brake</kbd><span>Slow down. Hold when stopped to reverse</span><kbd>Handbrake</kbd><span>Kick the tail out for hairpins</span>' + (auto ? '<kbd>Gas</kbd><span>The car accelerates by itself. Change this in Settings</span>' : '<kbd>Gas</kbd><span>Accelerate</span>') + '</div>'
+        (touchMode ? '<div class="keys"><kbd>STEER Stick</kbd><span>3-layer analog joystick (Left Joy-Con P1 parity)</span><kbd>DRIFT</kbd><span>Handbrake slide &amp; drift meter (L-↓)</span><kbd>NOS</kbd><span>Boost flame w/ live ring gauge (L-SR)</span><kbd>USE</kbd><span>Deploy Portal / fire Heat-Seeker (L-TOP)</span><kbd>CAM / RESET / PAUSE</kbd><span>Top-right circular frosted buttons (also Chat online)</span><kbd>BRAKE</kbd><span>Slow down / reverse</span>' + (auto ? '<kbd>ACCEL</kbd><span>Auto-Gas ON — toggle in Settings</span>' : '<kbd>ACCEL</kbd><span>Hold pedal to accelerate</span>') + '</div>'
           : (JoyConSV.status().L || JoyConSV.status().R)
           ? '<div class="keys"><kbd>Left Stick</kbd><span>Steer (Right Stick unused on Xbox/PS pads)</span><kbd>Right Face (B / ○)</kbd><span>Gas / Accelerate (or RT / R2)</span><kbd>Bottom Face (A / ✕)</kbd><span>Brake &amp; reverse (or LT / L2)</span><kbd>Left Face / SL / LB</kbd><span>Handbrake / Drift</span><kbd>Top Face (Y / △)</kbd><span>Reset car</span><kbd>SR / RB / R1</kbd><span>NOS Boost (+ Gas)</span><kbd>+ / − / Start</kbd><span>Pause / Radio</span><kbd>Stick Click</kbd><span>Switch camera</span></div>'
           : '<div class="keys"><kbd>Arrows / WASD</kbd><span>Steer, accelerate, brake and reverse</span><kbd>Space</kbd><span>Handbrake, for hairpins</span><kbd>N / E</kbd><span>NOS Boost</span><kbd>Q</kbd><span>Deploy Portal Pickup</span><kbd>R</kbd><span>Reset car</span><kbd>C</kbd><span>Switch camera</span><kbd>Esc</kbd><span>Pause</span></div><p>Pair Left/Right Joy-Cons via Bluetooth or WebHID for automatic sideways prompts.</p>') +
@@ -11476,7 +11882,7 @@ const UI = (() => {
             '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" style="flex:1" data-a="radioprev">◀ Prev</button><button class="btn sm" style="flex:1" data-a="radionext">Next ▶</button><button class="btn sm" style="flex:1" data-a="radiotrk">⏭ Skip</button><button class="btn sm" style="flex:1.25;' + (StreamerMode.isOn() ? 'border-color:#22c55e;color:#4ade80' : '') + '" data-a="streamertog">' + (StreamerMode.isOn() ? '🎙️ Safe ON' : '🎙️ Streamer') + '</button></div></div>';
         }
       } catch (_) {}
-      return '<section class="screen"><div class="panel dlg" style="max-width:540px"><span class="pix" style="color:var(--hot)">SS' + (st.si + 1) + ' ' + st.name + '</span><h2>Paused</h2>' + svCtrlPickerHtml(!!G.twoP) + dialHtml + '<button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="profile" data-v="me">Driver License &amp; Street Cred</button><button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="controls" data-v="pause">Controls</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button></div></section>';
+      return '<section class="screen"><div class="panel dlg" style="max-width:540px"><span class="pix" style="color:var(--hot)">SS' + (st.si + 1) + ' ' + st.name + '</span><h2>Paused</h2><div class="panel opt" style="margin:6px 0;padding:8px 10px"><div><b>Camera</b></div><div class="seg"><button data-a="setcam1" data-v="fixed" class="' + (set().cam === 'fixed' ? 'on' : '') + '">Fixed</button><button data-a="setcam1" data-v="chase" class="' + (set().cam === 'chase' ? 'on' : '') + '">Steady</button><button data-a="setcam1" data-v="tight" class="' + (set().cam === 'tight' ? 'on' : '') + '">Tight</button></div></div>' + svCtrlPickerHtml(!!G.twoP) + dialHtml + '<button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="profile" data-v="me">Driver License &amp; Street Cred</button><button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="controls" data-v="pause">Controls</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button></div></section>';
     },
     results(o) {
       const st = G.W.stage, c = st.country, mt = medalTimes(st);
@@ -11556,7 +11962,8 @@ const UI = (() => {
       case 'rallies': Audio2.click(); show('rallies'); break;
       case 'rally': Audio2.click(); show('rally', v != null && v !== '' && !isNaN(+v) ? +v : curCountry); break;
       case 'locked': Audio2.deny(); toast('Finish top ' + UNLOCK_POS + ' in ' + COUNTRIES[+v - 1].name); break;
-      case 'modes': Audio2.click(); if (v) window._svModesTab = v; show('modes'); break;
+      case 'modes': Audio2.click(); if (v) window._svModesTab = v; show('modes'); if (!Save.d.tutorialDone && !Save.d.tutorialSkipped && !window._svTutPromptShown && typeof SvTutorial !== 'undefined') SvTutorial.showIntroModal(); break;
+      case 'tutorial': Audio2.click(); if (typeof SvTutorial !== 'undefined') SvTutorial.start(); break;
       case 'modetab': Audio2.click(); window._svModesTab = v || 'play'; show('modes'); break;
       case 'formulamode': { Audio2.click(); const gpIds = STAGES.filter(s => s.country && s.country.id === 'gp').map(s => s.id); const fCar = (Save.d.car === 'f1' || Save.d.car === 'fe3') ? Save.d.car : 'f1'; cmLaunch({ name: 'Formula', mode: 'race', pursuit: 0, heat: 1, policeFlash: 0, portalMode: 'map', car: fCar, playlist: gpIds.length ? gpIds : ['gp_br'] }, 0); break; }
         case 'simcademode': { Audio2.click(); const gpIds = STAGES.filter(s => s.country && s.country.id === 'gp').map(s => s.id); customModeCfg = Object.assign({}, customModeCfg, { name: 'SimCade', mode: 'free', pursuit: 0, heat: 1, portalMode: 'map', playlist: gpIds.length ? gpIds : ['gp_br'] }); cmLaunch(customModeCfg, 0); break; }
@@ -11612,7 +12019,7 @@ const UI = (() => {
       case 'p1next': Audio2.click(); p1Idx = (p1Idx + 1) % CARS.length; show('race2p'); break;
       case 'p2prev': Audio2.click(); p2Idx = (p2Idx - 1 + CARS.length) % CARS.length; show('race2p'); break;
       case 'p2next': Audio2.click(); p2Idx = (p2Idx + 1) % CARS.length; show('race2p'); break;
-      case 'setcam1': Audio2.click(); set().cam = v; Save.store(); applySettings(); show('race2p'); break;
+      case 'setcam1': Audio2.click(); set().cam = v; Save.store(); applySettings(); toast('Camera: ' + ({ fixed: 'Fixed', chase: 'Steady', tight: 'Tight' })[v]); show(spvScreen === 'pause' ? 'pause' : 'race2p'); break;
       case 'setcam2': Audio2.click(); set().cam2 = v; Save.store(); applySettings(); show('race2p'); break;
       case 'start2p': Audio2.click(); startStage2P(p2StageId, CARS[p1Idx % CARS.length].id, CARS[p2Idx % CARS.length].id); break;
       case 'builder': Audio2.click(); show('builder', v || 'garage'); break;
@@ -11673,7 +12080,7 @@ const UI = (() => {
       case 'radiotrk': try { RaceRadio.nextTrack(); } catch (_) {} show('pause'); break;
       case 'pause': if (settingsFrom === 'pause') { show('pause'); } break;
       case 'restart': startStage(G.W.stage.id); break;
-      case 'quit': show('rally', G.W.stage.ci); break;
+      case 'quit': if (typeof SvTutorial !== 'undefined' && SvTutorial.isActive()) SvTutorial.skip(); else show('rally', G.W.stage.ci); break;
       case 'champ': Audio2.medal(3); show('champ'); break;
     }
   }
@@ -11684,10 +12091,12 @@ const UI = (() => {
     cam2.fixed = (s.cam2 || s.cam) === 'fixed'; cam2.tight = (s.cam2 || s.cam) === 'tight';
     V.quality = s.gfx ? 1 : 0;
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
-    const auto = s.auto == null ? touchMode : !!s.auto;
+    const useTouch = s.touchUi === 1 || s.touchUi === '1' ? true : (s.touchUi === 0 || s.touchUi === '0' ? false : touchMode);
+    const auto = s.auto == null ? useTouch : !!s.auto;
+    if (document.body && document.body.classList) document.body.classList.toggle('sv-touch', !!useTouch);
     $('touch').classList.toggle('auto', auto);
-    $('touch').hidden = !touchMode;
-    $('h-reset').hidden = !touchMode;
+    $('touch').hidden = !useTouch;
+    $('h-reset').hidden = !useTouch;
   }
   function toAttract() {
     G.attract = true; G.run = makeRun(G.W, 'kestrel', 0); G.ghost = null; G.ghostRec = null; G.state = 'attract'; debris.length = 0; results = null;
@@ -11856,6 +12265,13 @@ const UI = (() => {
       if (nf) nf.style.width = pct + '%';
       if (np) np.textContent = pct + '%';
       if (nl) nl.textContent = car.nosOn ? '⚡ NOS ON!' : ('NOS [' + svHintKey('nos', 1) + ']');
+      const _npR = $('t-nos-prog'), _tNos = $('t-nos');
+      if (_npR) _npR.style.strokeDashoffset = String(Math.round(289 * (1 - clamp(pct / 100, 0, 1))));
+      if (_tNos) { _tNos.classList.toggle('on', !!car.nosOn && run.state === 'run'); _tNos.classList.toggle('low', pct < 12); }
+      const _hbBtn = $('t-hb');
+      if (_hbBtn) _hbBtn.classList.toggle('drifting', !!(tb.hb || (car.slip || 0) > 22));
+      const _tChat = $('t-chat');
+      if (_tChat) _tChat.hidden = !(typeof SpeedverseNet !== 'undefined' && SpeedverseNet.state && SpeedverseNet.state.role !== 'off');
     }
     const shEl = $('h-shield');
     if (shEl) {
@@ -11873,6 +12289,7 @@ const UI = (() => {
     if (poEl) {
       const _inc = run.missiles && run.missiles.some(m => m.targetId === 'p1');
       const own = run.portalOwner;
+      poEl.classList.toggle('sv-warn', !!(_inc && run.state === 'run'));
       poEl.hidden = !((own || _inc) && run.state === 'run');
       if (_inc) {
         poEl.style.borderColor = '#ff2a2a';
@@ -11887,6 +12304,26 @@ const UI = (() => {
         poEl.style.background = _pt.missile ? 'rgba(54,14,10,.90)' : 'rgba(11,30,54,.88)';
         if (own === 'p2') poEl.textContent = 'P2 ' + _pt.badge + ' [' + svHintKey('portal', 2) + ']';
         else poEl.textContent = _pt.badge + ' [' + svHintKey('portal', 1) + ']';
+      }
+      const _tUse = $('t-use'), _tUseLbl = $('t-use-lbl'), _tUseRet = $('t-use-reticle');
+      if (_tUse) {
+        const readyP1 = own === 'p1' && run.state === 'run';
+        _tUse.classList.toggle('empty', !readyP1);
+        _tUse.classList.toggle('ready', readyP1);
+        if (readyP1) {
+          const _pt = portalTypeOf(run.portalType);
+          const _filt = _pt.missile ? 'hue-rotate(68deg) saturate(1.65)' : (_pt.id === 'verse' ? 'hue-rotate(-95deg) saturate(1.3)' : (_pt.id === 'speedrift' ? 'hue-rotate(48deg) saturate(1.4)' : (_pt.id === 'wormhole' ? 'hue-rotate(-145deg) saturate(1.3)' : 'none')));
+          const _glow = _pt.missile ? 'rgba(255,61,0,.9)' : (_pt.id === 'verse' ? 'rgba(56,189,248,.9)' : 'rgba(232,121,249,.9)');
+          _tUse.style.setProperty('--ufilt', _filt);
+          _tUse.style.setProperty('--uglow', _glow);
+          if (_tUseLbl) _tUseLbl.textContent = _pt.missile ? 'FIRE!' : (_pt.id === 'verse' ? 'VERSE' : 'USE');
+          if (_tUseRet) _tUseRet.hidden = !_pt.missile;
+        } else {
+          _tUse.style.setProperty('--ufilt', 'none');
+          _tUse.style.setProperty('--uglow', 'rgba(232,121,249,.65)');
+          if (_tUseLbl) _tUseLbl.textContent = 'USE';
+          if (_tUseRet) _tUseRet.hidden = true;
+        }
       }
     }
     // pursuit HUD badge
@@ -13797,11 +14234,12 @@ const UI = (() => {
   U.readInput = (inp) => {
     const s = set(), auto = s.auto == null ? touchMode : !!s.auto;
     let steer = (keys.right || tb.right ? 1 : 0) - (keys.left || tb.left ? 1 : 0);
+    if (Math.abs(tb.steer || 0) > Math.abs(steer)) steer = clamp(tb.steer, -1, 1);
     let brk = keys.down || tb.brake ? 1 : 0, thr = keys.up || tb.gas ? 1 : 0, hb = !!(keys.hb || tb.hb);
     if (pad.on) { if (Math.abs(pad.steer) > Math.abs(steer)) steer = clamp(pad.steer, -1, 1); thr = Math.max(thr, pad.thr); brk = Math.max(brk, pad.brk); hb = hb || pad.hb; }
     if (auto && !brk && !hb) thr = 1;
     if (auto && hb) thr = Math.max(thr, 0.6);
-    const rawK = keys.raw || {}; inp.nos = !!(rawK.KeyN || rawK.KeyE || rawK.ShiftLeft || rawK.ShiftRight || (pad && pad.nos)); inp.deployPortal = !!(rawK.KeyQ || rawK.KeyG || (pad && pad.deployPortal));
+    const rawK = keys.raw || {}; inp.nos = !!(rawK.KeyN || rawK.KeyE || rawK.ShiftLeft || rawK.ShiftRight || tb.nos || (pad && pad.nos)); inp.deployPortal = !!(rawK.KeyQ || rawK.KeyG || tb.portal || (pad && pad.deployPortal)); tb.portal = 0;
     inp.steer = steer; inp.thr = thr; inp.brk = brk; inp.hb = hb;
   };
   const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb', KeyF: 'p1hb', Slash: 'p2hb' };
@@ -13916,21 +14354,75 @@ const UI = (() => {
     const setTouch = () => { if (!touchMode) { touchMode = true; applySettings(); } };
     window.addEventListener('touchstart', setTouch, { passive: true });
     if (window.matchMedia && matchMedia('(pointer:coarse)').matches) touchMode = true;
-    // steering pad: one thumb can slide between the two arrows
-    const steerIds = {};
-    const steerAt = (x) => { const l = $('t-left').getBoundingClientRect(), r = $('t-right').getBoundingClientRect(); const mid = (l.right + r.left) / 2; return x < mid ? 'left' : 'right'; };
-    const refreshSteer = () => { tb.left = tb.right = 0; for (const id in steerIds) tb[steerIds[id]] = 1; $('t-left').classList.toggle('on', !!tb.left); $('t-right').classList.toggle('on', !!tb.right); };
-    for (const id of ['t-left', 't-right']) {
-      const el = $(id);
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } steerIds[e.pointerId] = steerAt(e.clientX); refreshSteer(); });
-      el.addEventListener('pointermove', (e) => { if (steerIds[e.pointerId]) { steerIds[e.pointerId] = steerAt(e.clientX); refreshSteer(); } });
-      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, (e) => { delete steerIds[e.pointerId]; refreshSteer(); });
+    // Analog virtual joystick (1:1 sideways Left Joy-Con stick, multi-touch isolated)
+    const stickEl = $('t-stick'), stickCap = $('t-stick-cap'), stickChev = $('t-stick-chev');
+    let stickPid = null;
+    const setStickVisual = (nx, ny) => {
+      const maxR = (stickEl ? stickEl.clientWidth * 0.27 : 38);
+      if (stickCap) stickCap.style.transform = 'translate(' + (nx * maxR).toFixed(1) + 'px,' + (ny * maxR).toFixed(1) + 'px)';
+      if (stickChev) stickChev.style.transform = 'rotate(' + (nx * 44).toFixed(1) + 'deg)';
+    };
+    const updateStick = (e) => {
+      if (!stickEl) return;
+      const r = stickEl.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const maxD = Math.max(24, r.width * 0.36);
+      let dx = (e.clientX - cx) / maxD, dy = (e.clientY - cy) / maxD;
+      const mag = Math.hypot(dx, dy);
+      if (mag > 1) { dx /= mag; dy /= mag; }
+      const dz = 0.08;
+      const ax = Math.abs(dx) < dz ? 0 : Math.sign(dx) * ((Math.abs(dx) - dz) / (1 - dz));
+      tb.steer = clamp(ax, -1, 1);
+      tb.left = tb.steer < -0.35 ? 1 : 0;
+      tb.right = tb.steer > 0.35 ? 1 : 0;
+      setStickVisual(dx, dy);
+    };
+    const resetStick = () => {
+      stickPid = null; tb.steer = 0; tb.left = 0; tb.right = 0;
+      if (stickEl) stickEl.classList.remove('drag');
+      setStickVisual(0, 0);
+    };
+    if (stickEl) {
+      stickEl.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (stickPid != null) return; stickPid = e.pointerId; stickEl.classList.add('drag'); try { stickEl.setPointerCapture(e.pointerId); } catch (_) {} updateStick(e); if (U.haptic) U.haptic(8); });
+      stickEl.addEventListener('pointermove', (e) => { if (e.pointerId === stickPid) updateStick(e); });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) stickEl.addEventListener(ev, (e) => { if (e.pointerId === stickPid) resetStick(); });
     }
-    for (const [id, k] of [['t-brake', 'brake'], ['t-gas', 'gas'], ['t-hb', 'hb']]) {
-      const el = $(id);
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } tb[k] = 1; el.classList.add('on'); });
-      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { tb[k] = 0; el.classList.remove('on'); });
+    // Action buttons & pedals (independent multi-touch pointer isolation)
+    for (const [id, k] of [['t-brake', 'brake'], ['t-gas', 'gas'], ['t-hb', 'hb'], ['t-nos', 'nos']]) {
+      const el = $(id); if (!el) continue;
+      const pids = new Set();
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); pids.add(e.pointerId); try { el.setPointerCapture(e.pointerId); } catch (_) {} tb[k] = 1; el.classList.add('on'); if (U.haptic) U.haptic(k === 'nos' ? 14 : 10); });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, (e) => { pids.delete(e.pointerId); if (!pids.size) { tb[k] = 0; el.classList.remove('on'); } });
     }
+    // USE button (L-TOP parity: deploys held portal right in front or fires Heat-Seeking Missile!)
+    const tUse = $('t-use');
+    if (tUse) {
+      tUse.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); Audio2.init();
+        if (G.state === 'race' && G.run && G.run.portalOwner === 'p1') {
+          tb.portal = 1;
+          tUse.classList.add('on');
+          if (U.haptic) U.haptic(24);
+          setTimeout(() => tUse.classList.remove('on'), 140);
+        }
+      });
+    }
+    // Top-right frosted utility buttons (CHAT / CAM / RESET / PAUSE)
+    const tPause = $('t-pause'), tReset = $('t-reset'), tCam = $('t-cam'), tChat = $('t-chat');
+    if (tPause) tPause.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (U.haptic) U.haptic(10); _svPadActiveUI = false; pause(); });
+    if (tReset) tReset.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (G.state === 'race') { if (U.haptic) U.haptic(16); resetCar(G.run, 0); toast('Car reset & repaired'); } });
+    if (tCam) tCam.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (G.state === 'race') { if (U.haptic) U.haptic(10); set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); } });
+    const tutSkipBtn = $('tut-skip-btn');
+    if (tutSkipBtn) tutSkipBtn.addEventListener('click', () => { if (typeof SvTutorial !== 'undefined') SvTutorial.skip(); });
+    if (tChat) tChat.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); Audio2.init();
+      const ci = $('mp-chat-in');
+      if (ci && typeof SpeedverseNet !== 'undefined' && SpeedverseNet.state.role !== 'off') {
+        ci.hidden = !ci.hidden;
+        if (!ci.hidden) ci.focus(); else ci.blur();
+      }
+    });
+    window.addEventListener('blur', () => { resetStick(); tb.nos = 0; tb.portal = 0; });
     $('stage').addEventListener('contextmenu', (e) => e.preventDefault());
   }
   U.boot = () => {

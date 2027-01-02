@@ -245,10 +245,20 @@ Everything added, rebuilt, and polished after the initial `v1.0.0` GitHub releas
 
 ---
 
+## 21. v1.2.3 1:1 Baked Mobile Touch UI, 3-Layer Joystick & Pre-Qualification Tutorial
+
+- **14 Baked Transparent RGBA Mobile UI Sprites (`mobile_ui/*.png`)** — Pixel-exact frosted-glass & neon-glow assets extracted with clean un-premultiplied alpha transparency (`radio_pill`, `music_note`, `btn_chat`, `btn_cam`, `btn_reset`, `btn_pause`, `stick_base`, `stick_cap`, `stick_chev`, `btn_drift`, `btn_use`, `btn_brake`, `btn_nos`, `btn_accel`).
+- **3-Layer Analog Virtual Joystick (`STEER`) — 1:1 Sideways Left Joy-Con (P1) Parity** — Composed from recessed housing (`stick_base.png`), draggable metallic thumb cap (`stick_cap.png`), and live rotating white steering chevron arc (`stick_chev.png`) with `0.08` deadzone, radial clamp, spring-back, and isolated multi-touch `pointercapture`.
+- **Full Action Diamond, Live Gauges & Utility Row** — `DRIFT` (`L-↓`) with live cyan slide glow, contextual `USE` (`L-TOP`) with dynamic per-portal hue tinting & crimson **HEAT-SEEKER** crosshair reticle, `NOS` (`L-SR`) with live circular SVG charge ring, `BRAKE` + `ACCEL` pedals (Auto-Gas slides `BRAKE` ergonomically), `RADIO` pill capsule w/ 3 precision hit zones + floating music note `NOW PLAYING` pill, and top-right `CHAT` (online only) / `CAM` / `RESET` (`L-SL`) / `PAUSE` (`L−`). Adds `TOUCH` controller hint profile.
+- **Easy Camera & Touch Controls in Settings & Pause** — Moved **Camera Mode (`Fixed` / `Steady` / `Tight`)** to the top of Settings alongside **Mobile Touch UI (`Auto` / `On` / `Off`)**, and added a 1-tap Camera switcher inside Pause menu.
+- **Optional Skippable Pre-Qualification Tutorial (`SvTutorial`)** — Runs strictly **before** the 3-tier Qualification ladder (**Step 0**: Steer & Drive → Drift → NOS → friendly Portal grab & `USE` warp). Skipping or completing the tutorial **never bypasses** Rally → Street → Grand Prix qualification for your Driver's License. Includes live adaptive key/pad/touch hints and a Step-0 replay banner inside `GOALS`.
+
+---
+
 <div align="center">
 
-**Speedverse Light — Advance SP Edition v1.2.2** • *Iron Will Interactive (`gamedev44`)*
+**Speedverse Light — Advance SP Edition v1.2.3** • *Iron Will Interactive (`gamedev44`)*
 
-**[← Back to Main README](README.md)** · **[Download v1.2.2 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
+**[← Back to Main README](README.md)** · **[Download v1.2.3 Releases](https://github.com/IronWillInteractive/SPV_AVSP/releases/latest)**
 
 </div>
