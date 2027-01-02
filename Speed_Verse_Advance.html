@@ -7751,8 +7751,41 @@ function renderFrame(G, dt, opts) {
     ctx.fillStyle = _vg; ctx.fillRect(0, 0, W, H); }
   // Composite clean un-tinted vehicles OVER the graded map, BEFORE direct lamp light cones!
   if (_hasMapTint && _carDirty) ctx.drawImage(V.carBuf, 0, 0);
-  // the car shows faintly through whatever stands in front of it
-  if (car.sink < 0.2) { ctx.globalAlpha = 0.3; drawStackLive(ctx, car.model, csx, csy - car.z, car.a + cam.phi, { roll: car.roll, pitch: car.pitch, outline: false }); ctx.globalAlpha = 1; }
+  // the car shows faintly through whatever stands in front of it (NEVER for hovering helicopters — fixes double-chopper mirage!)
+  const _isPlayerHeli = !!(car.spec && car.spec.mode === 'heli');
+  if (car.sink < 0.2 && !_isPlayerHeli) {
+    ctx.globalAlpha = 0.26;
+    drawStackLive(ctx, car.model, csx, csy - car.z, car.a + cam.phi, { roll: car.roll, pitch: car.pitch, outline: false });
+    ctx.globalAlpha = 1;
+  }
+  // Surface-accurate reflections ONLY over water, ice, or shimmering hot desert sand (NEVER asphalt!)
+  {
+    const _dkR = (world.tod && world.tod.dark != null) ? world.tod.dark : 0;
+    const _cityK = (world.isCity && typeof citySample === 'function') ? citySample(car.x, car.y).kind : '';
+    const _overWater = _cityK === 'water' || (typeof SURF !== 'undefined' && car.surf === SURF.water);
+    const _overIce = (typeof SURF !== 'undefined' && car.surf === SURF.ice);
+    const _overHotSand = ((_cityK === 'canyon' || _cityK === 'salt' || _cityK === 'offgrid' || (typeof SURF !== 'undefined' && car.surf === SURF.sand)) && _dkR < 0.22 && (typeof wx === 'undefined' || wx.kind === 'clear' || wx.kind === 'sand'));
+    if ((_overWater || _overIce) && car.sink < 0.2) {
+      ctx.save();
+      ctx.translate(csx, csy + (_isPlayerHeli ? 8 : 5));
+      ctx.scale(1, -0.58);
+      ctx.globalAlpha = _overWater ? 0.22 : 0.16;
+      drawStackLive(ctx, car.model, 0, 0, car.a + cam.phi, { roll: car.roll, pitch: car.pitch, outline: false });
+      ctx.restore();
+    } else if (_overHotSand) {
+      // Rising pixelated / dithered desert heat-mirage shimmer flecks off the ground!
+      ctx.save();
+      for (let hi = 0; hi < 18; hi++) {
+        const hx = ((Math.sin(G.time * 0.9 + hi * 2.3) * 0.5 + 0.5) * W) | 0;
+        const hy = ((H - ((G.time * (18 + (hi % 4) * 7) + hi * 61) % H))) | 0;
+        ctx.fillStyle = (hi & 1) ? 'rgba(255,244,214,0.16)' : 'rgba(248,214,152,0.12)';
+        const mw = 10 + (hi % 4) * 6;
+        ctx.fillRect(hx, hy, mw, 2);
+        if ((hi % 3) === 0) ctx.fillRect(hx + 4, hy - 3, mw - 4, 1);
+      }
+      ctx.restore();
+    }
+  }
   // SHARED GAME-WIDE TRUE 3D SPRITE-STACKED LIGHT CONES (ALL 26 maps: strictly WHITE, BLUE, or YELLOWISH-ORANGE!)
   const _wxK = (typeof wx !== 'undefined' && wx.kind) ? wx.kind : '';
   const _badWx = (_wxK === 'fog' || _wxK === 'rain' || _wxK === 'snow');
@@ -7910,7 +7943,10 @@ function renderFrame(G, dt, opts) {
         // Real voxel sprite-stack boat model with shadow!
         ctx.restore();
         const bMdl = getModel(['nlc_boat_a','nlc_boat_b','nlc_boat_c','nlc_boat_d'][bi % 4], world.night);
-        ctx.save(); ctx.globalAlpha = 0.30; drawStackShadowLive(ctx, bMdl, sx, sy, bang, 0); ctx.globalAlpha = 1;
+        // Subtle real water-surface reflection directly beneath each boat hull!
+        ctx.save(); ctx.translate(sx, sy + 7); ctx.scale(1, -0.55); ctx.globalAlpha = 0.22;
+        drawStackLive(ctx, bMdl, 0, 0, bang, { outline: false }); ctx.restore();
+        ctx.save(); ctx.globalAlpha = 0.28; drawStackShadowLive(ctx, bMdl, sx, sy, bang, 0); ctx.globalAlpha = 1;
         drawStackLive(ctx, bMdl, sx, sy, bang);
         ctx.save();
         ctx.restore();
